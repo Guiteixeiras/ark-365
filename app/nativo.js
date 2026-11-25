@@ -47,8 +47,14 @@ const nativo = (() => {
     };
   }
 
+  let pedido = 0; const pedidos = new Map();
+  em('placar', d => { const f = pedidos.get(d.id); if (f) { pedidos.delete(d.id); f(d); } });
+
   return {
     em,
+    // rede: só o placar, e só se o app tiver sido montado com internet
+    temInternet: !!N.temInternet(),
+    placar(sitio, metodo, caminho, senha, corpo) { return new Promise(ok => { const id = ++pedido; pedidos.set(id, ok); N.placarPedir(id, sitio, metodo, caminho, senha, corpo); }); },
     // lembrete no alarme do celular
     lembrete(on, h) { const r = uma('lembrete'); N.lembrete(!!on, h); return r; },
     lembreteEstado: () => ler(N.lembreteEstado()) || {},

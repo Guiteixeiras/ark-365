@@ -13,5 +13,11 @@ android/saida/
 
 # backups e dados pessoais
 *.d365
+*.ark
 *.zip
 backup*.json
+
+# Cloudflare
+.wrangler/
+node_modules/
+.dev.vars

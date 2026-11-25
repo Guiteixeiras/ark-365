@@ -1,4 +1,4 @@
-package app.desafio365;
+package app.ark365;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -9,13 +9,14 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 
 /** Alarme diário do próprio celular: toca com o app fechado e volta depois de reiniciar. */
 public class Lembrete extends BroadcastReceiver {
-    static final String ACAO = "app.desafio365.LEMBRAR";
+    static final String ACAO = "app.ark365.LEMBRAR";
     static final String CANAL = "lembrete";
 
     static SharedPreferences pref(Context c) {
@@ -39,7 +40,7 @@ public class Lembrete extends BroadcastReceiver {
         SharedPreferences p = pref(c);
         if (!p.getBoolean("on", false)) return;
         long t = Regra.proximo(ZonedDateTime.now(), p.getString("h", "21:00")).toInstant().toEpochMilli();
-        if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
     }
 

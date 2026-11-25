@@ -1,6 +1,6 @@
-# Desafio 365
+# Ark 365
 
-Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado pela nota que você dá. Junta diário, treino, metas, relatórios e memórias num app só, **sem conta, sem servidor e sem permissão de internet**.
+Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado pela nota que você dá. Junta diário, treino, metas, relatórios e memórias num app só. O diário fica **só no celular**. Um placar opcional deixa um grupo de amigos ver quem está firme, com os números **criptografados de ponta a ponta**.
 
 <p>
   <img src="docs/inicio.jpg" width="200" alt="Tela inicial">
@@ -17,26 +17,31 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 - **Treino:** rotinas, séries, sugestão de carga, timer de descanso, recordes e volume por semana.
 - **Relatórios:** padrões e recomendações calculados no próprio aparelho.
 - **Metas e memórias:** passos e prazos, marcos, cartas para o futuro e revisão semanal.
+- **Grupo (opcional):** placar com sequência, dias registrados e treinos da semana de cada amigo.
 
 ## Privacidade como requisito
 
 | Decisão | Efeito |
 |---|---|
-| O manifesto não pede `INTERNET` | O Android impede o app de se conectar |
-| Content-Security-Policy só com `'self'` | A página também não consegue chamar nada de fora |
+| Dois APKs, com a mesma chave | `Ark365-sem-internet.apk` nem pede `INTERNET`: o Android impede a conexão. `Ark365.apk` pede só por causa do placar |
+| `setBlockNetworkLoads` e CSP só com `'self'` | As telas nunca acessam a rede, em nenhum dos dois |
+| Uma única porta de saída (`Rede.java`) | Só https, só o caminho do placar, pacote de até 1,4 KB, sem seguir desvio e sem revelar o modelo do celular |
+| Placar com AES-256-GCM, chave por HKDF a partir do convite | O servidor guarda pacotes do mesmo tamanho que não sabe abrir. Pacote trocado ou adulterado é descartado |
+| Nada é enviado antes de entrar num grupo | Quem não usa o placar não gera nenhum acesso |
 | `allowBackup=false` e regras de extração | Nada vai para o backup do Google nem para outro celular |
 | `BiometricPrompt` e `FLAG_SECURE` | Digital ou PIN para abrir, conteúdo escondido nos recentes e em prints |
 | Backup com senha | AES-256-GCM em blocos, chave por PBKDF2-SHA-256 com 600 mil iterações |
 | Foto recriada antes de salvar | A localização gravada na imagem se perde |
 
-Sem internet, a **análise com IA** funciona por copiar e colar: o app monta o pedido, a pessoa leva para a IA que quiser e traz o JSON de volta, que é validado antes de aparecer.
+A **análise com IA** funciona sem chave e sem servidor, por copiar e colar: o app monta o pedido, a pessoa leva para a IA que quiser e traz o JSON de volta, que é validado antes de aparecer.
 
 ## Como é feito
 
 - **Telas:** HTML, CSS e JavaScript puro, sem framework.
 - **Dados:** IndexedDB, com uma cópia automática dos textos na área privada do app.
 - **Android:** Java com a API do sistema, sem bibliotecas de terceiros. Um WebView carrega as telas de dentro do APK.
-- **Montagem:** um script Node chama `aapt2`, `javac`, `d8` e `apksigner` direto, sem Gradle. O APK tem menos de 300 KB.
+- **Montagem:** um script Node chama `aapt2`, `javac`, `d8` e `apksigner` direto, sem Gradle. Cada APK tem pouco mais de 300 KB.
+- **Placar:** Cloudflare Worker com D1 ([servidor/](servidor/LEIA-ME.md)), cerca de 80 linhas.
 - **Também roda no navegador** como PWA, com service worker e uso offline.
 
 | Arquivo | Papel |
@@ -47,6 +52,9 @@ Sem internet, a **análise com IA** funciona por copiar e colar: o app monta o p
 | `app/nativo.js` ↔ `android/.../Ponte.java` | Ponte entre a página e o celular |
 | `android/.../MainActivity.java` | Janela, WebView e trava |
 | `android/.../Lembrete.java`, `Regra.java` | Alarme diário |
+| `app/placar.js`, `android/.../Rede.java` | Criptografia do grupo e a porta de rede |
+| `servidor/src/placar.js` | Servidor do placar |
+| `testes/` | Servidor, criptografia, adulteração, limites e a rede em Java |
 | `ferramentas/apk.mjs` | Gera e assina o APK |
 
 ## Rodar
@@ -57,7 +65,13 @@ No navegador:
 node ferramentas/servidor.mjs
 ```
 
-Para gerar o APK, crie `ferramentas/local.json` com as pastas do Android SDK (build-tools e platform 36) e do JDK:
+Testes (Node 22 ou mais novo; os de Java precisam do JDK):
+
+```
+node --test testes/
+```
+
+Para gerar os APKs, crie `ferramentas/local.json` com as pastas do Android SDK (build-tools e platform 36) e do JDK:
 
 ```json
 { "android": "pasta/do/sdk", "java": "pasta/do/jdk" }

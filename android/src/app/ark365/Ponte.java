@@ -1,4 +1,4 @@
-package app.desafio365;
+package app.ark365;
 
 import android.Manifest;
 import android.app.AlarmManager;
@@ -9,6 +9,7 @@ import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -34,6 +35,8 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** O que a página pode pedir pro celular. Na página aparece como window.Nativo (ver app/nativo.js). */
 public class Ponte {
@@ -51,6 +54,34 @@ public class Ponte {
             throw new IllegalStateException(e);
         }
         return o;
+    }
+
+    /* ---------- placar do grupo: a única saída de rede do app ---------- */
+
+    private final ExecutorService fila = Executors.newSingleThreadExecutor();
+
+    @JavascriptInterface
+    public boolean temInternet() {
+        return a.checkSelfPermission(Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @JavascriptInterface
+    public void placarPedir(int id, String sitio, String metodo, String caminho, String senha, String corpo) {
+        fila.execute(() -> {
+            int st = 0;
+            String r = "";
+            if (temInternet()) try {
+                Rede.Resposta x = Rede.pedir(sitio, metodo, caminho, senha, corpo);
+                st = x.status;
+                r = x.corpo;
+            } catch (IOException | RuntimeException ignored) {
+            }
+            a.evento("placar", json("id", id, "status", st, "corpo", r));
+        });
+    }
+
+    void fechar() {
+        fila.shutdown();
     }
 
     /* ---------- lembrete ---------- */
@@ -76,7 +107,7 @@ public class Ponte {
     public String lembreteEstado() {
         SharedPreferences p = Lembrete.pref(a);
         return json("on", p.getBoolean("on", false) && a.podeNotificar(), "h", p.getString("h", "21:00"), "notif", a.podeNotificar(),
-                "exato", a.getSystemService(AlarmManager.class).canScheduleExactAlarms(), "xiaomi", xiaomi()).toString();
+                "exato", Build.VERSION.SDK_INT < 31 || a.getSystemService(AlarmManager.class).canScheduleExactAlarms(), "xiaomi", xiaomi()).toString();
     }
 
     private static boolean xiaomi() {
@@ -178,7 +209,7 @@ public class Ponte {
     @JavascriptInterface
     public synchronized boolean salvarInicio(String nome, String tipo) {
         try {
-            fechar();
+            fecharSaida();
             nomeSaida = nome;
             tipoSaida = tipo;
             saida = new BufferedOutputStream(new FileOutputStream(a.temp()));
@@ -194,7 +225,7 @@ public class Ponte {
             saida.write(Base64.decode(b64, Base64.DEFAULT));
             return true;
         } catch (IOException | RuntimeException e) {
-            fechar();
+            fecharSaida();
             limparTemp();
             return false;
         }
@@ -202,7 +233,7 @@ public class Ponte {
 
     @JavascriptInterface
     public synchronized void salvarFim() {
-        fechar();
+        fecharSaida();
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(tipoSaida).putExtra(Intent.EXTRA_TITLE, nomeSaida);
         a.runOnUiThread(() -> {
             try {
@@ -214,7 +245,7 @@ public class Ponte {
         });
     }
 
-    private void fechar() {
+    private void fecharSaida() {
         if (saida != null) try {
             saida.close();
         } catch (IOException ignored) {
@@ -299,7 +330,7 @@ public class Ponte {
     @JavascriptInterface
     public String vozEstado() {
         try {
-            if (SpeechRecognizer.isOnDeviceRecognitionAvailable(a)) return "local";
+            if (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(a)) return "local";
             return SpeechRecognizer.isRecognitionAvailable(a) ? "servico" : "nao";
         } catch (RuntimeException e) {
             return "nao";
@@ -337,7 +368,7 @@ public class Ponte {
             return;
         }
         try {
-            rec = "local".equals(e) ? SpeechRecognizer.createOnDeviceSpeechRecognizer(a) : SpeechRecognizer.createSpeechRecognizer(a);
+            rec = "local".equals(e) && Build.VERSION.SDK_INT >= 31 ? SpeechRecognizer.createOnDeviceSpeechRecognizer(a) : SpeechRecognizer.createSpeechRecognizer(a);
             rec.setRecognitionListener(new Ouvinte(id));
             rec.startListening(pedido());
         } catch (RuntimeException x) {

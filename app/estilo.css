@@ -421,3 +421,23 @@ body.exemplo .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .soBoas{display:none}
 #boasImp .soBoas{display:block}
 #boasImp #bkTx:empty{display:none}
+/* grupo */
+.gform{display:grid;gap:8px;max-width:560px}
+.gform label{font-weight:600;margin-top:6px}
+.gform .btn{justify-self:start;margin-top:6px}
+.gl{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;max-width:720px}
+.gl li{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:14px;padding:14px 16px}
+.gl li.eu{box-shadow:inset 0 0 0 2px var(--blue)}
+.gp{font-size:22px;font-weight:800;color:var(--mut);min-width:1.2em;text-align:center;font-variant-numeric:tabular-nums}
+.gl li:first-child .gp{color:var(--r5)}
+.gn{flex:1;display:grid;gap:1px}
+.gn b{font-size:18px;overflow-wrap:anywhere}
+.gn small{font-weight:600;color:var(--blue);font-size:13px}
+.gn span{font-size:14px;color:var(--mut)}
+.gn .gok{color:var(--r5);font-weight:600}
+.gs{text-align:right}
+.gs b{display:block;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.gs span{font-size:12px;color:var(--mut);white-space:nowrap}
+.gerro{background:var(--r4);color:#16131f;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.gprev{margin:6px 0 0;padding-left:20px;font-size:15px}
+#v-grupo .set .row input:not([type=checkbox]){border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;background:var(--bg)}

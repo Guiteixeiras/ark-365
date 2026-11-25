@@ -10,10 +10,10 @@
 <meta name="theme-color" content="#5a22c0" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Desafio 365">
+<meta name="apple-mobile-web-app-title" content="Ark 365">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<title>Desafio 365</title>
+<title>Ark 365</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
@@ -22,13 +22,14 @@
 <script src="banco.js" defer></script>
 <script src="nativo.js" defer></script>
 <script src="plataforma.js" defer></script>
+<script src="placar.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body class="carregando">
 <header class="band top">
   <div class="in">
     <div class="head">
-      <div><h1>Desafio 365</h1><p id="range">Um quadradinho por dia. Pinta o ano.</p></div>
+      <div><h1>Ark 365</h1><p id="range">Um quadradinho por dia. Pinta o ano.</p></div>
       <div class="big" id="dayN">Dia –</div>
     </div>
     <div class="prog"><i id="progBar" style="width:0"></i></div>
@@ -54,6 +55,7 @@
     <nav class="tabs" id="tabs">
       <a href="#diario" data-t="diario">Diário</a>
       <a href="#treino" data-t="treino">Treino</a>
+      <a href="#grupo" data-t="grupo" id="tabGrupo" hidden>Grupo</a>
       <a href="#relatorios" data-t="relatorios">Relatórios</a>
       <a href="#metas" data-t="metas">Metas</a>
       <a href="#memorias" data-t="memorias">Memórias</a>
@@ -157,7 +159,7 @@
         <p class="sub p soExp">Seus dados existem só neste aparelho. Guarda uma cópia de vez em quando. O arquivo leva tudo, com as fotos; o texto leva tudo menos as fotos.</p>
         <div class="row"><label for="bkSenha" class="sr">Senha do backup</label><input type="password" id="bkSenha" placeholder="Senha do arquivo, se tiver" autocomplete="off" style="flex:1 1 240px"></div>
         <p class="sub p soExp">Com senha, o arquivo só abre com ela. Se esquecer, não tem como recuperar. O texto não leva senha.</p>
-        <div class="row"><button class="btn soExp" id="zipBtn">Baixar backup com fotos</button><button class="btn ghost" id="arqBtn">Importar arquivo</button><input type="file" id="arqIn" accept=".zip,.json,.txt,.d365,application/zip,application/json,application/octet-stream,text/plain" hidden></div>
+        <div class="row"><button class="btn soExp" id="zipBtn">Baixar backup com fotos</button><button class="btn ghost" id="arqBtn">Importar arquivo</button><input type="file" id="arqIn" accept=".zip,.json,.txt,.ark,.d365,application/zip,application/json,application/octet-stream,text/plain" hidden></div>
         <p class="sub p soExp" style="margin-top:10px">Ou por texto: copia e guarda onde quiser. Pra restaurar, cola no campo e toca em Importar texto.</p>
         <p class="sub p soBoas">Copiou o backup como texto? Cola aqui:</p>
         <label for="impTx" class="sr">Backup</label>
@@ -309,6 +311,14 @@
     <h2 style="margin-top:44px">Galeria</h2>
     <p class="sub" id="galSub"></p>
     <div class="gal" id="gal"></div>
+  </div>
+</section>
+</div>
+<div class="view" id="v-grupo">
+<section class="band">
+  <div class="in">
+    <h2>Grupo</h2>
+    <div id="gcorpo"></div>
   </div>
 </section>
 </div>

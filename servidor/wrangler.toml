@@ -1,0 +1,18 @@
+# Placar do Ark 365 na Cloudflare (plano grátis)
+name = "ark365-placar"
+main = "src/placar.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+# não guardar registro de acessos
+[observability]
+enabled = false
+
+[vars]
+GRUPOS = "3" # quantos grupos cabem, pra ninguém usar seu servidor à toa
+
+[[d1_databases]]
+binding = "BD"
+database_name = "ark365"
+database_id = "COLE_AQUI_O_ID_DO_BANCO"

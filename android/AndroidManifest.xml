@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.desafio365">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.ark365">
 
-    <!-- Sem android.permission.INTERNET de propósito: o Android não deixa o app mandar nada pra fora. -->
+    <!--INTERNET: a montagem põe a permissão só no APK com o placar do grupo. Sem ela, o Android não deixa o app mandar nada pra fora. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
@@ -17,7 +17,7 @@
     </queries>
 
     <application
-        android:label="Desafio 365"
+        android:label="Ark 365"
         android:icon="@mipmap/icone"
         android:theme="@style/Tema"
         android:allowBackup="false"

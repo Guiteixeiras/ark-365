@@ -1,12 +1,15 @@
-# Guia de uso do Desafio 365
+# Guia de uso do Ark 365
 
-Aplicativo Android que roda inteiro no celular. Não tem permissão de internet, não tem conta, não tem servidor e não está publicado em lugar nenhum.
+Aplicativo Android que guarda tudo no celular. São dois arquivos do mesmo app, e um instala por cima do outro sem perder dados:
 
-## 1. Instalar no celular (Android 12 ou mais novo)
+- **`Ark365.apk`**: tem a aba Grupo (placar). Usa internet só pra isso, e só depois que você entra num grupo.
+- **`Ark365-sem-internet.apk`**: sem a aba Grupo e sem permissão de internet.
+
+## 1. Instalar no celular (Android 11 ou mais novo)
 
 1. Atualiza o **Android System WebView** e o **Chrome** na Play Store (o app usa esse motor pra desenhar as telas).
-2. Liga o celular no computador pelo cabo, escolhe **Transferência de arquivos** e copia o `Desafio365.apk` pra pasta Download.
-3. No celular, abre o **Gerenciador de Arquivos → Downloads** e toca no `Desafio365.apk`.
+2. Liga o celular no computador pelo cabo, escolhe **Transferência de arquivos** e copia o APK pra pasta Download.
+3. No celular, abre o **Gerenciador de Arquivos → Downloads** e toca no APK.
 4. Ele vai avisar que a fonte é desconhecida: permite pro Gerenciador de Arquivos. Se o Play Protect perguntar se quer **enviar o app pra verificação**, pode recusar e tocar em *Instalar mesmo assim*.
 5. Abre o app, coloca a digital e toca em **Começar meu desafio** (ou **Já tenho um backup**). Aceita a notificação quando ele pedir.
 
@@ -14,18 +17,26 @@ Aplicativo Android que roda inteiro no celular. Não tem permissão de internet,
 
 Celulares Xiaomi, Redmi e Poco seguram apps em segundo plano. Em **Diário → Ajustes e backup → Lembrete diário**:
 
-1. Toca em **Início automático** e liga o Desafio 365.
+1. Toca em **Início automático** e liga o Ark 365.
 2. Toca em **Bateria**, entra em *Economia de bateria* e escolhe **Sem restrições**.
 
 O aviso só toca se o dia ainda não tem nota, e não mostra nada do que você escreveu. Forçar a parada do app nas configurações cancela o aviso até você abrir de novo.
 
-## 3. Trazer seus dados do Claude
+## 3. Grupo
+
+Na aba **Grupo**, escolhe um apelido e cola o convite. Aparecem: apelido, dia do desafio, dias seguidos, dias registrados, último dia com registro e treinos da semana (dá pra esconder). Mais nada.
+
+O convite é a chave: quem tem, vê e entra. **Sair do grupo** apaga a sua linha do servidor. Pra criar o grupo, uma pessoa põe o [servidor](servidor/LEIA-ME.md) no ar. O texto pronto pra mandar pros amigos está em [MENSAGEM-AMIGOS.md](MENSAGEM-AMIGOS.md).
+
+**Vinha do app Desafio 365?** O Ark 365 é outro app pro celular. No antigo, salva o backup; no Ark 365, toca em *Já tenho um backup* e importa; confere; e só então apaga o antigo.
+
+## 4. Trazer seus dados do Claude
 
 1. Na versão do Claude, no celular: **Diário → Ajustes e backup → Copiar backup**.
 2. No app: **Já tenho um backup**, cola o texto e toca em **Importar texto**.
 3. As fotos antigas não vêm no texto. No lugar delas aparece "foto não está neste aparelho": apaga o quadrinho e põe a foto de novo.
 
-## 4. Análise com IA, sem pagar chave
+## 5. Análise com IA, sem pagar chave
 
 Em **Relatórios → Análise com IA**:
 
@@ -34,11 +45,11 @@ Em **Relatórios → Análise com IA**:
 
 O pedido leva os registros do período escolhido, metas, revisões e o seu porquê. Fotos e cartas não vão. Ao colar numa IA da internet, esse texto sai do celular. Pra não sair de casa, dá pra colar numa IA que roda no seu computador, como o Ollama.
 
-## 5. O que protege seus dados
+## 6. O que protege seus dados
 
 | Proteção | Como funciona |
 |---|---|
-| Sem internet | O app não pede essa permissão, então o Android não deixa ele se conectar |
+| Rede fechada | No APK sem internet, o Android não deixa o app se conectar. No outro, só saem os números do placar, criptografados |
 | Digital ou PIN | Pede ao abrir e depois de 30 segundos fora. Dá pra desligar nos ajustes |
 | Tela escondida | Não aparece nos apps recentes nem em prints |
 | Fora da nuvem | Não entra no backup do Google nem na troca de celular |
@@ -48,13 +59,13 @@ O pedido leva os registros do período escolhido, metas, revisões e o seu porqu
 
 O que ela **não** cobre: alguém que saiba o PIN do seu celular, e o que você mesmo colar ou salvar fora do app.
 
-## 6. Backup
+## 7. Backup
 
-**Salvar backup com fotos** gera um arquivo onde você escolher. Coloca uma **senha**: com ela o arquivo (`.d365`) só abre com a senha, e se esquecer não tem como recuperar. Sem senha vira um `.zip` comum.
+**Salvar backup com fotos** gera um arquivo onde você escolher. Coloca uma **senha**: com ela o arquivo (`.ark`) só abre com a senha, e se esquecer não tem como recuperar. Sem senha vira um `.zip` comum.
 
 Faz um de vez em quando e guarda fora do celular: perdeu o celular ou desinstalou o app, é a única cópia. O app também guarda sozinho os últimos 7 dias de textos (sem fotos) e oferece recuperar se o banco sumir.
 
-## 7. Atualizar ou mexer no código
+## 8. Atualizar ou mexer no código
 
 | Pasta | O que tem |
 |---|---|

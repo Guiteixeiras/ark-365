@@ -5,7 +5,7 @@
      fotos -> id: {cheia: Blob (até 1600px), mini: Blob (até 480px)}
      conf  -> coisas só deste aparelho, fora do backup: chave da IA, lembrete, aceite da voz */
 self.banco = (() => {
-  const NOME = 'desafio365', VERSAO = 1, LOJAS = ['docs', 'fotos', 'conf'];
+  const NOME = 'ark365', VERSAO = 1, LOJAS = ['docs', 'fotos', 'conf'];
   let aberto = null;
   const abrir = () => aberto || (aberto = new Promise((ok, erro) => {
     const r = indexedDB.open(NOME, VERSAO);

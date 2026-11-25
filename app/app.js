@@ -1,4 +1,4 @@
-/* Desafio 365: telas e regras. Dados, fotos, voz e IA ficam em plataforma.js. */
+/* Ark 365: telas e regras. Dados, fotos, voz e IA ficam em plataforma.js. */
 {
 const $=s=>document.getElementById(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -391,7 +391,7 @@ function gravar(key){const body=pend[key];if(!body)return;clearTimeout(timers[ke
   if(!col){setStatus('Não deu pra salvar neste navegador.');return}
   const b=body();
   chains[key]=(chains[key]||Promise.resolve()).then(()=>b?col.doc(key).set(b):col.doc(key).delete())
-    .then(()=>{if(!pend[key])dirty.delete(key);setStatus('Tudo salvo');espelhar(4000)})
+    .then(()=>{if(!pend[key])dirty.delete(key);setStatus('Tudo salvo');espelhar(4000);avisarGrupo(5000)})
     .catch(err=>setStatus(err&&err.code==='quota_exceeded'?'Acabou o espaço pra salvar.':'Não consegui salvar agora. Tenta mexer de novo daqui a pouco.'));
 }
 // no Android, guarda também uma cópia do texto na área privada do app (últimos 7 dias de uso)
@@ -414,9 +414,9 @@ let tt;function toast(t,fn){undoFn=fn;$('toastTx').textContent=t.length>40?t.sli
 $('undoBtn').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
 
 let tab='diario';
-function route(){const h=location.hash.slice(1);tab=['diario','treino','relatorios','metas','memorias'].includes(h)?h:'diario';
-  for(const t of['diario','treino','relatorios','metas','memorias'])$('v-'+t).classList.toggle('on',t===tab);
-  [...$('tabs').children].forEach(a=>a.dataset.t===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));{const at=$('tabs').querySelector('[aria-current]');$('tabs').scrollLeft=at.offsetLeft-$('tabs').offsetLeft-60}if(S.start&&tab==='relatorios')renderReport()}
+function route(){const h=location.hash.slice(1);tab=['diario','treino','relatorios','metas','memorias'].includes(h)||(h==='grupo'&&temGrupo)?h:'diario';
+  for(const t of['diario','treino','relatorios','metas','memorias','grupo'])$('v-'+t).classList.toggle('on',t===tab);
+  [...$('tabs').children].forEach(a=>a.dataset.t===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));{const at=$('tabs').querySelector('[aria-current]');$('tabs').scrollLeft=at.offsetLeft-$('tabs').offsetLeft-60}if(S.start&&tab==='relatorios')renderReport();if(S.start)rodarGrupo()}
 addEventListener('hashchange',route);
 
 $('months').addEventListener('click',ev=>{const b=ev.target.closest('button[data-d]');if(b&&!b.disabled)select(b.dataset.d)});
@@ -509,7 +509,7 @@ async function importar(o){
   else if(demo){const st=Object.keys(o.entries).filter(okDate).sort()[0]||TODAY;S={start:st,habits:['Academia'],why:'',seen:seenUpTo(st)}}
   if(o.goals)G=cleanGoals({list:o.goals});
   if(o.extra)for(const k of XK){X[k]=XC[k]({list:o.extra[k]});}
-  demo=exemplo=false;const docs={};let n=0;
+  demo=exemplo=false;const docs={};let n=0;gUlt='';
   for(const d in o.entries){if(!okDate(d))continue;const e=clean(o.entries[d]);if(!has(e))continue;E[d]=e;docs['d'+d]=clean(e);dirty.add('d'+d);n++}
   try{await col.gravar(docs)}catch(e){bkTx(e&&e.code==='quota_exceeded'?'Acabou o espaço pra salvar.':'Não consegui salvar o backup agora. Tenta de novo.');return false}
   finally{for(const k in docs)dirty.delete(k)}
@@ -527,7 +527,7 @@ $('zipBtn').onclick=async()=>{if(demo){bkTx('Começa o seu desafio primeiro.');r
     for(const d of Object.keys(E).sort())for(const id of E[d].ph||[])if(!id.startsWith('demo:'))itens.push({nome:'fotos/'+d+'_'+id+'.jpg',pegar:()=>plat.fotos.blob(id)});
     let z=await plat.zipar(itens,(i,n)=>{b.textContent='Juntando '+i+' de '+n+'…'});
     const senha=$('bkSenha').value;if(senha){b.textContent='Trancando…';z=await plat.trancar(z,senha)}
-    if(await plat.baixar(z,'desafio365-'+TODAY+(senha?'.d365':'.zip')))bkTx('Backup salvo ('+(z.size>1e6?num(z.size/1e6)+' MB':Math.ceil(z.size/1e3)+' KB')+'). '+(senha?'Só abre com essa senha.':'Está sem senha: guarda num lugar seguro, ele tem tudo que você escreveu.'))}
+    if(await plat.baixar(z,'ark365-'+TODAY+(senha?'.ark':'.zip')))bkTx('Backup salvo ('+(z.size>1e6?num(z.size/1e6)+' MB':Math.ceil(z.size/1e3)+' KB')+'). '+(senha?'Só abre com essa senha.':'Está sem senha: guarda num lugar seguro, ele tem tudo que você escreveu.'))}
   catch(e){bkTx('Não consegui montar o backup agora.')}
   b.disabled=false;b.textContent=t0};
 $('arqBtn').onclick=()=>$('arqIn').click();
@@ -540,7 +540,7 @@ $('arqIn').addEventListener('change',async ev=>{let f=ev.target.files[0];if(!f)r
     if(!ehBackup(o))throw 0;
     if(podeImportar()){let ruins=0;for(let i=0;i<fs.length;i++){b.textContent='Foto '+(i+1)+' de '+fs.length+'…';try{await plat.fotos.guardar(fs[i][1],fs[i][0],true)}catch(e){if(e&&e.code==='quota_exceeded')throw e;ruins++}}
       if(await importar(o)&&fs.length)bkTx($('bkTx').textContent+' '+(fs.length-ruins)+' fotos.'+(ruins?' '+ruins+' não abriram.':''))}}
-  catch(e){const c=e&&e.code;if(c!=='dito')bkTx(c==='quota_exceeded'?'Acabou o espaço pra fotos neste aparelho.':c==='senha'?'Senha errada ou arquivo danificado.':'Esse arquivo não é um backup do Desafio 365.')}
+  catch(e){const c=e&&e.code;if(c!=='dito')bkTx(c==='quota_exceeded'?'Acabou o espaço pra fotos neste aparelho.':c==='senha'?'Senha errada ou arquivo danificado.':'Esse arquivo não é um backup do Ark 365.')}
   ev.target.value='';b.disabled=false;b.textContent=t0});
 
 function applyData(ns,ne,ng,ai,xs){
@@ -841,17 +841,17 @@ setInterval(()=>{viraDia();vigia()},30000);
 const lemConf=()=>plat.conf.lembrete||{on:false,h:'21:00'};
 function renderLem(msg){const c=lemConf();$('lemOn').checked=c.on;$('lemH').value=c.h;
   if(nativo){const s=nativo.lembreteEstado();$('lemXi').hidden=!(c.on&&s.xiaomi);
-    $('lemTx').textContent=msg||(c.on?'Ligado. Toca às '+c.h+' mesmo com o app fechado, se você ainda não deu nota pro dia.'+(s.xiaomi?' No Xiaomi e Poco, faz uma vez: liga o Início automático do Desafio 365 e deixa a Bateria em Sem restrições. Sem isso o celular pode segurar o aviso.':''):'Desligado.');return}
+    $('lemTx').textContent=msg||(c.on?'Ligado. Toca às '+c.h+' mesmo com o app fechado, se você ainda não deu nota pro dia.'+(s.xiaomi?' No Xiaomi e Poco, faz uma vez: liga o Início automático do Ark 365 e deixa a Bateria em Sem restrições. Sem isso o celular pode segurar o aviso.':''):'Desligado.');return}
   $('lemTx').textContent=msg||(c.on?'Ligado. Se você já deu nota pro dia, ele não avisa. Com o app fechado, o celular pode atrasar ou pular o aviso: pra garantir todo dia, usa também o calendário.':'O aviso do app funciona melhor com ele aberto ou usado há pouco. O do calendário toca todo dia, mesmo com o app fechado.')}
 async function ligarLem(on,h){let msg='';
-  if(nativo){const r=await nativo.lembrete(on,h);await plat.setConf({lembrete:{on:!!r.on,h},avisado:null});renderLem(on&&!r.on?'As notificações estão bloqueadas. Libera em Configurações, Apps, Desafio 365, Notificações.':'');return}
+  if(nativo){const r=await nativo.lembrete(on,h);await plat.setConf({lembrete:{on:!!r.on,h},avisado:null});renderLem(on&&!r.on?'As notificações estão bloqueadas. Libera em Configurações, Apps, Ark 365, Notificações.':'');return}
   if(on){if(!('Notification'in window))msg='Aqui o app não pode mandar notificação. No iPhone, instala na Tela de Início primeiro. O calendário funciona de qualquer jeito.';
     else{const p=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;if(p!=='granted')msg='As notificações estão bloqueadas pra este app. Libera nas configurações do celular ou usa o calendário.'}}
   await plat.setConf({lembrete:{on:on&&!msg,h}});plat.ligarSegundoPlano(on&&!msg);renderLem(msg)}
 $('lemOn').addEventListener('change',ev=>ligarLem(ev.target.checked,$('lemH').value||'21:00'));
 $('lemH').addEventListener('change',async ev=>{const h=ev.target.value||'21:00';if(nativo){ligarLem(lemConf().on,h);return}await plat.setConf({lembrete:{...lemConf(),h},avisado:null});renderLem()});
 $('lemIcs').onclick=async()=>{if(demo||!S.start){renderLem('Começa o seu desafio primeiro.');return}
-  const ini=S.start>TODAY?S.start:TODAY;await plat.baixar(new Blob([plat.ics(ini,end(),lemConf().h,location.origin+location.pathname)],{type:'text/calendar'}),'lembrete-desafio365.ics');
+  const ini=S.start>TODAY?S.start:TODAY;await plat.baixar(new Blob([plat.ics(ini,end(),lemConf().h,location.origin+location.pathname)],{type:'text/calendar'}),'lembrete-ark365.ics');
   renderLem('Abre o arquivo baixado pra adicionar ao calendário. Ele toca todo dia às '+lemConf().h+' até o fim do desafio.')};
 
 /* ---------- ajustes ---------- */
@@ -878,10 +878,57 @@ if(!nativo&&'serviceWorker'in navigator){const tinha=!!navigator.serviceWorker.c
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha)toast('Versão nova pronta: fecha e abre o app',null)});
   navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data==='registrar'&&!demo&&inRange(TODAY)){location.hash='diario';select(TODAY)}})}
 
+/* ---------- grupo ---------- */
+// só aparece no app com internet. Sem grupo, nada é enviado: a rede só é usada depois de entrar em um
+const temGrupo=!!(nativo&&nativo.temInternet);
+let gLista=null,gErro='',gIndo=false,gTimer=null,gUlt='';
+const grupo=()=>plat.conf.grupo||null;
+function meusNumeros(){let reg=0,u='';for(const d in E)if(inCh(d)&&has(E[d])){reg++;if(d>u&&d<=TODAY)u=d}
+  let st=0,d=has(E[TODAY])?TODAY:add(TODAY,-1);while(d>=S.start&&has(E[d])){st++;d=add(d,-1)}
+  const g=grupo()||{};let tr=0;for(let d=monday(TODAY);d<=TODAY;d=add(d,1))if(E[d]&&E[d].w)tr++;
+  return{n:g.n||'',dia:Math.max(0,Math.min(365,diff(TODAY,S.start)+1)),seq:st,reg,u,tr:g.tr===false?null:tr}}
+const gMsg={offline:'Sem conexão com o placar. Confere a internet.',senha:'Este aparelho não é mais dono dessa linha. Sai e entra de novo com o convite.',cheio:'O grupo está cheio.',grupos:'Esse servidor já está com todos os grupos ocupados.',rota:'Esse endereço não é de um placar do Ark 365.',servidor:'O placar não respondeu direito. Tenta daqui a pouco.'};
+const gTexto=e=>gMsg[e&&e.code]||'Não consegui falar com o placar agora.';
+let gT=null;function avisarGrupo(ms){if(!temGrupo||demo||!grupo())return;clearTimeout(gT);gT=setTimeout(async()=>{const g=grupo();if(!g||demo)return;const x=meusNumeros(),t=JSON.stringify(x)+TODAY;if(t===gUlt)return;
+  try{await placar.enviar(g,x);gUlt=t;if(tab==='grupo')verGrupo()}catch(e){if(tab==='grupo'){gErro=gTexto(e);renderGrupo()}}},ms)}
+async function verGrupo(){const g=grupo();if(!g||demo||gIndo)return;gIndo=true;try{gLista=await placar.ver(g);gErro=''}catch(e){gErro=gTexto(e)}gIndo=false;renderGrupo()}
+function rodarGrupo(){clearInterval(gTimer);gTimer=null;if(!temGrupo)return;renderGrupo();if(tab!=='grupo'||demo||!grupo())return;avisarGrupo(0);verGrupo();gTimer=setInterval(()=>{if(!document.hidden&&tab==='grupo')verGrupo()},60000)}
+const faz=ms=>{const m=Math.floor(ms/60000);return m<2?'agora':m<60?'há '+m+' min':m<1440?'há '+Math.floor(m/60)+' h':'há '+Math.floor(m/1440)+(m<2880?' dia':' dias')};
+const previa=x=>'<ul class="gprev"><li>Apelido: <b>'+esc(x.n||'o que você escolher')+'</b></li><li>Dia do desafio: <b>'+x.dia+'</b></li><li>Dias seguidos: <b>'+x.seq+'</b></li><li>Dias registrados: <b>'+x.reg+'</b></li><li>Último dia com registro: <b>'+(x.u?esc(fmtShort(x.u)):'nenhum')+'</b></li><li>Treinos na semana: <b>'+(x.tr==null?'não mostra':x.tr)+'</b></li></ul>';
+function renderGrupo(){if(!temGrupo)return;const el=$('gcorpo');
+  if(document.activeElement&&document.activeElement.id==='gNome')return; // não apaga o apelido que está sendo digitado
+  const aberto=!!el.querySelector('#gMeu[open]');
+  if(demo){el.innerHTML='<div class="empty">Começa o seu desafio pra entrar num grupo.</div>';return}
+  const g=grupo(),x=meusNumeros();
+  if(!g){if(el.querySelector('form')){el.querySelector('.gprev').outerHTML=previa(x);return}
+    el.innerHTML='<p class="sub">Um placar com seus amigos: quem está firme, quem já registrou hoje. Ninguém vê o que você escreve.</p>'
+     +'<form class="gform" id="gEntrar"><label for="gApelido">Seu apelido</label><input class="fld" id="gApelido" maxlength="20" autocomplete="off" placeholder="Como o grupo te chama"><label for="gConvite">Convite</label><textarea class="fld" id="gConvite" autocomplete="off" spellcheck="false" placeholder="Cola o convite que começa com ark1."></textarea><button class="btn" type="submit">Entrar no grupo</button><p class="status" id="gSt" aria-live="polite"></p></form>'
+     +'<details class="set"><summary>Vou criar o grupo</summary><p class="sub p">Só uma pessoa faz isso. Precisa do endereço do servidor do placar.</p><form class="gform" id="gCriar"><label for="gSitio">Endereço do servidor</label><input class="fld" id="gSitio" inputmode="url" autocomplete="off" spellcheck="false" placeholder="ark365-placar.exemplo.workers.dev"><button class="btn" type="submit">Criar grupo</button></form></details>'
+     +'<h2 style="margin-top:32px">O que o grupo vê</h2><p class="sub">Só isto sai do celular, e sai criptografado. Nem quem cuida do servidor consegue ler. Enquanto você não entrar num grupo, nada é enviado.</p>'+previa(x);return}
+  const l=gLista?placar.ordenar(gLista,diff,TODAY):null;
+  el.innerHTML=(gErro?'<p class="gerro">'+esc(gErro)+'</p>':'')
+   +(l?(l.length?'<ol class="gl">'+l.map((m,i)=>'<li class="'+(m.eu?'eu':'')+'"><span class="gp">'+(i+1)+'</span><div class="gn"><b>'+esc(m.n)+(m.eu?' <small>você</small>':'')+'</b><span>Dia '+m.dia+' · '+m.reg+(m.reg===1?' registro':' registros')+(m.tr!=null?' · '+m.tr+(m.tr===1?' treino':' treinos')+' na semana':'')+'</span><span class="'+(m.hoje?'gok':'')+'">'+(m.hoje?'Registrou hoje':m.u?'Último registro: '+esc(m.u===add(TODAY,-1)?'ontem':fmtShort(m.u)):'Ainda não registrou')+'</span></div><div class="gs"><b>'+m.viva+'</b><span>'+(m.viva===1?'dia seguido':'dias seguidos')+'</span></div></li>').join('')+'</ol>':'<div class="empty">Ninguém por aqui ainda. Manda o convite pro grupo.</div>'):'<p class="sub">Buscando o placar…</p>')
+   +'<div class="wact"><button class="btn" data-g="conv">Copiar convite</button><button class="btn ghost" data-g="ver">Atualizar</button></div><p class="sub" style="margin-top:8px">O convite é a chave do placar: quem tiver ele vê e entra. Manda só pra quem é do grupo.</p>'
+   +'<details class="set" id="gMeu"'+(aberto?' open':'')+'><summary>Meu cartão no grupo</summary><div class="row"><label for="gNome">Apelido</label><input id="gNome" maxlength="20" autocomplete="off" value="'+esc(g.n)+'" style="flex:1 1 160px"><button class="btn ghost" data-g="nome">Salvar</button></div><div class="row"><label class="ck"><input type="checkbox" id="gTr"'+(g.tr===false?'':' checked')+'>Mostrar meus treinos</label></div><p class="sub p">Só isto sai do celular, criptografado:</p>'+previa(x)+'<div class="row"><button class="btn ghost" data-g="sair">Sair do grupo</button></div><p class="sub p">Sair apaga a sua linha do servidor.</p></details>'}
+async function entrarGrupo(g,st){st('Entrando…');try{await placar.enviar(g,{...meusNumeros(),n:g.n,tr:meusNumeros().tr});await plat.setConf({grupo:g});gUlt='';gLista=null;rodarGrupo();toast('Você está no grupo',null)}catch(e){st(gTexto(e))}}
+if(temGrupo){$('tabGrupo').hidden=false;
+  $('gcorpo').addEventListener('submit',ev=>{ev.preventDefault();const st=t=>{$('gSt').textContent=t},n=placar.limparNome($('gApelido').value);
+    if(!n){st('Escolhe um apelido.');$('gApelido').focus();return}
+    if(ev.target.id==='gEntrar'){const c=placar.lerConvite($('gConvite').value);if(!c){st('Esse convite não está completo. Copia ele inteiro, começando em ark1.');return}entrarGrupo({...placar.novo(c.b,c.s),n},st)}
+    else{const b=placar.sitioDe($('gSitio').value);if(!b){st('Esse endereço não parece certo.');return}entrarGrupo({...placar.novo(b),n},st)}});
+  $('gcorpo').addEventListener('click',async ev=>{const b=ev.target.closest('[data-g]');if(!b)return;const g=grupo();if(!g)return;
+    if(b.dataset.g==='conv'){toast(await copiarTx(placar.convite(g))?'Convite copiado':'Não consegui copiar',null);return}
+    if(b.dataset.g==='ver'){gErro='';verGrupo();return}
+    if(b.dataset.g==='nome'){const n=placar.limparNome($('gNome').value);if(!n)return;await plat.setConf({grupo:{...g,n}});gUlt='';$('gNome').blur();renderGrupo();avisarGrupo(0);toast('Apelido salvo',null);return}
+    if(b.dataset.g==='sair'){if(!confirm('Sair do grupo? Sua linha é apagada do servidor. Seu diário não muda.'))return;try{await placar.sair(g)}catch(e){if(!confirm('Não consegui apagar sua linha no servidor agora (ela some sozinha em 60 dias sem uso). Sair mesmo assim?'))return}
+      await plat.setConf({grupo:null});gLista=null;gErro='';gUlt='';rodarGrupo();toast('Você saiu do grupo',null)}});
+  $('gcorpo').addEventListener('change',async ev=>{if(ev.target.id!=='gTr')return;await plat.setConf({grupo:{...grupo(),tr:ev.target.checked}});gUlt='';avisarGrupo(0);const p=$('gcorpo').querySelector('.gprev');if(p)p.outerHTML=previa(meusNumeros())});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='grupo')rodarGrupo()})}
+
 /* ---------- só no aplicativo Android ---------- */
 if(nativo){
   $('lemIcs').hidden=true;$('iaCfg').hidden=true;$('aiBtn').hidden=true;$('travaBox').hidden=false;$('aiCopy').classList.remove('lk');
-  $('aiSub').textContent='Opcional e de graça. Este app não tem acesso à internet: você copia o pedido, cola numa conversa com o Claude e traz a resposta de volta. O pedido leva os registros do período escolhido, metas, revisões e o seu porquê; ao colar no Claude, isso sai do aparelho. Fotos e cartas nunca vão. A última análise fica salva aqui.';
+  $('aiSub').textContent='Opcional e de graça. '+(nativo.temInternet?'Você copia':'Este app não tem acesso à internet: você copia')+' o pedido, cola numa conversa com o Claude e traz a resposta de volta. O pedido leva os registros do período escolhido, metas, revisões e o seu porquê; ao colar no Claude, isso sai do aparelho. Fotos e cartas nunca vão. A última análise fica salva aqui.';
   $('zipBtn').textContent='Salvar backup com fotos';
   const renderTrava=()=>{const s=nativo.travaEstado();$('travaOn').checked=!!s.on;$('travaTx').textContent=!s.bloqueio?'Seu celular está sem PIN ou senha. Cria um nas configurações do celular pra trava funcionar.':s.on?'Tranca ao abrir e depois de 30 segundos fora. O conteúdo não aparece nos apps recentes nem em prints.':'O app abre direto e aparece nos apps recentes.'};
   $('travaOn').addEventListener('change',ev=>{nativo.trava(ev.target.checked);renderTrava()});renderTrava();
@@ -917,7 +964,7 @@ async function boot(){
       oferecerCopia();
       if(nativo&&!demo&&!plat.conf.lembrete)ligarLem(true,'21:00');
       if(!demo){plat.guardarDeVez();plat.fotos.limpar(fotoEmUso).catch(()=>{});if(lemConf().on)plat.ligarSegundoPlano(true)}
-      setTimeout(checkModals,600);vigia()}
+      setTimeout(checkModals,600);vigia();avisarGrupo(1500);if(tab==='grupo')rodarGrupo()}
   },()=>{col=null;mode='loading';$('semBanco').classList.add('on');setStatus('Não consegui acessar seus dias salvos agora.')});
 }
 boot();

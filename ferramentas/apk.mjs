@@ -18,6 +18,9 @@ const roda = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'inherit
 // versão: 1 + minutos desde 2026, pra cada geração ser "mais nova" que a anterior
 const CODIGO = Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 60000), NOME = new Date().toISOString().slice(0, 10).replaceAll('-', '.');
 
+// Ark365.apk tem o placar do grupo (e internet); Ark365-sem-internet.apk é o mesmo app sem a permissão.
+// Um instala por cima do outro sem perder dados.
+for (const [NOME_APK, INTERNET] of [['Ark365.apk', true], ['Ark365-sem-internet.apk', false]]) {
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const d of ['assets/www', 'gen', 'classes', 'dex']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 
@@ -32,13 +35,17 @@ fs.writeFileSync(ih, html);
 
 // 2. recursos + manifesto
 roda(B('aapt2'), ['compile', '--dir', path.join(AND, 'res'), '-o', 'res.zip']);
-roda(B('aapt2'), ['link', '-o', 'base.apk', '-I', JAR, '--manifest', path.join(AND, 'AndroidManifest.xml'), '--java', 'gen', '--min-sdk-version', '31', '--target-sdk-version', '34', '--version-code', String(CODIGO), '--version-name', NOME, 'res.zip']);
+let man = fs.readFileSync(path.join(AND, 'AndroidManifest.xml'), 'utf8');
+if (!/<!--INTERNET:[^>]*-->/.test(man)) throw new Error('não achei o marcador INTERNET no manifesto');
+man = man.replace(/<!--INTERNET:[^>]*-->/, INTERNET ? '<uses-permission android:name="android.permission.INTERNET" />' : '');
+fs.writeFileSync(path.join(OUT, 'AndroidManifest.xml'), man);
+roda(B('aapt2'), ['link', '-o', 'base.apk', '-I', JAR, '--manifest', 'AndroidManifest.xml', '--java', 'gen', '--min-sdk-version', '30', '--target-sdk-version', '34', '--version-code', String(CODIGO), '--version-name', NOME, 'res.zip']);
 
 // 3. código
 const java = d => fs.readdirSync(d, { recursive: true }).filter(f => f.endsWith('.java')).map(f => path.join(d, f));
 roda(J('javac'), ['--release', '11', '-Xlint:-options', '-encoding', 'UTF-8', '-classpath', JAR, '-d', 'classes', ...java(path.join(AND, 'src')), ...java(path.join(OUT, 'gen'))]);
 const classes = fs.readdirSync(path.join(OUT, 'classes'), { recursive: true }).filter(f => f.endsWith('.class')).map(f => path.join('classes', f));
-roda(J('java'), ['-cp', path.join(BT, 'lib/d8.jar'), 'com.android.tools.r8.D8', '--release', '--lib', JAR, '--min-api', '31', '--output', 'dex', ...classes]);
+roda(J('java'), ['-cp', path.join(BT, 'lib/d8.jar'), 'com.android.tools.r8.D8', '--release', '--lib', JAR, '--min-api', '30', '--output', 'dex', ...classes]);
 // os assets entram pelo jar: no Windows o aapt2 grava "www\\arquivo" e o Android não acha
 roda(J('jar'), ['uf0', 'base.apk', '-C', 'dex', 'classes.dex', '-C', '.', 'assets']);
 const dentro = execFileSync(J('jar'), ['tf', 'base.apk'], { cwd: OUT, encoding: 'utf8' }).split(/\r?\n/);
@@ -47,15 +54,18 @@ for (const n of ['AndroidManifest.xml', 'classes.dex', 'assets/www/index.html', 
 roda(B('zipalign'), ['-f', '-p', '4', 'base.apk', 'alinhado.apk']);
 
 // 4. assinatura: a chave é criada uma vez e precisa ser guardada pra poder atualizar o app depois
-const CH = path.join(AND, 'chave'), KS = path.join(CH, 'desafio365.p12'), SENHA = path.join(CH, 'senha.txt');
+const CH = path.join(AND, 'chave'), KS = path.join(CH, 'ark365.p12'), SENHA = path.join(CH, 'ark365-senha.txt');
 if (!fs.existsSync(KS)) {
   fs.mkdirSync(CH, { recursive: true });
   fs.writeFileSync(SENHA, crypto.randomBytes(24).toString('base64url'));
-  roda(J('keytool'), ['-genkeypair', '-keystore', KS, '-storetype', 'PKCS12', '-storepass:file', SENHA, '-alias', 'desafio365', '-keyalg', 'EC', '-groupname', 'secp256r1', '-validity', '36500', '-dname', 'CN=Desafio 365']);
+  roda(J('keytool'), ['-genkeypair', '-keystore', KS, '-storetype', 'PKCS12', '-storepass:file', SENHA, '-alias', 'ark365', '-keyalg', 'EC', '-groupname', 'secp256r1', '-validity', '36500', '-dname', 'CN=Ark 365']);
 }
-const APK = path.join(RAIZ, 'Desafio365.apk');
-roda(J('java'), ['--enable-native-access=ALL-UNNAMED', '-jar', path.join(BT, 'lib/apksigner.jar'), 'sign', '--ks', KS, '--ks-key-alias', 'desafio365', '--ks-pass', 'file:' + SENHA, '--min-sdk-version', '31', '--out', APK, 'alinhado.apk']);
-roda(J('java'), ['--enable-native-access=ALL-UNNAMED', '-jar', path.join(BT, 'lib/apksigner.jar'), 'verify', '--print-certs', APK]);
+const APK = path.join(RAIZ, NOME_APK);
+roda(J('java'), ['--enable-native-access=ALL-UNNAMED', '-jar', path.join(BT, 'lib/apksigner.jar'), 'sign', '--ks', KS, '--ks-key-alias', 'ark365', '--ks-pass', 'file:' + SENHA, '--min-sdk-version', '30', '--out', APK, 'alinhado.apk']);
+roda(J('java'), ['--enable-native-access=ALL-UNNAMED', '-jar', path.join(BT, 'lib/apksigner.jar'), 'verify', APK]);
+const perm = execFileSync(B('aapt2'), ['dump', 'permissions', APK], { encoding: 'utf8' });
+if (perm.includes('android.permission.INTERNET') !== INTERNET) throw new Error('permissão de internet errada em ' + NOME_APK);
 fs.rmSync(APK + '.idsig', { force: true });
 fs.rmSync(OUT, { recursive: true, force: true });
-console.log('\nPronto: ' + APK + ' (' + Math.round(fs.statSync(APK).size / 1024) + ' KB, versão ' + NOME + ', código ' + CODIGO + ')');
+console.log('Pronto: ' + NOME_APK + ' (' + Math.round(fs.statSync(APK).size / 1024) + ' KB, versão ' + NOME + ', código ' + CODIGO + ')');
+}

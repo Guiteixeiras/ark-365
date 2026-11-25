@@ -1,4 +1,4 @@
-package app.desafio365;
+package app.ark365;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -103,6 +103,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setGeolocationEnabled(false);
+        s.setBlockNetworkLoads(true); // mesmo no APK com internet, as telas nunca acessam a rede (só Rede.java, e só o placar)
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setSaveFormData(false);
         s.setMediaPlaybackRequiresUserGesture(false); // o apito do descanso
@@ -318,7 +319,7 @@ public class MainActivity extends Activity {
         cadeado.setBackgroundColor(Color.rgb(0x63, 0x24, 0xd6));
         cadeado.setClickable(true);
         TextView t = new TextView(this);
-        t.setText("Desafio 365");
+        t.setText("Ark 365");
         t.setTextColor(Color.WHITE);
         t.setTextSize(32);
         t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
@@ -368,7 +369,7 @@ public class MainActivity extends Activity {
         pedindo = true;
         try {
             new BiometricPrompt.Builder(this)
-                    .setTitle("Desafio 365")
+                    .setTitle("Ark 365")
                     .setSubtitle("Desbloqueia pra abrir seu diário")
                     .setConfirmationRequired(false)
                     .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
@@ -395,7 +396,7 @@ public class MainActivity extends Activity {
     /** Segundo caminho, pra nunca ficar trancado do lado de fora se a digital falhar. */
     @SuppressWarnings("deprecation")
     private void pedirPin() {
-        Intent i = getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent("Desafio 365", "Desbloqueia pra abrir seu diário");
+        Intent i = getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent("Ark 365", "Desbloqueia pra abrir seu diário");
         if (i == null) {
             abrir();
             return;
@@ -449,6 +450,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         ponte.vozCancelar();
+        ponte.fechar();
         if (web != null) {
             raiz.removeView(web);
             web.destroy();

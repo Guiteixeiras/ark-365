@@ -3,7 +3,7 @@ const plat = (() => {
   'use strict';
 
   /* ---------- dados (era claude.use("db")) ---------- */
-  const canal = 'BroadcastChannel' in self ? new BroadcastChannel('desafio365') : null;
+  const canal = 'BroadcastChannel' in self ? new BroadcastChannel('ark365') : null;
   const avisar = () => { if (canal) canal.postMessage('docs'); };
   const traduz = e => { throw e && e.name === 'QuotaExceededError' ? { code: 'quota_exceeded' } : e; };
   const gravarDocs = pares => banco.gravar('docs', pares).then(avisar, traduz);
@@ -254,9 +254,9 @@ const plat = (() => {
   /* ---------- lembrete ---------- */
   function ics(inicio, fim, h, url) {
     const n = s => s.replace(/[-:]/g, ''), agora = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Desafio 365//PT-BR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:lembrete-diario@desafio365', 'DTSTAMP:' + agora,
-      'DTSTART:' + n(inicio) + 'T' + n(h) + '00', 'DURATION:PT5M', 'RRULE:FREQ=DAILY;UNTIL=' + n(fim) + 'T235959', 'SUMMARY:Desafio 365: registrar o dia', 'URL:' + url, 'DESCRIPTION:Abrir: ' + url, 'TRANSP:TRANSPARENT',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Desafio 365: como foi hoje?', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ark 365//PT-BR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:lembrete-diario@ark365', 'DTSTAMP:' + agora,
+      'DTSTART:' + n(inicio) + 'T' + n(h) + '00', 'DURATION:PT5M', 'RRULE:FREQ=DAILY;UNTIL=' + n(fim) + 'T235959', 'SUMMARY:Ark 365: registrar o dia', 'URL:' + url, 'DESCRIPTION:Abrir: ' + url, 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Ark 365: como foi hoje?', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   }
   async function ligarSegundoPlano(sim) {
     try {
