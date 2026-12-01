@@ -22,6 +22,8 @@
 <script src="banco.js" defer></script>
 <script src="nativo.js" defer></script>
 <script src="plataforma.js" defer></script>
+<script src="dados/alimentos.js" defer></script>
+<script src="bichinho.js" defer></script>
 <script src="placar.js" defer></script>
 <script src="app.js" defer></script>
 </head>
@@ -30,7 +32,7 @@
   <div class="in">
     <div class="head">
       <div><h1>Ark 365</h1><p id="range">Um quadradinho por dia. Pinta o ano.</p></div>
-      <div class="big" id="dayN">Dia –</div>
+      <div class="hr"><button class="petmini" id="petMini" hidden></button><div class="big" id="dayN">Dia –</div></div>
     </div>
     <div class="prog"><i id="progBar" style="width:0"></i></div>
     <div class="stats" id="stats"></div>
@@ -54,6 +56,7 @@
     <p class="aviso" id="semBanco">Não consegui abrir o armazenamento deste navegador, então nada seria salvo. Se for uma janela anônima, abre numa janela normal. Se já estava usando, fecha e abre o app de novo.</p>
     <nav class="tabs" id="tabs">
       <a href="#diario" data-t="diario">Diário</a>
+      <a href="#bichinho" data-t="bichinho">Bichinho</a>
       <a href="#treino" data-t="treino">Treino</a>
       <a href="#grupo" data-t="grupo" id="tabGrupo" hidden>Grupo</a>
       <a href="#relatorios" data-t="relatorios">Relatórios</a>
@@ -172,6 +175,23 @@
   </div>
 </section>
 </div>
+
+<div class="view" id="v-bichinho">
+<section class="band">
+  <div class="in petgrid">
+    <div id="petCard"></div>
+    <div>
+      <div class="nav" style="justify-content:flex-start">
+        <button class="arrow" id="cPrev" aria-label="Dia anterior">‹</button>
+        <div style="text-align:left;flex:1"><h2 id="cDate" style="margin:0">Comida de hoje</h2><p id="cSub"></p></div>
+        <button class="arrow" id="cNext" aria-label="Próximo dia">›</button>
+      </div>
+      <fieldset id="cfs"><div id="cHoje"></div><div id="cRefs"></div></fieldset>
+    </div>
+  </div>
+</section>
+</div>
+<div class="sheet" id="cSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cTit"><div class="sbox"><div class="shd"><b id="cTit"></b><button class="x" id="cFecha" aria-label="Fechar">×</button></div><div id="cCorpo"></div></div></div>
 
 <div class="view" id="v-treino">
 <section class="band">

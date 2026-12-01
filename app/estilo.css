@@ -441,3 +441,83 @@ body.exemplo .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .gerro{background:var(--r4);color:#16131f;border-radius:10px;padding:10px 14px;margin:0 0 14px}
 .gprev{margin:6px 0 0;padding-left:20px;font-size:15px}
 #v-grupo .set .row input:not([type=checkbox]){border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;background:var(--bg)}
+/* bichinho */
+.hr{display:flex;align-items:flex-end;gap:10px}
+.petmini{width:64px;height:64px;padding:0;border:0;border-radius:16px;background:rgba(255,255,255,.16);flex:none;align-self:center}
+.petmini svg{width:100%;height:100%;display:block}
+.petmini.doente{background:rgba(255,178,92,.35)}
+.petgrid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.petgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.pet{background:var(--panel);border-radius:18px;padding:18px 18px 8px;text-align:center}
+.pet .petimg{width:calc(min(240px,62vw) * var(--esc,1));aspect-ratio:1;margin:0 auto;display:block}
+.pet .petimg svg,.espc .petimg svg{width:100%;height:100%;display:block;transform-origin:50% 92%;animation:respira 2.8s ease-in-out infinite}
+.e-espirito .petimg svg,.petmini.e-espirito svg{animation:flutua 3.2s ease-in-out infinite}
+.pet.doente .petimg svg{animation-duration:5.5s}
+.pet .petimg.nham svg{animation:nham .65s ease-in-out}
+@keyframes respira{50%{transform:scale(1.03,.97)}}
+@keyframes flutua{50%{transform:translateY(-5%)}}
+@keyframes nham{25%{transform:scale(1.14,.88)}55%{transform:scale(.94,1.1) translateY(-6%)}80%{transform:scale(1.03,.97)}}
+.pet.lenda .petimg{filter:drop-shadow(0 0 14px rgba(255,178,92,.8))}
+.petnome{display:grid;gap:2px;margin-top:6px}
+.petnome b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.petnome span{font-size:14px;color:var(--mut)}
+.petfrase{font-size:17px;font-weight:600;margin:10px 0 4px}
+.petdoente{background:var(--r4);color:#16131f;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0}
+.barras{display:grid;gap:6px;margin:14px 0 6px;text-align:left}
+.pbar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px}
+.pbar b{text-align:right;font-variant-numeric:tabular-nums}
+.pbar .track{height:14px}
+.petevo{font-size:14px;color:var(--mut);margin:8px 0}
+.pet .set{text-align:left;margin-top:12px}
+.pet .set .row input,.pet .set .row select,.calc input,.calc select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;background:var(--bg);color:var(--ink)}
+.calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0;font-size:14px}
+.calc label{display:grid;gap:4px}
+.calc .btn,.calc p{grid-column:1/-1;justify-self:start}
+.adota .esp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.espc{background:var(--bg);border-radius:14px;padding:12px;display:grid;gap:4px;cursor:pointer;border:2px solid transparent}
+.espc:has(input:checked){border-color:var(--blue)}
+.espc input{position:absolute;opacity:0}
+.espc .petimg{width:100%;max-width:150px;aspect-ratio:1;margin:0 auto}
+.espc small{color:var(--mut);font-size:13px}
+.adota .fld{text-align:left}
+.ctot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.ctot b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ctot span{font-size:13px;color:var(--mut)}
+.cbar{height:12px;margin-bottom:14px}
+.agua{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.agua .arrow{width:40px;height:40px}
+.copos{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.copos i{width:14px;height:20px;border-radius:2px 2px 5px 5px;border:2px solid #3d9be9;opacity:.35}
+.copos i.on{background:#3d9be9;opacity:1}
+.ref{background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.ref header{display:flex;align-items:center;gap:8px}
+.ref header b{flex:1}
+.ref header span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ref header .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.ref ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.ref li{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:8px;padding:6px 4px 6px 10px;font-size:15px}
+.ref li>span:first-child{flex:1;overflow-wrap:anywhere}
+.ref li small{color:var(--mut)}
+.kc{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.sheet{position:fixed;inset:0;z-index:11;background:rgba(8,6,14,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sbox{background:var(--bg);color:var(--ink);width:min(620px,100%);max-height:88vh;max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sbox{border-radius:18px}}
+.shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:18px}
+.cabas{margin-bottom:10px}
+.als{display:grid;gap:4px;margin-top:10px}
+.al{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel);cursor:pointer;min-height:48px}
+.al:focus-visible{outline:3px solid var(--r4)}
+.al>span:first-of-type{flex:1;display:grid}
+.al small{color:var(--mut);font-size:13px}
+.iasel input{width:22px;height:22px;accent-color:var(--r5);flex:none}
+.qtd{display:grid;gap:10px}
+.qtd b{font-size:18px}
+.qtd input,.qtd select{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.qtd input{width:7em}
+.cprev{margin:0;font-size:15px}
+.nums4{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.nums4 label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.nums4 input{border:1px solid var(--line);border-radius:8px;padding:9px;font-size:16px;background:var(--bg);color:var(--ink);width:100%}
+:is(body.novo,body.carregando) .petmini{display:none!important}
+@media(prefers-reduced-motion:reduce){.pet .petimg svg,.espc .petimg svg,.petmini svg{animation:none!important}}

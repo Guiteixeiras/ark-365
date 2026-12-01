@@ -17,6 +17,8 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 - **Treino:** rotinas, séries, sugestão de carga, timer de descanso, recordes e volume por semana.
 - **Relatórios:** padrões e recomendações calculados no próprio aparelho.
 - **Metas e memórias:** passos e prazos, marcos, cartas para o futuro e revisão semanal.
+- **Bichinho:** um espiritozinho mascarado ou uma foca (pixel art original) que fica bem quando você come, bebe água, treina, dorme e registra o dia. Evolui com os dias bem cuidados, ganha acessórios e adoece depois de dois dias largado.
+- **Comida:** refeições com calorias e proteína pela Tabela TACO (597 alimentos, sem internet), produtos de marca cadastrados pelo rótulo, foto do prato lida pela IA por copiar e colar, e copos de água.
 - **Grupo (opcional):** placar com sequência, dias registrados e treinos da semana de cada amigo.
 
 ## Privacidade como requisito
@@ -54,7 +56,9 @@ A **análise com IA** funciona sem chave e sem servidor, por copiar e colar: o a
 | `android/.../Lembrete.java`, `Regra.java` | Alarme diário |
 | `app/placar.js`, `android/.../Rede.java` | Criptografia do grupo e a porta de rede |
 | `servidor/src/placar.js` | Servidor do placar |
-| `testes/` | Servidor, criptografia, adulteração, limites e a rede em Java |
+| `app/bichinho.js` | Desenhos e regras do bichinho (humor, doença, evolução) |
+| `app/dados/alimentos.js` | Tabela TACO convertida por `ferramentas/taco.mjs` |
+| `testes/` | Bichinho, tabela de alimentos, servidor, criptografia, adulteração, limites e a rede em Java |
 | `ferramentas/apk.mjs` | Gera e assina o APK |
 
 ## Rodar
@@ -83,4 +87,4 @@ node ferramentas/apk.mjs
 
 A chave de assinatura é criada na primeira vez em `android/chave`, que fica fora do repositório.
 
-O [guia de uso](GUIA.md) explica instalação, lembrete, backup e IA. Fonte Archivo sob a [SIL OFL](app/fontes/OFL.txt).
+O [guia de uso](GUIA.md) explica instalação, lembrete, backup e IA. Fonte Archivo sob a [SIL OFL](app/fontes/OFL.txt). Composição dos alimentos: *Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada*, NEPA/UNICAMP, Campinas, 2011, convertida para CSV pelo projeto [raulfdm/taco-api](https://github.com/raulfdm/taco-api) (MIT). As porções caseiras são aproximações deste projeto.

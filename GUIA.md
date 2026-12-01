@@ -30,13 +30,26 @@ O convite é a chave: quem tem, vê e entra. **Sair do grupo** apaga a sua linha
 
 **Vinha do app Desafio 365?** O Ark 365 é outro app pro celular. No antigo, salva o backup; no Ark 365, toca em *Já tenho um backup* e importa; confere; e só então apaga o antigo.
 
-## 4. Trazer seus dados do Claude
+## 4. Bichinho e comida
+
+Na aba **Bichinho**, escolhe o espiritozinho ou a foca e dá um nome. Ele tem quatro barras: **comida**, **água**, **energia** (treino e sono) e **alegria** (registrar o dia). Com 60 de cuidado ou mais, o dia conta como bem cuidado: assim ele cresce (filhote, jovem, adulto, lendário) e libera acessórios. Dois dias seguidos abaixo de 35 e ele adoece; sara com dois dias bem cuidados seguidos. Ele só conta a partir do dia em que foi adotado.
+
+Pra registrar comida, toca em **+ Adicionar** na refeição:
+
+- **Buscar:** 597 alimentos da Tabela TACO, com porções caseiras nos mais comuns.
+- **Meus alimentos:** pra produto de marca (um chocolate, um salgadinho), copia uma vez os valores da tabela nutricional da embalagem. Depois é um toque.
+- **Foto com IA:** o app copia um pedido; você abre o Claude, manda a foto do prato ou da embalagem com o pedido e traz a resposta. É estimativa, então confere.
+- **Recentes:** repete com um toque o que você já comeu.
+
+Em **Cuidar do...** dá pra pôr meta de calorias (tem uma calculadora) e de copos de água.
+
+## 5. Trazer seus dados do Claude
 
 1. Na versão do Claude, no celular: **Diário → Ajustes e backup → Copiar backup**.
 2. No app: **Já tenho um backup**, cola o texto e toca em **Importar texto**.
 3. As fotos antigas não vêm no texto. No lugar delas aparece "foto não está neste aparelho": apaga o quadrinho e põe a foto de novo.
 
-## 5. Análise com IA, sem pagar chave
+## 6. Análise com IA, sem pagar chave
 
 Em **Relatórios → Análise com IA**:
 
@@ -45,7 +58,7 @@ Em **Relatórios → Análise com IA**:
 
 O pedido leva os registros do período escolhido, metas, revisões e o seu porquê. Fotos e cartas não vão. Ao colar numa IA da internet, esse texto sai do celular. Pra não sair de casa, dá pra colar numa IA que roda no seu computador, como o Ollama.
 
-## 6. O que protege seus dados
+## 7. O que protege seus dados
 
 | Proteção | Como funciona |
 |---|---|
@@ -59,13 +72,13 @@ O pedido leva os registros do período escolhido, metas, revisões e o seu porqu
 
 O que ela **não** cobre: alguém que saiba o PIN do seu celular, e o que você mesmo colar ou salvar fora do app.
 
-## 7. Backup
+## 8. Backup
 
 **Salvar backup com fotos** gera um arquivo onde você escolher. Coloca uma **senha**: com ela o arquivo (`.ark`) só abre com a senha, e se esquecer não tem como recuperar. Sem senha vira um `.zip` comum.
 
 Faz um de vez em quando e guarda fora do celular: perdeu o celular ou desinstalou o app, é a única cópia. O app também guarda sozinho os últimos 7 dias de textos (sem fotos) e oferece recuperar se o banco sumir.
 
-## 8. Atualizar ou mexer no código
+## 9. Atualizar ou mexer no código
 
 | Pasta | O que tem |
 |---|---|
