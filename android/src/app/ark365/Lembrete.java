@@ -42,10 +42,10 @@ public class Lembrete extends BroadcastReceiver {
     private static List<String[]> ligados(SharedPreferences p) {
         List<String[]> l = new ArrayList<>();
         if (p.getBoolean("on", false)) l.add(new String[]{"dia", p.getString("h", "21:00")});
-        boolean pet = !p.getString("pet", "").isEmpty();
+        boolean dados = !p.getString("cdia", "").isEmpty(); // o app já contou o que foi registrado
         for (String[] s : Regra.PET) {
             boolean agua = s[0].startsWith("agua");
-            if (pet && p.getBoolean(agua ? "agua" : "refeicoes", false)) l.add(s);
+            if (dados && p.getBoolean(agua ? "agua" : "refeicoes", false)) l.add(s);
         }
         return l;
     }
@@ -97,16 +97,16 @@ public class Lembrete extends BroadcastReceiver {
             id = 1;
         } else if (qual.startsWith("agua")) {
             int k = qual.charAt(4) - '0';
-            if (nome.isEmpty() || !p.getBoolean("agua", false) || k < 1 || k > 3) return;
+            if (!p.getBoolean("agua", false) || k < 1 || k > 3) return;
             if (!Regra.faltaAgua(hoje, dia, p.getInt("ccopos", 0), p.getInt("cmeta", 8), Regra.FRACAO_AGUA[k])) return;
-            titulo = nome + " está com sede";
+            titulo = nome.isEmpty() ? "Hora de um copo d'água" : nome + " está com sede";
             texto = "Que tal um copo d'água agora?";
             aba = "bichinho";
             id = 3;
         } else {
-            if (nome.isEmpty() || !p.getBoolean("refeicoes", false)) return;
+            if (!p.getBoolean("refeicoes", false)) return;
             if (!Regra.faltaRefeicao(hoje, dia, p.getString("crefs", ""), qual)) return;
-            titulo = nome + " está com fome";
+            titulo = nome.isEmpty() ? "Hora de registrar a refeição" : nome + " está com fome";
             texto = "cafe".equals(qual) ? "Já tomou café? Registra aí." : "almoco".equals(qual) ? "Já almoçou? Registra aí." : "Já jantou? Registra aí.";
             aba = "bichinho";
             id = 2;

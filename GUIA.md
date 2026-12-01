@@ -15,7 +15,7 @@ Aplicativo Android que guarda tudo no celular. São dois arquivos do mesmo app, 
 | **Progresso** | Relatórios, Metas, Memórias e, no APK com internet, o Grupo |
 | **Engrenagem** | Todos os ajustes: dia 1, hábitos, metas de comida e água, lembretes, digital e backup |
 
-Em **Ajustes → Mostrar no app** dá pra esconder o que você não usa: jejum, código de barras, IA e placar. Nada é apagado; ligou de novo, volta como estava.
+Em **Ajustes → Mostrar no app** dá pra esconder o que você não usa: bichinho, jejum, código de barras, IA e placar. Nada é apagado; ligou de novo, volta como estava.
 
 ## 1. Instalar no celular (Android 11 ou mais novo)
 
@@ -44,7 +44,7 @@ O convite é a chave: quem tem, vê e entra. **Sair do grupo** apaga a sua linha
 
 ## 4. Bichinho e comida
 
-Na aba **Hoje**, escolhe o espiritozinho ou a foca e dá um nome. Ele tem quatro barras: **comida**, **água**, **energia** (treino e sono) e **alegria** (registrar o dia). Com 60 de cuidado ou mais, o dia conta como bem cuidado: assim ele cresce (filhote, jovem, adulto, lendário) e libera acessórios. Dois dias seguidos abaixo de 35 e ele adoece; sara com dois dias bem cuidados seguidos. Ele só conta a partir do dia em que foi adotado.
+Na aba **Hoje**, escolhe o espiritozinho ou a foca e dá um nome. Ele tem quatro barras: **comida**, **água**, **energia** (treino e sono) e **alegria** (registrar o dia). Com 60 de cuidado ou mais, o dia conta como bem cuidado: assim ele cresce (filhote, jovem, adulto, lendário) e libera acessórios. Dois dias seguidos abaixo de 35 e ele adoece; sara com dois dias bem cuidados seguidos. Ele só conta a partir do dia em que foi adotado. Não quer bichinho? Toca em **Agora não**: a comida, a água e o jejum funcionam igual, e dá pra adotar depois em **Ajustes → Mostrar no app**.
 
 Logo abaixo dele você dá a **nota do dia**, marca os **hábitos** e as **horas de sono** sem abrir o Diário. É o mesmo registro: aparece igual no Diário. Pra escrever mais, toca em **Escrever no diário**.
 

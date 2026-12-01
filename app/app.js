@@ -23,7 +23,7 @@ const cleanItem=x=>x&&typeof x==='object'&&String(x.n||'').trim()?{n:String(x.n)
 const cleanC=v=>{if(!v||typeof v!=='object')return null;const m={};let n=0;for(const r of['cafe','almoco','lanche','jantar']){m[r]=(Array.isArray(v.m&&v.m[r])?v.m[r]:[]).slice(0,40).map(cleanItem).filter(Boolean);n+=m[r].length}const a=Math.max(0,Math.min(40,Math.round(Number(v.a)||0)));return n||a?{m,a}:null};
 const cleanPet=p=>p&&typeof p==='object'&&['espirito','foca'].includes(p.esp)?{esp:p.esp,nome:String(p.nome||'').trim().slice(0,16)||'Bichinho',acc:['laco','oculos','gorro','cachecol','coroa'].includes(p.acc)?p.acc:'',desde:okDate(p.desde)?p.desde:''}:null;
 const cleanJejum=j=>j&&typeof j==='object'&&Number(j.ini)>1e12&&Number(j.ini)<4e12&&[12,14,16,18,20].includes(Number(j.h))?{ini:Number(j.ini),h:Number(j.h)}:null;
-const OCULTAVEIS=['jejum','codigo','ia','grupo'];
+const OCULTAVEIS=['bichinho','jejum','codigo','ia','grupo'];
 const extrasS=s=>({pet:cleanPet(s&&s.pet),kcal:okNum(s&&s.kcal,0,10000)||0,agua:Math.round(okNum(s&&s.agua,1,30)||8),jejum:cleanJejum(s&&s.jejum),jejumH:[12,14,16,18,20].includes(Number(s&&s.jejumH))?Number(s.jejumH):16,ocultos:Array.isArray(s&&s.ocultos)?[...new Set(s.ocultos.filter(x=>OCULTAVEIS.includes(x)))]:[]});
 const cleanW=v=>{if(!v||typeof v!=='object')return null;const ex=(Array.isArray(v.ex)?v.ex:[]).filter(x=>x&&typeof x==='object').slice(0,30).map(x=>({n:String(x.n||''),s:(Array.isArray(x.s)?x.s:[]).filter(y=>y&&typeof y==='object').slice(0,30).map(y=>({kg:okNum(y.kg,0,1000),r:okNum(y.r,0,500),d:!!y.d,t:['a','d','f'].includes(y.t)?y.t:'',min:okNum(y.min,0,600),km:okNum(y.km,0,300)}))}));const n=String(v.n||''),note=String(v.note||'');const tm=x=>{const n=Number(x);return isFinite(n)&&n>1e12&&n<4e12?n:0};return ex.length||note?{n,ex,note,st:tm(v.st),en:tm(v.en)}:null};
 const okNum=(v,a,b)=>{if(v===null||v===undefined||v==='')return null;const n=Number(v);return isFinite(n)&&n>=a&&n<=b?Math.round(n*10)/10:null};
@@ -940,19 +940,19 @@ let nhamT=null;
 function nham(){const i=document.querySelector('#petCard .petimg');if(!i)return;i.classList.remove('nham');void i.offsetWidth;i.classList.add('nham');clearTimeout(nhamT);nhamT=setTimeout(()=>i.classList.remove('nham'),700)}
 // um erro no bichinho nunca pode travar o resto do app
 function renderPet(){try{renderPet0()}catch(e){console.error(e)}}
-function renderPet0(){const mini=$('petMini'),P=petAtual();
+function renderPet0(){const mini=$('petMini'),P=oculto('bichinho')?null:petAtual();
   if(mode==='loading'||(demo&&!exemplo)){mini.hidden=true;if(tab==='hoje'){$('petCard').innerHTML='';$('cHoje').innerHTML='';$('cRefs').innerHTML='';$('jejumCard').innerHTML=''}return}
-  if(!P){mini.hidden=true;if(tab==='hoje'){renderPetTab(null);renderHoje()}return}
+  // sem bichinho (ou escondido): a comida, a água e o jejum continuam iguais
+  if(!P){mini.hidden=true;if(nativo&&!demo)avisarCelular(null,null);if(tab==='hoje'){renderPetTab(null);renderComida();renderHoje();rodarJejum()}return}
   const st=petSt();if(nativo&&!demo)avisarCelular(P,st);mini.hidden=false;mini.className='petmini e-'+P.esp+(st.doente?' doente':'');mini.innerHTML=bichinho.desenhar(P.esp,{expr:st.expr,doente:st.doente,acessorio:P.acc});
   mini.setAttribute('aria-label',bichinho.frase(st,P.nome));
-  if(tab==='hoje'){renderPetTab(st);renderHoje();rodarJejum()}}
+  if(tab==='hoje'){renderPetTab(st);renderComida();renderHoje();rodarJejum()}}
 const barra=(t,v,c)=>'<div class="pbar"><span>'+t+'</span><div class="track"><i style="width:'+v+'%;background:'+c+'"></i></div><b>'+v+'</b></div>';
 function renderPetTab(st){const P=st?petAtual():null,el=$('petCard');
-  if(!P){if(el.querySelector('#adotar'))return;
+  if(!P){if(oculto('bichinho')){el.innerHTML='';return}if(el.querySelector('#adotar'))return;
     el.innerHTML='<div class="pet adota"><h2>Escolhe seu bichinho</h2><p class="sub">Ele fica bem quando você se cuida: comida, água, treino, sono e o registro do dia. Se ficar muitos dias sem cuidado, adoece.</p><div class="esp">'
      +Object.entries(bichinho.ESPECIES).map(([k,e],i)=>'<label class="espc"><input type="radio" name="esp" value="'+k+'"'+(i?'':' checked')+'><span class="petimg e-'+k+'">'+bichinho.desenhar(k,{expr:'feliz'})+'</span><b>'+esc(e.nome)+'</b><small>'+esc(e.desc)+'</small></label>').join('')
-     +'</div><label class="lab" for="petNome">Nome</label><input class="fld" id="petNome" maxlength="16" autocomplete="off" placeholder="Como ele vai se chamar"><button class="btn" id="adotar" style="margin-top:12px">Adotar</button></div>';
-    $('cHoje').innerHTML='';$('cRefs').innerHTML='';return}
+     +'</div><label class="lab" for="petNome">Nome</label><input class="fld" id="petNome" maxlength="16" autocomplete="off" placeholder="Como ele vai se chamar"><button class="btn" id="adotar" style="margin-top:12px">Adotar</button><button class="lnk" id="semPet">Agora não, quero só registrar a comida</button></div>';return}
   const E0=bichinho.ESPECIES[P.esp],a=st.agora,lib=bichinho.liberados(st.cuidados);
   el.innerHTML='<div class="pet e-'+P.esp+(st.doente?' doente':'')+(st.estagio.nome==='Lendário'?' lenda':'')+'">'
    +'<div class="petimg" style="--esc:'+st.estagio.escala+'">'+bichinho.desenhar(P.esp,{expr:st.expr,doente:st.doente,acessorio:P.acc})+'</div>'
@@ -966,18 +966,18 @@ function renderPetTab(st){const P=st?petAtual():null,el=$('petCard');
    +(lib.length<bichinho.ACESSORIOS.length?'<p class="sub p" style="margin-top:8px">Próximo: '+esc(bichinho.ACESSORIOS[lib.length].nome)+' com '+bichinho.ACESSORIOS[lib.length].dias+' dias bem cuidados.</p>':'')
    +'<p class="sub p" style="margin-top:14px">Metas de comida e água e os lembretes ficam nos <button class="lnk" data-pa="aj">Ajustes</button>.</p>'
    +'<div class="row" style="margin-top:12px"><label for="petNome2">Nome</label><input id="petNome2" maxlength="16" value="'+esc(P.nome)+'" style="flex:1 1 140px"><button class="btn ghost" data-pa="nome">Salvar</button></div>'
-   +'<div class="row"><button class="btn ghost" data-pa="trocar">Trocar de bichinho</button></div></details></div>';
-  renderComida()}
+   +'<div class="row"><button class="btn ghost" data-pa="trocar">Trocar de bichinho</button></div></details></div>'}
 let wUlt='';
 function avisarCelular(P,st){const c=(E[TODAY]&&E[TODAY].c)||null;
-  nativo.cuidado(TODAY,c?bichinho.REF.filter(r=>c.m[r].length).join(','):'',c?c.a:0,metas().agua,P.nome);
+  // os lembretes de comida e água precisam saber o que já foi registrado, com ou sem bichinho
+  nativo.cuidado(TODAY,c?bichinho.REF.filter(r=>c.m[r].length).join(','):'',c?c.a:0,metas().agua,P?P.nome:'');if(!P)return;
   const fr=bichinho.frase(st,P.nome),k=[P.esp,st.expr,st.doente,P.acc,fr].join('|');if(k===wUlt)return;wUlt=k;
   // o widget mostra uma imagem: desenha os mesmos pixels num canvas
   const svg=bichinho.desenhar(P.esp,{expr:st.expr,doente:st.doente,acessorio:P.acc}),z=7,cv=document.createElement('canvas');cv.width=cv.height=28*z;const x=cv.getContext('2d');
   for(const m of svg.matchAll(/<rect x="(-?\d+)" y="(-?\d+)" width="1" height="1" fill="(#[0-9a-fA-F]{3,8})"\/>/g)){x.fillStyle=m[3];x.fillRect((+m[1]+2)*z,(+m[2]+4)*z,z,z)}
   try{nativo.widget(cv.toDataURL('image/png').split(',')[1],P.nome,fr)}catch(e){}}
 const ultimoPeso=()=>{const d=Object.keys(E).filter(d=>E[d].kg!=null).sort().pop();return d?E[d].kg:null};
-function renderComida(){if(!petAtual()){return}
+function renderComida(){
   const c=cur.c||novaC(),tot=bichinho.kcalDo({c}),m=metas();
   $('cfs').disabled=demo;
   const pct=m.kcal?Math.min(100,tot.k/m.kcal*100):0;
@@ -998,6 +998,7 @@ $('petMini').onclick=()=>{location.hash='hoje';scrollTo(0,0)};
 $('petCard').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.id==='adotar'){if(demo)return;const esp=(document.querySelector('input[name=esp]:checked')||{}).value||'espirito',nome=$('petNome').value.trim().slice(0,16);if(!nome){$('petNome').focus();return}
     S.pet={esp,nome,acc:'',desde:TODAY};saveSettings();renderAll(false);renderPet();nham();toast('Oi, '+nome+'!',null);if(nativo)nativo.lembretePet(true,false).then(()=>renderAjustes());return}
+  if(b.id==='semPet'){if(demo)return;S.ocultos=[...new Set([...(S.ocultos||[]),'bichinho'])];saveSettings();renderPet();toast('Dá pra adotar depois nos Ajustes',null);return}
   const pa=b.dataset.pa;
   if(pa==='aj'){abrirAjustes('ajCuidado');return}
   if(demo)return;const P=S.pet;if(!P)return;
@@ -1030,12 +1031,12 @@ const oculto=k=>!!(S.ocultos&&S.ocultos.includes(k));
 const abaGrupo=()=>temGrupo&&(!oculto('grupo')||!!grupo());
 function aplicarOcultos(){$('aiBox').hidden=oculto('ia');$('jjBox').hidden=oculto('jejum');$('subGrupo').hidden=!abaGrupo()}
 function renderAjustes(){const a=$('ajCuidado'),f=document.activeElement;if(a.contains(f)&&f.matches('input,select'))return; // não apaga o que está sendo digitado
-  const ls=nativo&&!demo&&S.pet?nativo.lembreteEstado():null;
+  const ls=nativo&&!demo?nativo.lembreteEstado():null;
   a.innerHTML='<div class="row"><label for="mKcal">Calorias por dia</label><input type="number" id="mKcal" inputmode="numeric" min="0" max="10000" value="'+(S.kcal||'')+'" placeholder="sem meta" style="width:8em"></div>'
    +'<div class="row"><label for="mAgua">Copos de água por dia</label><input type="number" id="mAgua" inputmode="numeric" min="1" max="30" value="'+(S.agua||8)+'" style="width:5em"><button class="btn ghost" data-pa="metas">Salvar metas</button></div>'
    +'<details><summary class="sub">Calcular minha meta de calorias</summary><div class="calc"><label>Sexo <select id="kSexo"><option value="m">Masculino</option><option value="f">Feminino</option></select></label><label>Idade <input type="number" id="kIdade" min="12" max="100" inputmode="numeric"></label><label>Altura (cm) <input type="number" id="kAlt" min="100" max="230" inputmode="numeric"></label><label>Peso (kg) <input type="number" id="kPeso" min="30" max="300" step="0.1" inputmode="decimal" value="'+(ultimoPeso()||'')+'"></label><label>Atividade <select id="kAtiv"><option value="1.2">Parado</option><option value="1.375" selected>Leve (1 a 3 treinos)</option><option value="1.55">Moderada (3 a 5)</option><option value="1.725">Intensa (6 ou 7)</option></select></label><label>Objetivo <select id="kObj"><option value="-400">Perder peso</option><option value="0" selected>Manter</option><option value="300">Ganhar massa</option></select></label><button class="btn ghost" data-pa="calc">Calcular</button><p class="sub p">Estimativa pela fórmula de Mifflin-St Jeor. Não substitui nutricionista.</p></div></details>'
-   +(ls?'<p class="sh">Lembretes do bichinho, mesmo com o app fechado</p><div class="row"><label class="ck"><input type="checkbox" id="lpRef"'+(ls.refeicoes?' checked':'')+'>Refeições (9h, 12h30 e 19h30, se ainda não registrou)</label></div><div class="row"><label class="ck"><input type="checkbox" id="lpAgua"'+(ls.agua?' checked':'')+'>Água (11h, 15h e 18h, se estiver atrasado)</label></div>':'');
-  const m=[['jejum','Jejum intermitente'],...(temCodigo?[['codigo','Código de barras na comida']]:[]),['ia','Análise e foto com IA'],...(temGrupo?[['grupo','Placar do grupo']]:[])],ng=temGrupo&&!!grupo();
+   +(ls?'<p class="sh">Lembretes de comida e água, mesmo com o app fechado</p><div class="row"><label class="ck"><input type="checkbox" id="lpRef"'+(ls.refeicoes?' checked':'')+'>Refeições (9h, 12h30 e 19h30, se ainda não registrou)</label></div><div class="row"><label class="ck"><input type="checkbox" id="lpAgua"'+(ls.agua?' checked':'')+'>Água (11h, 15h e 18h, se estiver atrasado)</label></div>':'');
+  const m=[['bichinho','Bichinho'],['jejum','Jejum intermitente'],...(temCodigo?[['codigo','Código de barras na comida']]:[]),['ia','Análise e foto com IA'],...(temGrupo?[['grupo','Placar do grupo']]:[])],ng=temGrupo&&!!grupo();
   $('ajMostrar').innerHTML=m.map(([k,t])=>'<div class="row"><label class="ck"><input type="checkbox" data-mo="'+k+'"'+(oculto(k)?'':' checked')+(k==='grupo'&&ng?' disabled':'')+'>'+t+'</label></div>').join('')
    +(ng?'<p class="sub p">Você está num grupo. Pra esconder o placar, sai do grupo primeiro.</p>':'')}
 $('ajCuidado').addEventListener('click',ev=>{const b=ev.target.closest('button[data-pa]');if(!b||demo)return;const pa=b.dataset.pa;
@@ -1108,7 +1109,7 @@ const relogio=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3
 const horaDe=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())+(ymd(d)!==TODAY?(ymd(d)===add(TODAY,1)?' de amanhã':' de '+fmtShort(ymd(d))):'')};
 let jjTimer=null,jjComemorou=0;
 function jejumNativo(){if(nativo&&!demo){const j=jejumAtivo();nativo.jejum(j?String(j.ini+j.h*HJ):'0',j?j.h:0)}}
-function renderJejum(){const el=$('jejumCard');if(!el)return;if(demo&&!exemplo||!petAtual()){el.innerHTML='';return}
+function renderJejum(){const el=$('jejumCard');if(!el)return;if(demo&&!exemplo){el.innerHTML='';return}
   const j=jejumAtivo(),agora=Date.now(),hist=X.jejuns.slice().sort((a,b)=>b.ini-a.ini),ult=hist[0],feitos=hist.filter(x=>x.fim-x.ini>=x.h*HJ).length;
   if(!j){if(oculto('jejum')){el.innerHTML='';return}const h=S.jejumH||16,ab=!!el.querySelector('details.jjd[open]');
     el.innerHTML='<details class="jj jjd"'+(ab?' open':'')+'><summary><h3>Jejum intermitente</h3><span>'+(ult?'último: '+hm(ult.fim-ult.ini):'começar')+'</span></summary><p class="sub p">Escolhe quantas horas e começa depois da última refeição. O app avisa quando acabar.</p>'
@@ -1120,7 +1121,7 @@ function renderJejum(){const el=$('jejumCard');if(!el)return;if(demo&&!exemplo||
   el.innerHTML='<div class="jj on'+(ok?' ok':'')+'"><h3>Jejum de '+j.h+'h</h3><b class="jjt" id="jjT">'+relogio(dur)+'</b><div class="track"><i style="width:'+pct+'%"></i></div>'
    +'<p class="sub p" id="jjS">'+(ok?'Meta batida há '+hm(dur-meta)+'. Pode comer quando quiser.':'Faltam '+hm(meta-dur)+' · acaba às '+esc(horaDe(j.ini+meta))+'.')+'</p>'
    +'<div class="row"><button class="btn'+(ok?'':' ghost')+'" data-jj="fim">'+(ok?'Encerrar e comer':'Encerrar jejum')+'</button></div></div>';
-  if(ok&&jjComemorou!==j.ini){jjComemorou=j.ini;nham();toast((petAtual()||{nome:'Seu bichinho'}).nome+' comemora: jejum de '+j.h+'h completo!',null)}}
+  if(ok&&jjComemorou!==j.ini){jjComemorou=j.ini;nham();{const P=oculto('bichinho')?null:petAtual();toast((P?P.nome+' comemora: j':'J')+'ejum de '+j.h+'h completo!',null)}}}
 function rodarJejum(){clearInterval(jjTimer);jjTimer=null;renderJejum();if(jejumAtivo()&&tab==='hoje')jjTimer=setInterval(()=>{if(document.hidden)return;const j=jejumAtivo();if(!j||tab!=='hoje'){rodarJejum();return}
   const t=$('jjT');if(!t)return;const dur=Date.now()-j.ini;if(dur>=j.h*HJ&&!$('jejumCard').querySelector('.ok')){renderJejum();return}t.textContent=relogio(dur);
   const s=$('jjS');if(s&&dur<j.h*HJ)s.textContent='Faltam '+hm(j.h*HJ-dur)+' · acaba às '+horaDe(j.ini+j.h*HJ)+'.'},1000)}

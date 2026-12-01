@@ -15,7 +15,7 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 
 ## O que faz
 
-Quatro abas e uma engrenagem: **Hoje** (o essencial do dia), **Diário**, **Treino** e **Progresso** (relatórios, metas, memórias e grupo). Toda configuração fica nos **Ajustes**, onde dá pra esconder o que a pessoa não usa.
+Quatro abas e uma engrenagem: **Hoje** (o essencial do dia), **Diário**, **Treino** e **Progresso** (relatórios, metas, memórias e grupo). Toda configuração fica nos **Ajustes**, onde dá pra esconder o que a pessoa não usa, até o bichinho.
 
 - **Hoje:** a tela que abre. O bichinho, a nota do dia, os hábitos, o sono, o jejum, as refeições e a água num lugar só.
 - **Diário:** nota do dia, sentimentos, hábitos, coisas boas e ruins com o porquê de cada uma, fotos, sono, peso e pergunta do dia.

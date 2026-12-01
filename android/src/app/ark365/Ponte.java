@@ -150,7 +150,7 @@ public class Ponte {
         });
     }
 
-    /** Só o que os lembretes precisam: o dia, as refeições já registradas, os copos, a meta e o nome do bichinho. */
+    /** Só o que os lembretes precisam: o dia, as refeições já registradas, os copos, a meta e o nome do bichinho (vazio se não tiver). */
     @JavascriptInterface
     public void cuidado(String dia, String refeicoes, int copos, int meta, String nome) {
         Lembrete.pref(a).edit().putString("cdia", dia).putString("crefs", refeicoes).putInt("ccopos", copos).putInt("cmeta", meta).putString("pet", nome).apply();

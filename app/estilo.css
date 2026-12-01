@@ -581,3 +581,18 @@ body.prog .subtabs{display:block}
 .pet .lnk{font-size:inherit;padding:0}
 .aj .add .btn{font-size:16px;color:var(--bg)}
 #v-hoje .pet .petimg{width:calc(min(210px,52vw) * var(--esc,1))}
+.pet .lnk#semPet{display:block;margin:10px auto 4px;font-size:15px}
+@media(max-width:959px){
+  #v-hoje .pet:not(.adota){display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:14px 16px 4px}
+  #v-hoje .pet:not(.adota)>.petimg{grid-row:1/3;width:calc(104px * var(--esc,1));margin:0;justify-self:center}
+  #v-hoje .pet:not(.adota)>.petnome{margin:0;align-self:end}
+  #v-hoje .pet:not(.adota)>.petnome b{font-size:22px}
+  #v-hoje .pet:not(.adota)>.petfrase{margin:4px 0 0;font-size:15px;align-self:start}
+  #v-hoje .pet:not(.adota)>:not(.petimg,.petnome,.petfrase){grid-column:1/-1}
+  #v-hoje .pet:not(.adota) .barras{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;margin:12px 0 2px}
+  #v-hoje .pet:not(.adota) .pbar{grid-template-columns:4.3em minmax(0,1fr) 1.8em;gap:6px;font-size:13px}
+  #v-hoje .pet:not(.adota) .pbar .track{height:10px}
+  #v-hoje .pet:not(.adota) .petevo{margin:4px 0;font-size:13px}
+  #v-hoje .pet:not(.adota) .set{margin-top:4px}
+}
+#petCard:empty{display:none}
