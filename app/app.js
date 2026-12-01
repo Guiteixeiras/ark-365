@@ -898,7 +898,8 @@ const petAtual=()=>S.pet||(demo?{esp:'espirito',nome:'Lumi',acc:'laco'}:null);
 const r0=n=>Math.round(n);
 // o bichinho só conta a partir do dia em que foi adotado: os dias antes disso não fazem ele adoecer
 function diasDesafio(){const P=petAtual(),o=[],fim=TODAY<end()?TODAY:end();let d=P&&P.desde>S.start?P.desde:S.start;for(;d<=fim;d=add(d,1))o.push(d);if(!o.length)o.push(TODAY);return o}
-const petSt=()=>bichinho.estado({dias:diasDesafio(),E,has,metas:metas(),hoje:TODAY,hora:new Date().getHours()});
+// no exemplo, o bichinho mostra o último dia do exemplo (que termina ontem)
+const petSt=()=>bichinho.estado({dias:diasDesafio(),E,has,metas:metas(),hoje:demo?add(TODAY,-1):TODAY,hora:demo?15:new Date().getHours()});
 const novaC=()=>({m:{cafe:[],almoco:[],lanche:[],jantar:[]},a:0});
 let nhamT=null;
 function nham(){const i=document.querySelector('#petCard .petimg');if(!i)return;i.classList.remove('nham');void i.offsetWidth;i.classList.add('nham');clearTimeout(nhamT);nhamT=setTimeout(()=>i.classList.remove('nham'),700)}

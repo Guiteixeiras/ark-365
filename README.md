@@ -4,6 +4,7 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 
 <p>
   <img src="docs/inicio.jpg" width="200" alt="Tela inicial">
+  <img src="docs/bichinho.jpg" width="200" alt="Bichinho e comida">
   <img src="docs/diario.jpg" width="200" alt="Ano em quadradinhos">
   <img src="docs/relatorios.jpg" width="200" alt="Relatórios e recomendações">
   <img src="docs/treino.jpg" width="200" alt="Treino e recordes">
