@@ -521,3 +521,24 @@ body.exemplo .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .nums4 input{border:1px solid var(--line);border-radius:8px;padding:9px;font-size:16px;background:var(--bg);color:var(--ink);width:100%}
 :is(body.novo,body.carregando) .petmini{display:none!important}
 @media(prefers-reduced-motion:reduce){.pet .petimg svg,.espc .petimg svg,.petmini svg{animation:none!important}}
+/* jejum */
+.jj{background:var(--panel);border-radius:18px;padding:16px 18px;margin-top:14px}
+.jj h3{font-size:18px;letter-spacing:0;margin-bottom:6px}
+.jj .chips{margin:8px 0}
+.jj .chip{min-height:40px;padding:6px 14px}
+.jj details{margin-top:6px}
+.jj input[type=time]{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;background:var(--bg);color:var(--ink)}
+.jjt{display:block;font-size:44px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0 10px}
+.jj .track{height:12px;margin-bottom:8px}
+.jj .track i{background:var(--blue)}
+.jj.ok .track i{background:var(--r5)}
+.jj.ok .jjt{color:var(--r5)}
+/* código de barras */
+.scan{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/10;margin-bottom:8px}
+.scan video{width:100%;height:100%;object-fit:cover;display:block}
+.scan i{position:absolute;left:8%;right:8%;top:25%;bottom:25%;border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.scan i::after{content:"";position:absolute;left:4%;right:4%;top:50%;height:2px;background:var(--r5)}
+#cProd{margin-top:10px}
+/* relatório da alimentação */
+#alRep.vazio>div:last-child{display:none}
+#alRep .cols{height:130px}

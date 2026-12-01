@@ -22,7 +22,8 @@ const blank=()=>({r:0,h:{},good:[],bad:[],helped:'',disliked:'',note:'',f:[],ph:
 const cleanItem=x=>x&&typeof x==='object'&&String(x.n||'').trim()?{n:String(x.n).trim().slice(0,80),q:String(x.q||'').slice(0,40),g:okNum(x.g,0,5000),k:okNum(x.k,0,10000)||0,p:okNum(x.p,0,1000)||0,cb:okNum(x.cb,0,1000)||0,gd:okNum(x.gd,0,1000)||0,f:String(x.f||'').slice(0,40)}:null;
 const cleanC=v=>{if(!v||typeof v!=='object')return null;const m={};let n=0;for(const r of['cafe','almoco','lanche','jantar']){m[r]=(Array.isArray(v.m&&v.m[r])?v.m[r]:[]).slice(0,40).map(cleanItem).filter(Boolean);n+=m[r].length}const a=Math.max(0,Math.min(40,Math.round(Number(v.a)||0)));return n||a?{m,a}:null};
 const cleanPet=p=>p&&typeof p==='object'&&['espirito','foca'].includes(p.esp)?{esp:p.esp,nome:String(p.nome||'').trim().slice(0,16)||'Bichinho',acc:['laco','oculos','gorro','cachecol','coroa'].includes(p.acc)?p.acc:'',desde:okDate(p.desde)?p.desde:''}:null;
-const extrasS=s=>({pet:cleanPet(s&&s.pet),kcal:okNum(s&&s.kcal,0,10000)||0,agua:Math.round(okNum(s&&s.agua,1,30)||8)});
+const cleanJejum=j=>j&&typeof j==='object'&&Number(j.ini)>1e12&&Number(j.ini)<4e12&&[12,14,16,18,20].includes(Number(j.h))?{ini:Number(j.ini),h:Number(j.h)}:null;
+const extrasS=s=>({pet:cleanPet(s&&s.pet),kcal:okNum(s&&s.kcal,0,10000)||0,agua:Math.round(okNum(s&&s.agua,1,30)||8),jejum:cleanJejum(s&&s.jejum),jejumH:[12,14,16,18,20].includes(Number(s&&s.jejumH))?Number(s.jejumH):16});
 const cleanW=v=>{if(!v||typeof v!=='object')return null;const ex=(Array.isArray(v.ex)?v.ex:[]).filter(x=>x&&typeof x==='object').slice(0,30).map(x=>({n:String(x.n||''),s:(Array.isArray(x.s)?x.s:[]).filter(y=>y&&typeof y==='object').slice(0,30).map(y=>({kg:okNum(y.kg,0,1000),r:okNum(y.r,0,500),d:!!y.d,t:['a','d','f'].includes(y.t)?y.t:'',min:okNum(y.min,0,600),km:okNum(y.km,0,300)}))}));const n=String(v.n||''),note=String(v.note||'');const tm=x=>{const n=Number(x);return isFinite(n)&&n>1e12&&n<4e12?n:0};return ex.length||note?{n,ex,note,st:tm(v.st),en:tm(v.en)}:null};
 const okNum=(v,a,b)=>{if(v===null||v===undefined||v==='')return null;const n=Number(v);return isFinite(n)&&n>=a&&n<=b?Math.round(n*10)/10:null};
 const okId=x=>/^[A-Za-z0-9_.-]{4,80}$/.test(x)||/^demo:\d+$/.test(x);
@@ -38,13 +39,14 @@ const cleanGoals=v=>(v&&Array.isArray(v.list)?v.list:[]).filter(g=>g&&typeof g==
 const uid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 let exemplo=false,openItem=null,uploading=0,lbD=null,dictFn=null,micT=null,revOpen=null,exSel=null,modalOpen=false;
-const XK=['routines','reviews','letters','exmeta','alimentos'];
-const XC={alimentos:v=>(v&&Array.isArray(v.list)?v.list:[]).filter(x=>x&&typeof x==='object'&&String(x.n||'').trim()).slice(0,300).map(x=>({id:String(x.id||uid()),n:String(x.n).trim().slice(0,60),u:String(x.u||'porção').slice(0,30),g:okNum(x.g,0,5000),k:okNum(x.k,0,5000)||0,p:okNum(x.p,0,500)||0,cb:okNum(x.cb,0,1000)||0,gd:okNum(x.gd,0,500)||0})),
+const XK=['routines','reviews','letters','exmeta','alimentos','jejuns'];
+const XC={alimentos:v=>(v&&Array.isArray(v.list)?v.list:[]).filter(x=>x&&typeof x==='object'&&String(x.n||'').trim()).slice(0,300).map(x=>({id:String(x.id||uid()),n:String(x.n).trim().slice(0,60),u:String(x.u||'porção').slice(0,30),g:okNum(x.g,0,5000),k:okNum(x.k,0,5000)||0,p:okNum(x.p,0,500)||0,cb:okNum(x.cb,0,1000)||0,gd:okNum(x.gd,0,500)||0,...(/^\d{8,14}$/.test(x.cod)?{cod:x.cod}:{})})),
+  jejuns:v=>(v&&Array.isArray(v.list)?v.list:[]).filter(x=>x&&Number(x.ini)>1e12&&Number(x.fim)>Number(x.ini)&&Number(x.fim)-Number(x.ini)<7*864e5).slice(-400).map(x=>({ini:Number(x.ini),fim:Number(x.fim),h:[12,14,16,18,20].includes(Number(x.h))?Number(x.h):16})),
   routines:v=>(v&&Array.isArray(v.list)?v.list:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||uid()),n:String(x.n||'Treino'),ex:(Array.isArray(x.ex)?x.ex:[]).slice(0,30).map(e=>typeof e==='string'?{n:e,sets:3,rmin:8,rmax:12}:{n:String(e&&e.n||''),sets:Math.max(1,Math.min(10,Math.round(Number(e&&e.sets)||3))),rmin:okNum(e&&e.rmin,1,100)||8,rmax:okNum(e&&e.rmax,1,100)||12}).filter(e=>e.n)})),
   exmeta:v=>{const m=v&&(v.map||v.list),o={};if(m&&typeof m==='object'&&!Array.isArray(m))for(const k in m){const z=m[k];if(z&&typeof z==='object')o[String(k)]={g:String(z.g||''),note:String(z.note||'').slice(0,600)}}return o},
   reviews:v=>(v&&Array.isArray(v.list)?v.list:[]).filter(x=>x&&okDate(x.wk)).map(x=>({wk:x.wk,at:okDate(x.at)?x.at:x.wk,a:(Array.isArray(x.a)?x.a:[]).slice(0,3).map(String)})),
   letters:v=>(v&&Array.isArray(v.list)?v.list:[]).filter(x=>x&&okDate(x.open)).map(x=>({id:String(x.id||uid()),at:okDate(x.at)?x.at:TODAY,t:String(x.t||''),open:x.open,sur:!!x.sur,op:okDate(x.op)?x.op:''}))};
-let X={routines:[],reviews:[],letters:[],exmeta:{},alimentos:[]};
+let X={routines:[],reviews:[],letters:[],exmeta:{},alimentos:[],jejuns:[]};
 const MS=[7,30,50,100,150,200,250,300,365];
 let S={start:null,habits:['Academia'],why:'',seen:[],rest:90},E={},G=[],AIr=null,demo=true,mode='loading',sel=TODAY,col=null,feedN=12,q='',undoFn=null,per='30',aiBusy=false;
 const dirty=new Set(),timers={},chains={},pend={};
@@ -77,7 +79,8 @@ function makeDemo(){
   const mon=add(TODAY,-((parse(TODAY).getDay()+6)%7));
   const CM=[['cafe',[['Pão francês','1 unidade',150,4.7],['Café com leite','1 xícara',60,2.4],['Banana prata','1 unidade',78,1]]],['almoco',[['Arroz branco','4 colheres de sopa',128,2.5],['Feijão carioca','1 concha',106,6.7],['Peito de frango grelhado','1 filé',159,32]]],['lanche',[['Iogurte natural','1 pote',87,7]]],['jantar',[['Ovo cozido','2 unidades',146,13.3],['Pão de forma integral','2 fatias',127,4.7]]]];
   for(const d in e){if(rnd()<.15)continue;const m={cafe:[],almoco:[],lanche:[],jantar:[]};for(const[r,l]of CM)if(rnd()<.85)m[r]=l.filter(()=>rnd()<.8).map(([n,q,k,p])=>({n,q,g:null,k,p,cb:0,gd:0,f:''}));e[d].c={m,a:Math.floor(3+rnd()*6)}}
-  const X0={alimentos:[],exmeta:{'supino reto':{g:'',note:'Banco no 3º furo, pegada um palmo além do ombro.'}},routines:RT,reviews:[{wk:add(mon,-7),at:add(mon,-1),a:['Treinei 4 vezes e li todos os dias.','Dormi tarde em 3 noites.','Dormir antes da meia-noite.']},{wk:add(mon,-14),at:add(mon,-8),a:['O domingo foi leve.','Pulei dois treinos por falta de tempo.','Deixar a mochila pronta na noite anterior.']}],letters:[{id:'l1',at:add(TODAY,-20),t:'',open:add(TODAY,140),sur:true,op:''}]};
+  const JJ=[];for(let k=2;k<16;k++){if(rnd()<.45)continue;const ini=parse(add(TODAY,-k)).getTime()+(19.5+rnd()*2)*3600000,h=[14,16,16,18][Math.floor(rnd()*4)];JJ.push({ini,fim:ini+(h-1+rnd()*2.5)*3600000,h})}
+  const X0={alimentos:[],jejuns:JJ,exmeta:{'supino reto':{g:'',note:'Banco no 3º furo, pegada um palmo além do ombro.'}},routines:RT,reviews:[{wk:add(mon,-7),at:add(mon,-1),a:['Treinei 4 vezes e li todos os dias.','Dormi tarde em 3 noites.','Dormir antes da meia-noite.']},{wk:add(mon,-14),at:add(mon,-8),a:['O domingo foi leve.','Pulei dois treinos por falta de tempo.','Deixar a mochila pronta na noite anterior.']}],letters:[{id:'l1',at:add(TODAY,-20),t:'',open:add(TODAY,140),sur:true,op:''}]};
   return{S:{start:st,habits:['Academia'],why:'Exemplo: quero terminar o ano sabendo o que funciona pra mim.',seen:MS.filter(m=>m<=42)},E:e,G:g,X:X0};
 }
 function enterDemo(){const d=makeDemo();S=d.S;E=d.E;G=d.G;X=d.X;AIr=null;demo=true;sel=add(TODAY,-1)}
@@ -235,6 +238,11 @@ function recommend(A){
   if(nf&&nf.n>=4)R.push({c:'cold',t:'Você marcou “'+nf.l.toLowerCase()+'” em '+nf.n+' dias',b:'Vale ver o que esses dias têm em comum: busca “'+nf.l.toLowerCase()+'” em Olhando pra trás, no Diário.'+(nf.k==='ansioso'||nf.k==='triste'||nf.k==='sozinho'?' Se tiver pesando, conversar com alguém de confiança ajuda.':'')});
   let r7=0;for(let i=0;i<7;i++){const d=add(TODAY,-i);if(inRange(d)&&has(E[d]))r7++}
   if(diff(TODAY,S.start)>=7&&r7<4)R.push({c:'',t:'Registrou '+r7+' dos últimos 7 dias',b:'Quanto mais dias registrados, mais claros ficam os padrões. Mesmo só a nota do dia já ajuda.'});
+  // alimentação
+  const nref=d=>bichinho.refeicoes(E[d]),r3=A.rated.filter(d=>nref(d)>=3).map(d=>E[d].r),r1=A.rated.filter(d=>E[d].c&&nref(d)<=1).map(d=>E[d].r);
+  if(r3.length>=3&&r1.length>=3&&avg(r3)-avg(r1)>=.5)R.push({c:'warm',t:'Comer direito muda seu dia',b:'Nos dias com 3 refeições ou mais registradas, sua nota média é '+num(avg(r3))+'; com uma ou nenhuma, '+num(avg(r1))+'.'});
+  const ags=A.reg.filter(d=>E[d].c&&E[d].c.a).map(d=>E[d].c.a),ma=S.agua||8;
+  if(ags.length>=5&&avg(ags)<ma*.7)R.push({c:'cold',t:'Pouca água',b:'Média de '+num(avg(ags))+' copos nos dias anotados, pra uma meta de '+ma+'. Deixa uma garrafa à vista e liga o lembrete de água do bichinho.'});
   if(!R.length)R.push({c:'',t:A.reg.length<10?'Ainda poucos dias':'Tudo estável por aqui',b:A.reg.length<10?'Com uns 10 dias registrados começam a aparecer padrões e recomendações.':'Nenhum alerta no período. Continua registrando.'});
   return R.slice(0,6);
 }
@@ -266,8 +274,26 @@ function renderReport(){
   $('sleepRep').innerHTML=A.sl.length?bk.map(b=>'<div class="hrow"><span class="nm">'+b.t+'</span><div class="track"><i class="'+(b.c?'r'+Math.max(1,Math.min(5,Math.round(b.a))):'')+'" style="width:'+(b.a/5*100)+'%"></i></div><span class="v">'+(b.c?num(b.a):'–')+'</span></div>').join(''):'';
   kgPts=A.kg;$('kgw').hidden=kgPts.length<2;drawKg();
   $('kgSub').textContent=kgPts.length>=2?'Peso: de '+num(kgPts[0].v)+' para '+num(kgPts[kgPts.length-1].v)+' kg ('+((kgPts[kgPts.length-1].v-kgPts[0].v)>=0?'+':'')+num(kgPts[kgPts.length-1].v-kgPts[0].v)+' kg) no período.':kgPts.length===1?'Peso: '+num(kgPts[0].v)+' kg. Com mais registros aparece a linha.':'Anota o peso de vez em quando e aparece a linha aqui.';
+  renderAlimentacao(days);
   renderAI();
 }
+function renderAlimentacao(days){const m={kcal:S.kcal||0,agua:S.agua||8},ks=days.filter(d=>E[d]&&E[d].c&&bichinho.kcalDo(E[d]).itens).map(d=>({d,...bichinho.kcalDo(E[d]),r:bichinho.refeicoes(E[d])}));
+  const ag=days.filter(d=>E[d]&&E[d].c&&E[d].c.a).map(d=>E[d].c.a),ini=days.length?parse(days[0]).getTime():0,jj=X.jejuns.filter(x=>x.ini>=ini),vazio=!ks.length&&!ag.length&&!jj.length;
+  $('alRep').classList.toggle('vazio',vazio);
+  if(vazio){$('alSub').textContent='Registra suas refeições, a água e os jejuns na aba Bichinho e aparece aqui.';for(const k of['alFigs','alCols','alAxis','alLeg','alTop','agRep','jjRep'])$(k).innerHTML='';return}
+  const naMeta=x=>Math.abs(x.k/m.kcal-1)<=.1;
+  $('alSub').textContent=ks.length+(ks.length===1?' dia':' dias')+' com refeições registradas no período'+(m.kcal?', com meta de '+m.kcal+' kcal.':'.');
+  $('alFigs').innerHTML=[[ks.length?Math.round(avg(ks.map(x=>x.k))):'–','kcal por dia, em média'],[ks.length?Math.round(avg(ks.map(x=>x.p)))+' g':'–','de proteína por dia'],m.kcal?[ks.filter(naMeta).length+' de '+ks.length,'dias na meta (10% pra mais ou pra menos)']:[ks.length?num(avg(ks.map(x=>x.r))):'–','refeições por dia']].map(f=>'<div><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
+  const topo=Math.max(m.kcal*1.3,...ks.map(x=>x.k),1),porDia=Object.fromEntries(ks.map(x=>[x.d,x]));
+  $('alCols').innerHTML=days.map(d=>{const x=porDia[d];if(!x)return'<span style="height:2%"></span>';const c=m.kcal?(naMeta(x)?'r5':x.k>m.kcal?'r1':'r3'):'r4';return'<span class="'+c+'" style="height:'+Math.max(4,x.k/topo*100)+'%" title="'+esc(fmtShort(d)+' · '+x.k+' kcal')+'"></span>'}).join('');
+  $('alAxis').innerHTML=days.length?'<span>'+esc(fmtShort(days[0]))+'</span><span>'+esc(fmtShort(days[days.length-1]))+'</span>':'';
+  $('alLeg').textContent=m.kcal?'Laranja: na meta. Roxo escuro: acima. Lilás: abaixo.':'Pra ver os dias na meta, põe uma meta de calorias no bichinho.';
+  const cont=new Map();for(const x of ks)for(const r of bichinho.REF)for(const it of E[x.d].c.m[r]){const k=it.n.split(',')[0].trim();const o=cont.get(k)||{t:k,v:0,k:0};o.v++;o.k+=it.k;cont.set(k,o)}
+  const top=[...cont.values()].sort((a,b)=>b.v-a.v).slice(0,7);
+  $('alTop').innerHTML=top.length?rowBars(top,'var(--r5)',top[0].v,x=>x.v+'× · '+Math.round(x.k/x.v)+' kcal'):'<p class="sub">Nada no período.</p>';
+  $('agRep').innerHTML=ag.length?'<p>Média de <b>'+num(avg(ag))+'</b> copos por dia (meta '+m.agua+'). Bateu a meta em <b>'+ag.filter(a=>a>=m.agua).length+'</b> de '+ag.length+(ag.length===1?' dia anotado.':' dias anotados.')+'</p>':'<p class="sub">Nenhum copo anotado no período.</p>';
+  const ok=jj.filter(x=>x.fim-x.ini>=x.h*3600000),dur=jj.map(x=>x.fim-x.ini);
+  $('jjRep').innerHTML=jj.length?'<p><b>'+jj.length+'</b> '+(jj.length===1?'jejum':'jejuns')+', <b>'+ok.length+'</b> até a meta. Em média '+hm(avg(dur))+'; o maior foi de '+hm(Math.max(...dur))+'.</p>':'<p class="sub">Nenhum jejum no período.</p>'}
 let kgPts=[];
 function drawKg(){drawLine($('kgSvg'),kgPts,'kg')}
 function drawLine(s,kgPts,unit){const W=s.clientWidth,H=s.clientHeight;if(!W||!H||kgPts.length<2){s.innerHTML='';return}
@@ -306,7 +332,7 @@ const curQFor=(d,e)=>e.pq||QS[((diff(d,S.start)%QS.length)+QS.length)%QS.length]
 function pedidoIA(){
   const days=periodDays().filter(d=>has(E[d]));
   if(!days.length){renderAI('Registra alguns dias primeiro pra ter o que analisar.');return null}
-  const reg=days.map(d=>{const e=E[d];return{data:d,dia_semana:WD[(parse(d).getDay()+6)%7],nota:e.r?RL[e.r]:null,sentiu:e.f.map(fl),sono_h:e.sleep??undefined,peso_kg:e.kg??undefined,melhor_momento:e.best||undefined,pergunta_do_dia:e.pa?{pergunta:curQFor(d,e),resposta:e.pa}:undefined,dia_marcante:e.star||undefined,treino:e.w?e.w.n+': '+e.w.ex.filter(x=>x.n).map(x=>x.n+' '+x.s.filter(y=>y.t!=='a').map(y=>y.min!=null?y.min+'min'+(y.km!=null?' '+num(y.km)+'km':''):y.kg!=null&&y.r!=null?num(y.kg)+'kg×'+y.r+(y.t==='f'?'(falha)':y.t==='d'?'(drop)':''):'').filter(Boolean).join(', ')).join('; '):undefined,fotos:e.ph.length||undefined,fez:Object.keys(e.h).filter(k=>e.h[k]),boas:e.good.map(x=>x.t+(x.m||x.w?' (porque: '+[mlab('good',x.m),x.w].filter(Boolean).join(', ')+')':'')),ruins:e.bad.map(x=>x.t+(x.m||x.w?' (porque: '+[mlab('bad',x.m),x.w].filter(Boolean).join(', ')+')':'')),ajudou:e.helped||undefined,nao_curti:e.disliked||undefined,anotacao:e.note||undefined,comida:e.c?(o=>o.itens?o.k+' kcal e '+o.p+' g de proteína em '+bichinho.refeicoes(e)+' refeições':undefined)(bichinho.kcalDo(e)):undefined,agua_copos:e.c&&e.c.a||undefined}});
+  const reg=days.map(d=>{const e=E[d];return{data:d,dia_semana:WD[(parse(d).getDay()+6)%7],nota:e.r?RL[e.r]:null,sentiu:e.f.map(fl),sono_h:e.sleep??undefined,peso_kg:e.kg??undefined,melhor_momento:e.best||undefined,pergunta_do_dia:e.pa?{pergunta:curQFor(d,e),resposta:e.pa}:undefined,dia_marcante:e.star||undefined,treino:e.w?e.w.n+': '+e.w.ex.filter(x=>x.n).map(x=>x.n+' '+x.s.filter(y=>y.t!=='a').map(y=>y.min!=null?y.min+'min'+(y.km!=null?' '+num(y.km)+'km':''):y.kg!=null&&y.r!=null?num(y.kg)+'kg×'+y.r+(y.t==='f'?'(falha)':y.t==='d'?'(drop)':''):'').filter(Boolean).join(', ')).join('; '):undefined,fotos:e.ph.length||undefined,fez:Object.keys(e.h).filter(k=>e.h[k]),boas:e.good.map(x=>x.t+(x.m||x.w?' (porque: '+[mlab('good',x.m),x.w].filter(Boolean).join(', ')+')':'')),ruins:e.bad.map(x=>x.t+(x.m||x.w?' (porque: '+[mlab('bad',x.m),x.w].filter(Boolean).join(', ')+')':'')),ajudou:e.helped||undefined,nao_curti:e.disliked||undefined,anotacao:e.note||undefined,comida:e.c?(o=>o.itens?o.k+' kcal e '+o.p+' g de proteína em '+bichinho.refeicoes(e)+' refeições':undefined)(bichinho.kcalDo(e)):undefined,agua_copos:e.c&&e.c.a||undefined,jejum:X.jejuns.filter(j=>ymd(new Date(j.fim))===d).map(j=>hm(j.fim-j.ini)+' (meta '+j.h+'h)').join(', ')||undefined}});
   const metas=G.filter(g=>!g.done).map(g=>({meta:g.title,porque:g.why,prazo:g.by||undefined,habito_ligado:g.habit||undefined,passos:g.steps.map(s=>(s.d?'[feito] ':'[a fazer] ')+s.t),anotacoes:g.notes||undefined}));
   const foco=$('aiFocus').value.trim();
   const prompt='Você é um apoio pessoal de quem está fazendo um desafio de 365 dias registrando o dia a dia (hábitos como academia, coisas boas, coisas ruins, o que ajudou, o que não curtiu). Leia os registros e as metas abaixo e devolva uma leitura honesta e útil. A pessoa quer muito entender POR QUE faz o que faz: cada coisa boa ou ruim pode trazer o porquê (um motivo como preguiça, sem vontade, cansaço, pensando na meta, e às vezes uma explicação). Olhe com atenção pra isso: o que realmente move a pessoa, o que trava, se o que parece preguiça é na verdade cansaço, falta de sentido ou ansiedade, e o que de forte faz ela voltar e melhorar.\n\n'
@@ -314,7 +340,7 @@ function pedidoIA(){
    +'Responda SOMENTE com JSON neste formato:\n{"resumo": "2 ou 3 frases", "notei": ["padrões que você percebeu"], "funcionando": ["o que está dando certo"], "porques": ["o que está por trás do que a pessoa faz: o que move e o que trava, com base nos porquês registrados"], "sugestoes": [{"titulo": "curto", "passo": "uma ação concreta pros próximos dias"}], "metas": [{"meta": "nome da meta", "comentario": "como os registros se relacionam com ela e um próximo passo"}], "cuidado": null}\n'
    +'Máximo de 4 itens em cada lista. "cuidado" fica null, a não ser que os registros mostrem sofrimento intenso, desesperança, vontade de se machucar ou crise. Nesse caso escreva ali, com carinho e sem alarme, um incentivo a conversar com alguém de confiança e lembre que o CVV atende 24h pelo telefone 188, de graça, ou em cvv.org.br.\n\n'
    +(foco?'A pessoa pediu foco em: '+foco+'\n\n':'')
-   +(S.why?'O porquê da pessoa pra esse desafio: '+S.why+'\n':'')+(X.reviews.length?'Revisões semanais (o que foi melhor / o que travou / foco da semana seguinte): '+JSON.stringify(X.reviews.slice(-4))+'\n':'')+'Hábitos acompanhados: '+JSON.stringify(S.habits)+'\nMetas: '+JSON.stringify(metas)+'\nRegistros ('+reg.length+' dias): '+JSON.stringify(reg);
+   +(S.why?'O porquê da pessoa pra esse desafio: '+S.why+'\n':'')+(S.kcal?'Meta de calorias: '+S.kcal+' kcal por dia\n':'')+(X.reviews.length?'Revisões semanais (o que foi melhor / o que travou / foco da semana seguinte): '+JSON.stringify(X.reviews.slice(-4))+'\n':'')+'Hábitos acompanhados: '+JSON.stringify(S.habits)+'\nMetas: '+JSON.stringify(metas)+'\nRegistros ('+reg.length+' dias): '+JSON.stringify(reg);
   return prompt}
 const guardarIA=v=>{const res=cleanAI(v);if(!res)return false;AIr={at:TODAY,per,res};if(!demo)persist('ai',()=>AIr);return true};
 async function runAI(){
@@ -413,7 +439,7 @@ function commit(){
   persist('d'+d,()=>E[d]?clean(E[d]):null);
   renderTop();renderPet();renderGrid();renderBal();renderFeed();renderReport();if(tab!=='treino')renderGym();
 }
-function saveSettings(){persist('settings',()=>({start:S.start,habits:S.habits.slice(),why:S.why||'',seen:(S.seen||[]).slice(),rest:S.rest||90,pet:S.pet||null,kcal:S.kcal||0,agua:S.agua||8}))}
+function saveSettings(){persist('settings',()=>({start:S.start,habits:S.habits.slice(),why:S.why||'',seen:(S.seen||[]).slice(),rest:S.rest||90,pet:S.pet||null,kcal:S.kcal||0,agua:S.agua||8,jejum:S.jejum||null,jejumH:S.jejumH||16}))}
 function saveX(k){if(!demo)persist(k,()=>(k==='exmeta'?{map:JSON.parse(JSON.stringify(X[k]))}:{list:JSON.parse(JSON.stringify(X[k]))}))}
 const seenUpTo=st=>MS.filter(m=>m<=diff(TODAY,st)+1);
 function select(d,keep){if(!inRange(d))return;if(tab!=='diario'&&!keep)location.hash='diario';sel=d;renderGrid();renderEditor();renderGym();if(tab==='bichinho')renderPet();if(!keep&&window.innerWidth<960)$('ed').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
@@ -497,7 +523,7 @@ $('verEx').onclick=()=>{exemplo=true;location.hash='diario';renderAll(true);scro
 $('sairEx').onclick=()=>{exemplo=false;renderAll(true);scrollTo(0,0)};
 $('jaTenho').onclick=()=>{const b=$('boasImp'),abre=b.hidden;if(abre)b.appendChild($('bkBox'));b.hidden=!abre;$('jaTenho').setAttribute('aria-expanded',abre);if(abre)b.scrollIntoView({block:'nearest'})};
 $('beginBtn').onclick=()=>{const v=$('startIn').value;if(!okDate(v)||v>TODAY){$('startIn').value=TODAY;return}
-  S={start:v,habits:['Academia'],why:'',seen:seenUpTo(v)};E={};G=[];AIr=null;X={routines:[],reviews:[],letters:[],exmeta:{},alimentos:[]};demo=false;sel=TODAY;plat.guardarDeVez();exemplo=false;saveSettings();saveGoals();location.hash='diario';renderAll(true);scrollTo(0,0);if(nativo&&!plat.conf.lembrete)ligarLem(true,'21:00')};
+  S={start:v,habits:['Academia'],why:'',seen:seenUpTo(v)};E={};G=[];AIr=null;X={routines:[],reviews:[],letters:[],exmeta:{},alimentos:[],jejuns:[]};demo=false;sel=TODAY;plat.guardarDeVez();exemplo=false;saveSettings();saveGoals();location.hash='diario';renderAll(true);scrollTo(0,0);if(nativo&&!plat.conf.lembrete)ligarLem(true,'21:00')};
 $('startSave').onclick=()=>{const v=$('startEdit').value;if(demo||!okDate(v)||v>TODAY)return;S.start=v;S.seen=[...new Set([...(S.seen||[]),...seenUpTo(v)])];if(!inRange(sel))sel=TODAY;saveSettings();renderAll(true)};
 $('habAdd').onclick=()=>{const v=$('habIn').value.trim();if(demo||!v||S.habits.includes(v))return;S.habits.push(v);$('habIn').value='';saveSettings();renderAll(true)};
 $('habIn').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('habAdd').click()}});
@@ -510,7 +536,7 @@ const podeImportar=()=>demo||!Object.keys(E).length||confirm('Importar por cima?
 async function importar(o){
   if(!col){bkTx('Não deu pra salvar neste navegador.');return false}
   salvarJa();const eraDemo=demo;
-  if(demo){E={};G=[];X={routines:[],reviews:[],letters:[],exmeta:{},alimentos:[]};AIr=null}
+  if(demo){E={};G=[];X={routines:[],reviews:[],letters:[],exmeta:{},alimentos:[],jejuns:[]};AIr=null}
   const s=o.settings;
   if(s&&okDate(s.start))S={start:s.start,habits:Array.isArray(s.habits)&&s.habits.length?s.habits.map(String):['Academia'],why:String(s.why||''),seen:Array.isArray(s.seen)?s.seen.map(Number).filter(n=>MS.includes(n)):seenUpTo(s.start),rest:okNum(s.rest,15,600)||90,...extrasS(s)};
   else if(demo){const st=Object.keys(o.entries).filter(okDate).sort()[0]||TODAY;S={start:st,habits:['Academia'],why:'',seen:seenUpTo(st)}}
@@ -906,11 +932,11 @@ function nham(){const i=document.querySelector('#petCard .petimg');if(!i)return;
 // um erro no bichinho nunca pode travar o resto do app
 function renderPet(){try{renderPet0()}catch(e){console.error(e)}}
 function renderPet0(){const mini=$('petMini'),P=petAtual();
-  if(mode==='loading'||(demo&&!exemplo)){mini.hidden=true;if(tab==='bichinho'){$('petCard').innerHTML='';$('cHoje').innerHTML='';$('cRefs').innerHTML=''}return}
+  if(mode==='loading'||(demo&&!exemplo)){mini.hidden=true;if(tab==='bichinho'){$('petCard').innerHTML='';$('cHoje').innerHTML='';$('cRefs').innerHTML='';$('jejumCard').innerHTML=''}return}
   if(!P){mini.hidden=true;if(tab==='bichinho')renderPetTab(null);return}
   const st=petSt();if(nativo&&!demo)avisarCelular(P,st);mini.hidden=false;mini.className='petmini e-'+P.esp+(st.doente?' doente':'');mini.innerHTML=bichinho.desenhar(P.esp,{expr:st.expr,doente:st.doente,acessorio:P.acc});
   mini.setAttribute('aria-label',bichinho.frase(st,P.nome));
-  if(tab==='bichinho')renderPetTab(st)}
+  if(tab==='bichinho'){renderPetTab(st);rodarJejum()}}
 const barra=(t,v,c)=>'<div class="pbar"><span>'+t+'</span><div class="track"><i style="width:'+v+'%;background:'+c+'"></i></div><b>'+v+'</b></div>';
 function renderPetTab(st){const P=st?petAtual():null,el=$('petCard');
   if(!P){if(el.querySelector('#adotar'))return;
@@ -956,7 +982,7 @@ function renderComida(){if(!petAtual()){return}
     return '<section class="ref"><header><b>'+REFN[r]+'</b><span>'+(l.length?k+' kcal':'')+'</span><button class="btn ghost" data-add="'+r+'">+ Adicionar</button></header>'
      +(l.length?'<ul>'+l.map((x,j)=>'<li><span>'+esc(x.n)+(x.q?' <small>· '+esc(x.q)+'</small>':'')+'</span><span class="kc">'+r0(x.k)+' kcal</span><button class="x" data-cdel="'+r+'.'+j+'" aria-label="Remover">×</button></li>').join('')+'</ul>':'')+'</section>'}).join('')
    +'<p class="sub" style="margin-top:14px;font-size:13px">Valores por 100 g da Tabela TACO (NEPA/UNICAMP, 4ª ed., 2011). Porções caseiras e respostas da IA são aproximadas.</p>'}
-function addItem2(r,item){if(demo)return;if(!cur.c)cur.c=novaC();cur.c.m[r].push(item);commit();renderComida();nham();toast(item.n.split(',')[0]+' no '+REFN[r].toLowerCase(),null)}
+function addItem2(r,item){if(demo)return;antesDeComer();if(!cur.c)cur.c=novaC();cur.c.m[r].push(item);commit();renderComida();nham();toast(item.n.split(',')[0]+' no '+REFN[r].toLowerCase(),null)}
 $('cRefs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||demo)return;
   if(b.dataset.add){abrirSheet(b.dataset.add);return}
   if(b.dataset.cdel){const[r,j]=b.dataset.cdel.split('.'),d=sel,it=cur.c.m[r].splice(+j,1)[0];commit();renderComida();toast('Removido: '+it.n,()=>{if(sel!==d)select(d,true);if(!cur.c)cur.c=novaC();cur.c.m[r].splice(+j,0,it);commit();renderComida()})}});
@@ -982,19 +1008,19 @@ $('petCard').addEventListener('change',async ev=>{if(!nativo||!['lpRef','lpAgua'
 let cs=null;
 function recentes(){const vis=new Map();for(const d of Object.keys(E).sort().reverse().slice(0,60)){const c=E[d].c;if(!c)continue;for(const r of bichinho.REF)for(const x of c.m[r]||[])if(!vis.has(x.n+'|'+x.q))vis.set(x.n+'|'+x.q,x)}return[...vis.values()].slice(0,12)}
 function abrirSheet(r){cs={r,aba:'buscar',q:'',esc:null,ia:null};$('cSheet').hidden=false;renderSheet();setTimeout(()=>{const f=$('cBusca');if(f)f.focus()},50)}
-function fecharSheet(){$('cSheet').hidden=true;cs=null}
+function fecharSheet(){pararCamera();$('cSheet').hidden=true;cs=null}
 $('cFecha').onclick=fecharSheet;$('cSheet').addEventListener('click',ev=>{if(ev.target.id==='cSheet')fecharSheet()});
 const linhaAl=(attr,n,sub,k)=>'<button class="al" '+attr+'><span><b>'+esc(n)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="kc">'+esc(k)+'</span></button>';
 function buscarTaco(q){const t=semAc(q).split(/\s+/).filter(Boolean);if(!t.length)return[];const o=[];for(let i=0;i<TACOI.length;i++)if(t.every(w=>TACOB[i].includes(w)))o.push(i);
   const querCru=t.some(w=>/^crua?$/.test(w));
   return o.sort((a,b)=>(TACOB[b].startsWith(t[0])-TACOB[a].startsWith(t[0]))||(querCru?0:cruComCozido(a)-cruComCozido(b))||TACOB[a].length-TACOB[b].length).slice(0,40)}
-function porcoesDe(e){if(e.t!=null){const x=TACOI[e.t];return[...(x[8]||[]),['gramas',1]]}return[[e.u.u||'porção',null]]}
-function valorDe(e,pi,qt){const p=porcoesDe(e)[pi];if(e.t!=null){const x=TACOI[e.t],g=(p[1]??1)*qt;return{g,k:x[3]*g/100,p:x[4]*g/100,cb:x[5]*g/100,gd:x[6]*g/100}}const u=e.u;return{g:u.g?u.g*qt:null,k:u.k*qt,p:u.p*qt,cb:u.cb*qt,gd:u.gd*qt}}
-function renderSheet(){if(!cs)return;$('cTit').textContent='Adicionar ao '+REFN[cs.r].toLowerCase();const el=$('cCorpo');
-  const abas='<div class="chips chipsel cabas">'+[['buscar','Buscar'],['meus','Meus alimentos'],['ia','Foto com IA']].map(([k,t])=>'<button class="chip" data-aba="'+k+'" aria-pressed="'+(cs.aba===k)+'">'+t+'</button>').join('')+'</div>';
+function porcoesDe(e){if(e.t!=null){const x=TACOI[e.t];return[...(x[8]||[]),['gramas',1]]}return e.u.g?[[e.u.u||'porção',e.u.g],['gramas',1]]:[[e.u.u||'porção',null]]}
+function valorDe(e,pi,qt){const p=porcoesDe(e)[pi];if(e.t!=null){const x=TACOI[e.t],g=(p[1]??1)*qt;return{g,k:x[3]*g/100,p:x[4]*g/100,cb:x[5]*g/100,gd:x[6]*g/100}}const u=e.u,f=p[0]==='gramas'&&u.g?qt/u.g:qt;return{g:u.g?u.g*f:null,k:u.k*f,p:u.p*f,cb:u.cb*f,gd:u.gd*f}}
+function renderSheet(){if(!cs)return;if(cs.aba!=='codigo'||cs.esc)pararCamera();$('cTit').textContent='Adicionar ao '+REFN[cs.r].toLowerCase();const el=$('cCorpo');
+  const abas='<div class="chips chipsel cabas">'+[['buscar','Buscar'],...(temCodigo?[['codigo','Código de barras']]:[]),['meus','Meus alimentos'],['ia','Foto com IA']].map(([k,t])=>'<button class="chip" data-aba="'+k+'" aria-pressed="'+(cs.aba===k)+'">'+t+'</button>').join('')+'</div>';
   if(cs.esc){const e=cs.esc,ps=porcoesDe(e),v=valorDe(e,e.pi,e.qt);
-    el.innerHTML='<div class="qtd"><b>'+esc(e.n)+'</b><div class="row"><label for="cQt" class="sr">Quantidade</label><input type="number" id="cQt" inputmode="decimal" min="0" step="'+(ps[e.pi][0]==='gramas'?'10':'0.5')+'" value="'+e.qt+'"><select id="cPor" aria-label="Medida">'+ps.map((p,i)=>'<option value="'+i+'"'+(i===e.pi?' selected':'')+'>'+esc(p[0]+(p[1]&&p[0]!=='gramas'?' ('+p[1]+' g)':''))+'</option>').join('')+'</select></div>'
-     +'<p class="cprev"><b>'+r0(v.k)+' kcal</b> · '+r0(v.p)+' g proteína · '+r0(v.cb)+' g carbo · '+r0(v.gd)+' g gordura</p><div class="row"><button class="btn" data-ok>Adicionar</button><button class="btn ghost" data-volta>Voltar</button></div></div>';return}
+    el.innerHTML='<div class="qtd"><b>'+esc(e.n)+'</b><div class="row"><label for="cQt" class="sr">Quantidade</label><input type="number" id="cQt" inputmode="decimal" min="0" step="'+(ps[e.pi][0]==='gramas'?'10':'0.5')+'" value="'+e.qt+'"><select id="cPor" aria-label="Medida">'+ps.map((p,i)=>'<option value="'+i+'"'+(i===e.pi?' selected':'')+'>'+esc(p[0]+(p[1]&&p[0]!=='gramas'&&!p[0].includes(p[1]+' g')?' ('+p[1]+' g)':''))+'</option>').join('')+'</select></div>'
+     +'<p class="cprev"><b>'+r0(v.k)+' kcal</b> · '+r0(v.p)+' g proteína · '+r0(v.cb)+' g carbo · '+r0(v.gd)+' g gordura</p>'+(e.off?'<p class="sub p">Dados do Open Food Facts, feitos por voluntários: confere com a embalagem. Já ficou salvo em Meus alimentos.</p>':'')+'<div class="row"><button class="btn" data-ok>Adicionar</button><button class="btn ghost" data-volta>Voltar</button></div></div>';return}
   if(cs.aba==='buscar'){const res=buscarTaco(cs.q),rec=cs.q?[]:recentes();
     el.innerHTML=abas+'<label for="cBusca" class="sr">Buscar alimento</label><input class="fld" id="cBusca" type="search" autocomplete="off" placeholder="Ex.: arroz, feijão, ovo, banana" value="'+esc(cs.q)+'">'
      +'<div class="als">'+(rec.length?'<p class="sub p">Recentes: toca pra repetir</p>'+rec.map((x,i)=>linhaAl('data-rec="'+i+'"',x.n,x.q,r0(x.k)+' kcal')).join(''):'')
@@ -1003,6 +1029,9 @@ function renderSheet(){if(!cs)return;$('cTit').textContent='Adicionar ao '+REFN[
   if(cs.aba==='meus'){const l=X.alimentos;
     el.innerHTML=abas+'<div class="als">'+(l.length?l.map((u,i)=>linhaAl('data-u="'+i+'"',u.n,u.u,r0(u.k)+' kcal')).join(''):'<p class="sub">Pra produtos de marca (um chocolate, um salgadinho): olha a tabela nutricional da embalagem e cadastra uma vez. Depois é só tocar.</p>')+'</div>'
      +'<details class="set" '+(l.length?'':'open')+'><summary>Cadastrar do rótulo</summary><form class="gform" id="cNovo"><label for="nN">Nome</label><input class="fld" id="nN" maxlength="60" placeholder="Ex.: Chocolate ao leite (marca)"><label for="nU">Porção do rótulo</label><input class="fld" id="nU" maxlength="30" placeholder="Ex.: 1 barra de 25 g"><div class="nums4"><label>Gramas<input type="number" id="nG" inputmode="decimal" min="0" step="any"></label><label>kcal<input type="number" id="nK" inputmode="decimal" min="0" step="any"></label><label>Proteína<input type="number" id="nP" inputmode="decimal" min="0" step="any"></label><label>Carbo<input type="number" id="nC" inputmode="decimal" min="0" step="any"></label><label>Gordura<input type="number" id="nD" inputmode="decimal" min="0" step="any"></label></div><button class="btn" type="submit">Salvar alimento</button></form></details>';return}
+  if(cs.aba==='codigo'){el.innerHTML=abas+'<div class="scan"><video id="cVid" playsinline muted></video><i></i></div><p class="sub p" id="cScanTx">Aponta pro código de barras, deitado, ocupando a faixa do meio.</p>'
+     +'<form class="row" id="cCodF"><label for="cCod" class="sr">Números do código</label><input class="fld" id="cCod" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="Ou digita os números" style="flex:1 1 180px"><button class="btn ghost">Buscar</button></form><div id="cProd"></div>'
+     +'<p class="sub" style="font-size:13px;margin-top:10px">Produtos do Open Food Facts (ODbL), feito por voluntários.'+(nativo?' Só o número do código sai do celular, e só quando ele ainda não está nos seus alimentos.':'')+'</p>';setTimeout(ligarCamera,0);return}
   const ia=cs.ia;
   el.innerHTML=abas+'<p class="sub">De graça, pelo Claude: 1) toca em Copiar pedido; 2) abre o Claude, anexa a foto do prato ou da embalagem e cola o pedido; 3) copia a resposta inteira e volta aqui.</p><div class="row"><button class="btn" data-ia="copiar">Copiar pedido</button>'+(nativo?'<button class="btn ghost" data-ia="colar">Colar resposta</button>':'')+'</div>'
    +'<label for="cIaTx" class="sr">Resposta do Claude</label><textarea class="fld" id="cIaTx" placeholder="Ou cola a resposta aqui"></textarea>'
@@ -1018,6 +1047,7 @@ $('cCorpo').addEventListener('input',ev=>{const t=ev.target;if(!cs)return;
 const el2=s=>$('cCorpo').querySelector(s);
 $('cCorpo').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||!cs)return;
   if(b.dataset.aba){cs.aba=b.dataset.aba;cs.esc=null;renderSheet();return}
+  if(b.dataset.rotulo){cs.aba='meus';cs.cod=b.dataset.rotulo;renderSheet();const d=$('cCorpo').querySelector('details');if(d)d.open=true;$('nN').value=b.dataset.n||'';$('nN').focus();return}
   if(b.dataset.rec!==undefined){const x=recentes()[+b.dataset.rec];addItem2(cs.r,{...x});fecharSheet();return}
   if(b.dataset.t!==undefined){const i=+b.dataset.t,x=TACOI[i];cs.esc={t:i,n:x[1],pi:0,qt:(x[8]?1:100)};renderSheet();return}
   if(b.dataset.u!==undefined){const u=X.alimentos[+b.dataset.u];cs.esc={u,n:u.n,pi:0,qt:1};renderSheet();return}
@@ -1027,9 +1057,84 @@ $('cCorpo').addEventListener('click',async ev=>{const b=ev.target.closest('butto
     addItem2(cs.r,{n:e.t!=null?e.n:e.n,q,g:v.g?r0(v.g):null,k:Math.round(v.k*10)/10,p:Math.round(v.p*10)/10,cb:Math.round(v.cb*10)/10,gd:Math.round(v.gd*10)/10,f:e.t!=null?'t'+TACOI[e.t][0]:'u'+e.u.id});fecharSheet();return}
   if(b.dataset.ia==='copiar'){toast(await copiarTx(PEDIDO_FOTO)?'Pedido copiado. Agora abre o Claude.':'Não consegui copiar',null);return}
   if(b.dataset.ia==='colar'){const l=lerIA(nativo.colar());if(!l){toast('Não achei a resposta no que você copiou',null);return}cs.ia=l;nativo.limparCopia();renderSheet();return}
-  if(b.dataset.ia==='add'){const marc=[...$('cCorpo').querySelectorAll('[data-iai]')].filter(x=>x.checked).map(x=>cs.ia[+x.dataset.iai]);if(!marc.length)return;if(!cur.c)cur.c=novaC();cur.c.m[cs.r].push(...marc);commit();renderComida();nham();toast(marc.length+(marc.length===1?' item adicionado':' itens adicionados'),null);fecharSheet()}});
-$('cCorpo').addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id!=='cNovo'||demo)return;const n=$('nN').value.trim(),k=okNum($('nK').value,0,5000);if(!n||k==null){toast('Preenche pelo menos nome e kcal',null);return}
-  X.alimentos.push({id:uid(),n:n.slice(0,60),u:$('nU').value.trim().slice(0,30)||'porção',g:okNum($('nG').value,0,5000),k,p:okNum($('nP').value,0,500)||0,cb:okNum($('nC').value,0,1000)||0,gd:okNum($('nD').value,0,500)||0});saveX('alimentos');renderSheet();toast('Alimento salvo',null)});
+  if(b.dataset.ia==='add'){const marc=[...$('cCorpo').querySelectorAll('[data-iai]')].filter(x=>x.checked).map(x=>cs.ia[+x.dataset.iai]);if(!marc.length)return;antesDeComer();if(!cur.c)cur.c=novaC();cur.c.m[cs.r].push(...marc);commit();renderComida();nham();toast(marc.length+(marc.length===1?' item adicionado':' itens adicionados'),null);fecharSheet()}});
+$('cCorpo').addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='cCodF'){buscarProduto($('cCod').value);return}if(ev.target.id!=='cNovo'||demo)return;const n=$('nN').value.trim(),k=okNum($('nK').value,0,5000);if(!n||k==null){toast('Preenche pelo menos nome e kcal',null);return}
+  X.alimentos.push({id:uid(),n:n.slice(0,60),u:$('nU').value.trim().slice(0,30)||'porção',g:okNum($('nG').value,0,5000),k,p:okNum($('nP').value,0,500)||0,cb:okNum($('nC').value,0,1000)||0,gd:okNum($('nD').value,0,500)||0,...(cs&&cs.cod?{cod:cs.cod}:{})});if(cs)cs.cod=null;saveX('alimentos');renderSheet();toast('Alimento salvo',null)});
+
+/* ---------- jejum intermitente ---------- */
+const HJ=3600000,jejumAtivo=()=>S.jejum&&S.jejum.ini?S.jejum:null;
+const hm=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+'h'+pad(m%60)};
+const relogio=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const horaDe=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())+(ymd(d)!==TODAY?(ymd(d)===add(TODAY,1)?' de amanhã':' de '+fmtShort(ymd(d))):'')};
+let jjTimer=null,jjComemorou=0;
+function jejumNativo(){if(nativo&&!demo){const j=jejumAtivo();nativo.jejum(j?String(j.ini+j.h*HJ):'0',j?j.h:0)}}
+function renderJejum(){const el=$('jejumCard');if(!el)return;if(demo&&!exemplo||!petAtual()){el.innerHTML='';return}
+  const j=jejumAtivo(),agora=Date.now(),hist=X.jejuns.slice().sort((a,b)=>b.ini-a.ini),ult=hist[0],feitos=hist.filter(x=>x.fim-x.ini>=x.h*HJ).length;
+  if(!j){const h=S.jejumH||16;
+    el.innerHTML='<div class="jj"><h3>Jejum intermitente</h3><p class="sub p">Escolhe quantas horas e começa depois da última refeição. O app avisa quando acabar.</p>'
+     +'<div class="chips chipsel">'+[12,14,16,18,20].map(x=>'<button class="chip" data-jh="'+x+'" aria-pressed="'+(x===h)+'">'+x+'h</button>').join('')+'</div>'
+     +'<div class="row"><button class="btn" data-jj="agora">Começar agora</button></div>'
+     +'<details><summary class="sub">Comecei mais cedo</summary><div class="row"><label for="jIni">Última refeição às</label><input type="time" id="jIni" value="'+pad(new Date().getHours())+':00"><button class="btn ghost" data-jj="antes">Começar</button></div></details>'
+     +(ult?'<p class="sub p">Último: '+hm(ult.fim-ult.ini)+' de '+ult.h+'h, em '+esc(fmtShort(ymd(new Date(ult.fim))))+'. '+feitos+(feitos===1?' jejum completo.':' jejuns completos.')+'</p>':'')+'</div>';return}
+  const dur=agora-j.ini,meta=j.h*HJ,pct=Math.min(100,dur/meta*100),ok=dur>=meta;
+  el.innerHTML='<div class="jj on'+(ok?' ok':'')+'"><h3>Jejum de '+j.h+'h</h3><b class="jjt" id="jjT">'+relogio(dur)+'</b><div class="track"><i style="width:'+pct+'%"></i></div>'
+   +'<p class="sub p" id="jjS">'+(ok?'Meta batida há '+hm(dur-meta)+'. Pode comer quando quiser.':'Faltam '+hm(meta-dur)+' · acaba às '+esc(horaDe(j.ini+meta))+'.')+'</p>'
+   +'<div class="row"><button class="btn'+(ok?'':' ghost')+'" data-jj="fim">'+(ok?'Encerrar e comer':'Encerrar jejum')+'</button></div></div>';
+  if(ok&&jjComemorou!==j.ini){jjComemorou=j.ini;nham();toast((petAtual()||{nome:'Seu bichinho'}).nome+' comemora: jejum de '+j.h+'h completo!',null)}}
+function rodarJejum(){clearInterval(jjTimer);jjTimer=null;renderJejum();if(jejumAtivo()&&tab==='bichinho')jjTimer=setInterval(()=>{if(document.hidden)return;const j=jejumAtivo();if(!j||tab!=='bichinho'){rodarJejum();return}
+  const t=$('jjT');if(!t)return;const dur=Date.now()-j.ini;if(dur>=j.h*HJ&&!$('jejumCard').querySelector('.ok')){renderJejum();return}t.textContent=relogio(dur);
+  const s=$('jjS');if(s&&dur<j.h*HJ)s.textContent='Faltam '+hm(j.h*HJ-dur)+' · acaba às '+horaDe(j.ini+j.h*HJ)+'.'},1000)}
+function comecarJejum(ini){if(demo)return;const h=S.jejumH||16;S.jejum={ini,h};saveSettings();jejumNativo();rodarJejum();toast('Jejum de '+h+'h começou',null)}
+function encerrarJejum(pergunta){const j=jejumAtivo();if(!j)return true;const dur=Date.now()-j.ini;
+  if(pergunta&&dur<j.h*HJ&&!confirm('Encerrar o jejum? Você está há '+hm(dur)+' e a meta é '+j.h+'h.'))return false;
+  if(dur>=10*60000){X.jejuns.push({ini:j.ini,fim:Date.now(),h:j.h});if(X.jejuns.length>400)X.jejuns.shift();saveX('jejuns')}
+  S.jejum=null;saveSettings();jejumNativo();rodarJejum();return true}
+// comer durante o jejum: oferece encerrar antes
+function antesDeComer(){const j=jejumAtivo();if(!j||demo)return;if(confirm('Você está de jejum há '+hm(Date.now()-j.ini)+'. Encerrar o jejum agora?'))encerrarJejum(false)}
+$('jejumCard').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||demo)return;
+  if(b.dataset.jh){S.jejumH=+b.dataset.jh;saveSettings();renderJejum();return}
+  if(b.dataset.jj==='agora'){comecarJejum(Date.now());return}
+  if(b.dataset.jj==='antes'){const[h,m]=($('jIni').value||'').split(':').map(Number);if(isNaN(h))return;const d=new Date();d.setHours(h,m||0,0,0);if(d.getTime()>Date.now())d.setDate(d.getDate()-1);comecarJejum(d.getTime());return}
+  if(b.dataset.jj==='fim'){if(encerrarJejum(true))toast('Jejum encerrado',null)}});
+
+/* ---------- código de barras ---------- */
+// Lê com a câmera no próprio aparelho; o produto é procurado primeiro nos seus alimentos e só depois no Open Food Facts
+const temCodigo=nativo?!!nativo.temInternet:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+let cam=null,camLoop=null,camUlt='';
+function pararCamera(){clearTimeout(camLoop);camLoop=null;if(cam){cam.getTracks().forEach(t=>t.stop());cam=null}}
+async function ligarCamera(){pararCamera();const v=$('cVid'),tx=$('cScanTx');if(!v)return;
+  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){if(tx)tx.textContent=e&&e.name==='NotAllowedError'?'A câmera está bloqueada pro app. Libera nas configurações do celular, ou digita os números.':'Não consegui abrir a câmera. Digita os números do código.';return}
+  if(!cs||cs.aba!=='codigo'||!$('cVid')){pararCamera();return}
+  v.srcObject=cam;try{await v.play()}catch(e){}
+  const det='BarcodeDetector'in window?new BarcodeDetector({formats:['ean_13','ean_8','upc_a']}):null,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});camUlt='';
+  const passo=async()=>{if(!cam||!cs||cs.aba!=='codigo')return;let cod=null;
+    try{if(v.videoWidth){
+      if(det){const r=await det.detect(v).catch(()=>[]);cod=r[0]&&/^\d{8,14}$/.test(r[0].rawValue)?r[0].rawValue:null}
+      if(!cod){const W=Math.min(960,v.videoWidth),H=Math.round(v.videoHeight*W/v.videoWidth),y0=Math.round(H*.25);c.width=W;c.height=Math.round(H*.5);x.drawImage(v,0,y0*v.videoWidth/W,v.videoWidth,c.height*v.videoWidth/W,0,0,W,c.height);const l=codigoBarras.ler(x.getImageData(0,0,W,c.height));if(l){cod=l===camUlt?l:null;camUlt=l}}}}catch(e){}
+    if(cod){pararCamera();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}buscarProduto(cod);return}
+    camLoop=setTimeout(passo,120)};passo()}
+const UPC=c=>c.length===12?'0'+c:c;
+function deOff(cod,j){const p=j&&j.product;if(!p||j.status===0)return null;const n=p.nutriments||{},num0=v=>{const x=Number(v);return isFinite(x)&&x>=0?x:null};
+  let k=num0(n['energy-kcal_100g']);if(k==null&&num0(n.energy_100g)!=null)k=n.energy_100g/4.184;
+  const nome=[String(p.product_name_pt||p.product_name||'').trim(),String(p.brands||'').split(',')[0].trim()].filter(Boolean).join(' · ').slice(0,60)||'Produto '+cod;
+  return{nome,k100:k,p100:num0(n.proteins_100g)||0,c100:num0(n.carbohydrates_100g)||0,g100:num0(n.fat_100g)||0,porcao:String(p.serving_size||'').slice(0,30),gp:num0(p.serving_quantity)}}
+async function consultarOff(cod){
+  if(nativo){const r=await nativo.produto(cod);if(r.status===404)return{status:0};if(r.status<200||r.status>299)throw new Error('rede');return JSON.parse(r.corpo)}
+  const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+cod+'.json?fields=product_name,product_name_pt,brands,nutriments,serving_size,serving_quantity',{credentials:'omit',referrerPolicy:'no-referrer'});
+  if(r.status===404)return{status:0};if(!r.ok)throw new Error('rede');return r.json()}
+async function buscarProduto(cod){if(!cs)return;cod=UPC(String(cod).replace(/\D/g,''));if(!codigoBarras.confere(cod)){$('cProd').innerHTML='<p class="sub">Esse número não fecha o dígito verificador. Confere os números.</p>';return}
+  const meu=X.alimentos.find(u=>u.cod===cod);if(meu){cs.esc={u:meu,n:meu.n,pi:0,qt:1};renderSheet();return}
+  $('cProd').innerHTML='<p class="sub">Procurando '+esc(cod)+'…</p>';
+  let o=null;try{o=deOff(cod,await consultarOff(cod))}catch(e){if(cs)$('cProd').innerHTML='<p class="sub">Sem conexão pra procurar o produto. Tenta de novo ou cadastra pelo rótulo.</p>';return}
+  if(!cs)return;
+  if(!o||o.k100==null){$('cProd').innerHTML='<p class="sub">'+(o?'Achei o produto, mas sem a tabela nutricional.':'Não achei esse código na base.')+' Cadastra pelo rótulo uma vez: da próxima vez ele já reconhece.</p><button class="btn ghost" data-rotulo="'+esc(cod)+'" data-n="'+esc(o?o.nome:'')+'">Cadastrar pelo rótulo</button>';return}
+  // guarda nos seus alimentos: da próxima vez não precisa de internet
+  const g=o.gp||100,f=g/100,r1=v=>Math.round(v*f*10)/10;
+  const novo={id:uid(),n:o.nome,u:o.gp?(o.porcao||g+" g"):"100 g",g,k:r1(o.k100),p:r1(o.p100),cb:r1(o.c100),gd:r1(o.g100),cod};
+  X.alimentos.push(novo);saveX("alimentos");cs.esc={u:novo,n:novo.n,pi:0,qt:1,off:true};renderSheet()}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pararCamera();else if(cs&&cs.aba==='codigo'&&!cs.esc)ligarCamera()});
 
 /* ---------- grupo ---------- */
 // só aparece no app com internet. Sem grupo, nada é enviado: a rede só é usada depois de entrar em um
@@ -1131,7 +1236,7 @@ async function boot(){
     const ed=$('ed').contains(document.activeElement);
     renderAll(first||wasDemo!==demo||(!ed&&!dirty.has('d'+sel)));
     if(first){first=false;setStatus(demo?'':'Tudo salvo');
-      oferecerCopia();garantirDesde();renderAuto();setTimeout(()=>backupAuto(false),15000);
+      oferecerCopia();garantirDesde();jejumNativo();renderAuto();setTimeout(()=>backupAuto(false),15000);
       if(nativo&&!demo&&!plat.conf.lembrete)ligarLem(true,'21:00');
       if(!demo){plat.guardarDeVez();plat.fotos.limpar(fotoEmUso).catch(()=>{});if(lemConf().on)plat.ligarSegundoPlano(true)}
       setTimeout(checkModals,600);vigia();avisarGrupo(1500);if(tab==='grupo')rodarGrupo()}

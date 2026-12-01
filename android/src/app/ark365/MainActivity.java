@@ -57,7 +57,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     static final String SITIO = "appassets.androidplatform.net"; // endereço reservado pra isso, nunca vai à rede
     static final String INICIO = "https://" + SITIO + "/index.html";
-    static final int REQ_ARQUIVO = 10, REQ_SALVAR = 11, REQ_TRAVA = 12, REQ_PASTA = 13, REQ_NOTIF = 20, REQ_MIC = 21;
+    static final int REQ_ARQUIVO = 10, REQ_SALVAR = 11, REQ_TRAVA = 12, REQ_PASTA = 13, REQ_NOTIF = 20, REQ_MIC = 21, REQ_CAM = 22;
     static volatile boolean visivel;
 
     private FrameLayout raiz;
@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
     private TextView recado;
     private Ponte ponte;
     private ValueCallback<Uri[]> escolha;
+    private PermissionRequest pedidoCamera;
     private boolean destravado, pedindo, pedirAoVoltar, esperando;
     private long saiu;
 
@@ -208,7 +209,23 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPermissionRequest(PermissionRequest r) {
-            r.deny();
+            boolean video = java.util.Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) && r.getResources().length == 1;
+            if (!video || !SITIO.equals(r.getOrigin().getHost())) {
+                r.deny();
+                return;
+            }
+            if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                return;
+            }
+            if (pedidoCamera != null) pedidoCamera.deny();
+            pedidoCamera = r;
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAM);
+        }
+
+        @Override
+        public void onPermissionRequestCanceled(PermissionRequest r) {
+            if (pedidoCamera == r) pedidoCamera = null;
         }
     }
 
@@ -271,6 +288,11 @@ public class MainActivity extends Activity {
         boolean ok = rs.length > 0 && rs[0] == PackageManager.PERMISSION_GRANTED;
         if (req == REQ_NOTIF) ponte.responderLembrete();
         else if (req == REQ_MIC) ponte.microfone(ok);
+        else if (req == REQ_CAM && pedidoCamera != null) {
+            if (ok) pedidoCamera.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else pedidoCamera.deny();
+            pedidoCamera = null;
+        }
     }
 
     boolean temMicrofone() {

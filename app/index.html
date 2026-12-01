@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.anthropic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.anthropic.com https://world.openfoodfacts.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -24,6 +24,7 @@
 <script src="plataforma.js" defer></script>
 <script src="dados/alimentos.js" defer></script>
 <script src="bichinho.js" defer></script>
+<script src="codigo.js" defer></script>
 <script src="placar.js" defer></script>
 <script src="app.js" defer></script>
 </head>
@@ -189,6 +190,7 @@
 <section class="band">
   <div class="in petgrid">
     <div id="petCard"></div>
+    <div id="jejumCard"></div>
     <div>
       <div class="nav" style="justify-content:flex-start">
         <button class="arrow" id="cPrev" aria-label="Dia anterior">‹</button>
@@ -269,6 +271,10 @@
       </div>
     </div>
 
+    <div class="grid2" id="alRep">
+      <div><h2>Alimentação</h2><p class="sub" id="alSub"></p><div class="figs" id="alFigs"></div><div class="cols" id="alCols" aria-label="Calorias de cada dia"></div><div class="axis" id="alAxis"></div><p class="sub" id="alLeg" style="margin-top:8px;font-size:13px"></p></div>
+      <div><h2>O que mais comeu</h2><div id="alTop"></div><h2 style="margin-top:28px">Água</h2><div id="agRep"></div><h2 style="margin-top:28px">Jejum</h2><div id="jjRep"></div></div>
+    </div>
     <div class="grid2">
       <div><h2>O que te move</h2><p class="sub">Os porquês das suas coisas boas.</p><div id="motG"></div><div class="recs" id="whyG" style="margin-top:16px"></div></div>
       <div><h2>O que te puxa pra baixo</h2><p class="sub">Os porquês das suas coisas ruins.</p><div id="motB"></div><div class="recs" id="whyB" style="margin-top:16px"></div></div>

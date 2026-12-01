@@ -20,6 +20,9 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 - **Metas e memórias:** passos e prazos, marcos, cartas para o futuro e revisão semanal.
 - **Bichinho:** um espiritozinho mascarado ou uma foca (pixel art original) que fica bem quando você come, bebe água, treina, dorme e registra o dia. Evolui com os dias bem cuidados, ganha acessórios e adoece depois de dois dias largado. Tem **widget** na tela inicial e **lembretes** de refeição e de água que tocam com o app fechado.
 - **Comida:** refeições com calorias e proteína pela Tabela TACO (597 alimentos, sem internet), produtos de marca cadastrados pelo rótulo, foto do prato lida pela IA por copiar e colar, e copos de água.
+- **Jejum intermitente:** cronômetro de 12 a 20 horas, aviso do celular quando acaba e histórico.
+- **Código de barras:** leitor próprio de EAN-13, EAN-8 e UPC-A, sem biblioteca. O produto vem do [Open Food Facts](https://world.openfoodfacts.org) e fica salvo pra próxima vez.
+- **Relatório da alimentação:** calorias por dia, dias na meta, o que mais comeu, água e jejuns.
 - **Grupo (opcional):** placar com sequência, dias registrados e treinos da semana de cada amigo.
 
 ## Privacidade como requisito
@@ -31,6 +34,7 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 | Uma única porta de saída (`Rede.java`) | Só https, só o caminho do placar, pacote de até 1,4 KB, sem seguir desvio e sem revelar o modelo do celular |
 | Placar com AES-256-GCM, chave por HKDF a partir do convite | O servidor guarda pacotes do mesmo tamanho que não sabe abrir. Pacote trocado ou adulterado é descartado |
 | Nada é enviado antes de entrar num grupo | Quem não usa o placar não gera nenhum acesso |
+| Código de barras pela mesma porta | Só sai o número do código, e só quando o produto ainda não está nos seus alimentos. A câmera só existe no APK com internet |
 | `allowBackup=false` e regras de extração | Nada vai para o backup do Google nem para outro celular |
 | `BiometricPrompt` e `FLAG_SECURE` | Digital ou PIN para abrir, conteúdo escondido nos recentes e em prints |
 | Backup com senha | AES-256-GCM em blocos, chave por PBKDF2-SHA-256 com 600 mil iterações |
@@ -56,11 +60,12 @@ A **análise com IA** funciona sem chave e sem servidor, por copiar e colar: o a
 | `android/.../MainActivity.java` | Janela, WebView e trava |
 | `android/.../Lembrete.java`, `Regra.java` | Lembretes (dia, refeições, água) com um alarme só agendado por vez |
 | `android/.../Widget.java` | Widget do bichinho |
-| `app/placar.js`, `android/.../Rede.java` | Criptografia do grupo e a porta de rede |
+| `app/placar.js`, `android/.../Rede.java` | Criptografia do grupo e a porta de rede (placar e produtos) |
+| `app/codigo.js` | Leitor de código de barras: bordas com fração de pixel e decodificação por soma de barra e espaço, que aguenta borrão |
 | `servidor/src/placar.js` | Servidor do placar |
 | `app/bichinho.js` | Desenhos e regras do bichinho (humor, doença, evolução) |
 | `app/dados/alimentos.js` | Tabela TACO convertida por `ferramentas/taco.mjs` |
-| `testes/` | Bichinho, tabela de alimentos, servidor, criptografia, adulteração, limites e a rede em Java |
+| `testes/` | Leitor de código de barras, bichinho, tabela de alimentos, servidor, criptografia, adulteração, limites e a rede em Java |
 | `ferramentas/apk.mjs` | Gera e assina o APK |
 
 ## Rodar
@@ -89,4 +94,4 @@ node ferramentas/apk.mjs
 
 A chave de assinatura é criada na primeira vez em `android/chave`, que fica fora do repositório.
 
-O [guia de uso](GUIA.md) explica instalação, lembrete, backup e IA. Fonte Archivo sob a [SIL OFL](app/fontes/OFL.txt). Composição dos alimentos: *Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada*, NEPA/UNICAMP, Campinas, 2011, convertida para CSV pelo projeto [raulfdm/taco-api](https://github.com/raulfdm/taco-api) (MIT). As porções caseiras são aproximações deste projeto.
+O [guia de uso](GUIA.md) explica instalação, lembrete, backup e IA. Fonte Archivo sob a [SIL OFL](app/fontes/OFL.txt). Composição dos alimentos: *Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada*, NEPA/UNICAMP, Campinas, 2011, convertida para CSV pelo projeto [raulfdm/taco-api](https://github.com/raulfdm/taco-api) (MIT). As porções caseiras são aproximações deste projeto. Dados de produtos: Open Food Facts, sob a licença ODbL.

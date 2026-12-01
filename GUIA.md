@@ -39,9 +39,14 @@ Pra registrar comida, toca em **+ Adicionar** na refeição:
 - **Buscar:** 597 alimentos da Tabela TACO, com porções caseiras nos mais comuns.
 - **Meus alimentos:** pra produto de marca (um chocolate, um salgadinho), copia uma vez os valores da tabela nutricional da embalagem. Depois é um toque.
 - **Foto com IA:** o app copia um pedido; você abre o Claude, manda a foto do prato ou da embalagem com o pedido e traz a resposta. É estimativa, então confere.
+- **Código de barras** (só no APK com internet): aponta a câmera pro código, deitado na faixa do meio, ou digita os números. O produto vem do Open Food Facts, uma base aberta feita por voluntários, então confere com a embalagem. Ele fica salvo em Meus alimentos e na próxima vez não precisa de internet. Se não achar, cadastra pelo rótulo e ele passa a reconhecer o código.
 - **Recentes:** repete com um toque o que você já comeu.
 
 Em **Cuidar do...** dá pra pôr meta de calorias (tem uma calculadora) e de copos de água, e ligar os **lembretes**: refeições às 9h, 12h30 e 19h30 (só se ainda não registrou) e água às 11h, 15h e 18h (só se estiver atrasado). Os das refeições já vêm ligados quando você adota.
+
+**Jejum intermitente:** no cartão abaixo do bichinho, escolhe 12, 14, 16, 18 ou 20 horas e toca em **Começar agora** (ou em *Comecei mais cedo* pra contar desde a última refeição). O celular avisa quando acaba. Se você registrar comida durante o jejum, ele pergunta se quer encerrar.
+
+**Relatórios:** a parte **Alimentação** mostra calorias por dia (com meta: laranja na meta, roxo acima, lilás abaixo), o que mais comeu, água e jejuns do período.
 
 **Widget:** segura o dedo na tela inicial, toca em Widgets, procura **Ark 365** e arrasta o **Bichinho**. Ele mostra o bichinho como estava na última vez que você abriu o app.
 

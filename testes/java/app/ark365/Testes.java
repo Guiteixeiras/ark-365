@@ -78,5 +78,14 @@ public final class Testes {
         eq(Rede.pedir(sitio, "DELETE", gm, s, "").status, 200);
         eq(Rede.pedir(sitioQueRedireciona, "GET", "/v1/g/" + g, "", "").status, 302); // não segue pra outro lugar
         recusa("127.0.0.1:1", "GET", "/v1/g/" + g, "", "");
+        // produto: só números, e o endereço é sempre o da base
+        Rede.sitioProdutos = sitio;
+        for (String x : new String[]{"123", "7891000100103/../x", "789100010010a", "7891000100103?x=1", "", null}) try {
+            Rede.produto(x);
+            throw new AssertionError("devia recusar " + x);
+        } catch (IOException e) {
+            n++;
+        }
+        eq(Rede.produto("7891000100103").status, 404);
     }
 }

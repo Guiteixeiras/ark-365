@@ -21,3 +21,6 @@ backup*.json
 .wrangler/
 node_modules/
 .dev.vars
+
+# configuração local do editor
+.claude/

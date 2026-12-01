@@ -11,7 +11,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +54,13 @@ public class Lembrete extends BroadcastReceiver {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         Intent base = new Intent(c, Lembrete.class).setAction(ACAO);
         am.cancel(PendingIntent.getBroadcast(c, 1, base, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        Object[] s = Regra.seguinte(ZonedDateTime.now(), ligados(pref(c)));
+        SharedPreferences p = pref(c);
+        Object[] s = Regra.seguinte(ZonedDateTime.now(), ligados(p));
+        long jf = p.getLong("jfim", 0);
+        if (jf > System.currentTimeMillis()) {
+            ZonedDateTime tj = Instant.ofEpochMilli(jf).atZone(ZoneId.systemDefault());
+            if (s == null || tj.isBefore((ZonedDateTime) s[1])) s = new Object[]{"jejum", tj};
+        }
         if (s == null) return;
         PendingIntent pi = PendingIntent.getBroadcast(c, 1, base.putExtra("qual", (String) s[0]), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         long t = ((ZonedDateTime) s[1]).toInstant().toEpochMilli();
@@ -74,7 +82,15 @@ public class Lembrete extends BroadcastReceiver {
         String hoje = LocalDate.now().toString(), nome = p.getString("pet", ""), dia = p.getString("cdia", "");
         String titulo, texto, aba = "registrar";
         int id;
-        if ("dia".equals(qual)) {
+        if ("jejum".equals(qual)) {
+            long jf = p.getLong("jfim", 0);
+            if (jf == 0 || System.currentTimeMillis() < jf - 60_000) return;
+            p.edit().remove("jfim").apply();
+            titulo = nome.isEmpty() ? "Jejum completo" : nome + " comemora";
+            texto = "Seu jejum de " + p.getInt("jh", 16) + "h terminou. Bom apetite!";
+            aba = "bichinho";
+            id = 4;
+        } else if ("dia".equals(qual)) {
             if (!p.getBoolean("on", false) || !Regra.deveAvisar(hoje, p.getString("inicio", ""), p.getString("fim", ""), p.getString("nota", ""))) return;
             titulo = "Como foi hoje?";
             texto = "Um minuto pra pintar o quadradinho do dia.";

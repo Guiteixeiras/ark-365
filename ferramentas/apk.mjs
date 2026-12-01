@@ -30,14 +30,15 @@ fs.mkdirSync(path.join(OUT, 'assets/www/icones'));
 fs.copyFileSync(path.join(RAIZ, 'app/icones/icone-32.png'), path.join(OUT, 'assets/www/icones/icone-32.png'));
 const ih = path.join(OUT, 'assets/www/index.html');
 let html = fs.readFileSync(ih, 'utf8');
-for (const x of [' https://api.anthropic.com', '<link rel="manifest" href="manifest.webmanifest">\n', '<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">\n']) { if (!html.includes(x)) throw new Error('não achei no index.html: ' + x); html = html.replace(x, ''); }
+for (const x of [' https://api.anthropic.com', ' https://world.openfoodfacts.org', '<link rel="manifest" href="manifest.webmanifest">\n', '<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">\n']) { if (!html.includes(x)) throw new Error('não achei no index.html: ' + x); html = html.replace(x, ''); }
 fs.writeFileSync(ih, html);
 
 // 2. recursos + manifesto
 roda(B('aapt2'), ['compile', '--dir', path.join(AND, 'res'), '-o', 'res.zip']);
 let man = fs.readFileSync(path.join(AND, 'AndroidManifest.xml'), 'utf8');
 if (!/<!--INTERNET:[^>]*-->/.test(man)) throw new Error('não achei o marcador INTERNET no manifesto');
-man = man.replace(/<!--INTERNET:[^>]*-->/, INTERNET ? '<uses-permission android:name="android.permission.INTERNET" />' : '');
+// a câmera só serve pro código de barras, que precisa de internet: vai junto
+man = man.replace(/<!--INTERNET:[^>]*-->/, INTERNET ? '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />' : '');
 fs.writeFileSync(path.join(OUT, 'AndroidManifest.xml'), man);
 roda(B('aapt2'), ['link', '-o', 'base.apk', '-I', JAR, '--manifest', 'AndroidManifest.xml', '--java', 'gen', '--min-sdk-version', '30', '--target-sdk-version', '34', '--version-code', String(CODIGO), '--version-name', NOME, 'res.zip']);
 
@@ -64,7 +65,7 @@ const APK = path.join(RAIZ, NOME_APK);
 roda(J('java'), ['--enable-native-access=ALL-UNNAMED', '-jar', path.join(BT, 'lib/apksigner.jar'), 'sign', '--ks', KS, '--ks-key-alias', 'ark365', '--ks-pass', 'file:' + SENHA, '--min-sdk-version', '30', '--out', APK, 'alinhado.apk']);
 roda(J('java'), ['--enable-native-access=ALL-UNNAMED', '-jar', path.join(BT, 'lib/apksigner.jar'), 'verify', APK]);
 const perm = execFileSync(B('aapt2'), ['dump', 'permissions', APK], { encoding: 'utf8' });
-if (perm.includes('android.permission.INTERNET') !== INTERNET) throw new Error('permissão de internet errada em ' + NOME_APK);
+if (perm.includes('android.permission.INTERNET') !== INTERNET || perm.includes('android.permission.CAMERA') !== INTERNET) throw new Error('permissões erradas em ' + NOME_APK);
 fs.rmSync(APK + '.idsig', { force: true });
 fs.rmSync(OUT, { recursive: true, force: true });
 console.log('Pronto: ' + NOME_APK + ' (' + Math.round(fs.statSync(APK).size / 1024) + ' KB, versão ' + NOME + ', código ' + CODIGO + ')');

@@ -18,6 +18,8 @@ final class Rede {
     private static final Pattern SITIO = Pattern.compile("(?:[a-z0-9][a-z0-9-]{0,62}\\.)+[a-z][a-z0-9-]{1,62}");
     private static final Pattern CAMINHO = Pattern.compile("/v1/g/[0-9a-f]{32}(/m/[0-9a-f]{32})?");
     private static final Pattern SENHA = Pattern.compile("[A-Za-z0-9_-]{32,100}");
+    private static final Pattern CODIGO = Pattern.compile("[0-9]{8,14}");
+    static String sitioProdutos = "world.openfoodfacts.org"; // base aberta de produtos (ODbL)
     static boolean teste; // só os testes ligam: deixa usar http://127.0.0.1
 
     static final class Resposta {
@@ -45,8 +47,20 @@ final class Rede {
         if (!get && !SENHA.matcher(senha).matches()) throw new IOException("senha");
         byte[] dados = put ? corpo.getBytes(StandardCharsets.UTF_8) : new byte[0];
         if (dados.length > MAX_ENVIO) throw new IOException("tamanho");
+        return conectar((teste ? "http://" : "https://") + sitio + caminho, metodo, senha, dados);
+    }
 
-        HttpURLConnection c = (HttpURLConnection) new URL((teste ? "http://" : "https://") + sitio + caminho).openConnection();
+    /** Dados de um produto pelo código de barras. Só sai o número do código: o endereço é montado aqui. */
+    static Resposta produto(String codigo) throws IOException {
+        if (codigo == null || !CODIGO.matcher(codigo).matches()) throw new IOException("código");
+        String url = (teste ? "http://" : "https://") + sitioProdutos + "/api/v2/product/" + codigo
+                + ".json?fields=product_name,product_name_pt,brands,nutriments,serving_size,serving_quantity";
+        return conectar(url, "GET", "", new byte[0]);
+    }
+
+    private static Resposta conectar(String url, String metodo, String senha, byte[] dados) throws IOException {
+        boolean put = "PUT".equals(metodo), get = "GET".equals(metodo);
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         try {
             c.setRequestMethod(metodo);
             c.setInstanceFollowRedirects(false);

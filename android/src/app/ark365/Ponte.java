@@ -85,6 +85,37 @@ public class Ponte {
         });
     }
 
+    @JavascriptInterface
+    public void produto(int id, String codigo) {
+        fila.execute(() -> {
+            int st = 0;
+            String r = "";
+            if (temInternet()) try {
+                Rede.Resposta x = Rede.produto(codigo);
+                st = x.status;
+                r = x.corpo;
+            } catch (IOException | RuntimeException ignored) {
+            }
+            a.evento("produto", json("id", id, "status", st, "corpo", r));
+        });
+    }
+
+    /** Hora em que o jejum acaba (milissegundos, "0" pra nenhum): o celular avisa nessa hora. */
+    @JavascriptInterface
+    public void jejum(String fim, int horas) {
+        long f;
+        try {
+            f = Long.parseLong(fim);
+        } catch (NumberFormatException e) {
+            f = 0;
+        }
+        Lembrete.pref(a).edit().putLong("jfim", f).putInt("jh", horas).apply();
+        Lembrete.agendar(a);
+        if (f > 0 && Build.VERSION.SDK_INT >= 33) a.runOnUiThread(() -> {
+            if (!a.podeNotificar()) a.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, MainActivity.REQ_NOTIF);
+        });
+    }
+
     void fechar() {
         fila.shutdown();
     }
