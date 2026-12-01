@@ -528,11 +528,12 @@ async function importar(o){
 $('impBtn').onclick=async()=>{let o=null;try{o=JSON.parse($('impTx').value)}catch(e){}
   if(!ehBackup(o)){$('impBtn').textContent='Texto inválido';setTimeout(()=>$('impBtn').textContent='Importar texto',2000);return}
   if(podeImportar())await importar(o)};
+async function montarZip(prog){salvarJa();const itens=[{nome:'backup.json',blob:new Blob([backup()],{type:'application/json'})}];
+  for(const d of Object.keys(E).sort())for(const id of E[d].ph||[])if(!id.startsWith('demo:'))itens.push({nome:'fotos/'+d+'_'+id+'.jpg',pegar:()=>plat.fotos.blob(id)});
+  return plat.zipar(itens,prog)}
 $('zipBtn').onclick=async()=>{if(demo){bkTx('Começa o seu desafio primeiro.');return}
   const b=$('zipBtn'),t0=b.textContent;b.disabled=true;
-  try{salvarJa();const itens=[{nome:'backup.json',blob:new Blob([backup()],{type:'application/json'})}];
-    for(const d of Object.keys(E).sort())for(const id of E[d].ph||[])if(!id.startsWith('demo:'))itens.push({nome:'fotos/'+d+'_'+id+'.jpg',pegar:()=>plat.fotos.blob(id)});
-    let z=await plat.zipar(itens,(i,n)=>{b.textContent='Juntando '+i+' de '+n+'…'});
+  try{let z=await montarZip((i,n)=>{b.textContent='Juntando '+i+' de '+n+'…'});
     const senha=$('bkSenha').value;if(senha){b.textContent='Trancando…';z=await plat.trancar(z,senha)}
     if(await plat.baixar(z,'ark365-'+TODAY+(senha?'.ark':'.zip')))bkTx('Backup salvo ('+(z.size>1e6?num(z.size/1e6)+' MB':Math.ceil(z.size/1e3)+' KB')+'). '+(senha?'Só abre com essa senha.':'Está sem senha: guarda num lugar seguro, ele tem tudo que você escreveu.'))}
   catch(e){bkTx('Não consegui montar o backup agora.')}
@@ -906,7 +907,7 @@ function renderPet(){try{renderPet0()}catch(e){console.error(e)}}
 function renderPet0(){const mini=$('petMini'),P=petAtual();
   if(mode==='loading'||(demo&&!exemplo)){mini.hidden=true;if(tab==='bichinho'){$('petCard').innerHTML='';$('cHoje').innerHTML='';$('cRefs').innerHTML=''}return}
   if(!P){mini.hidden=true;if(tab==='bichinho')renderPetTab(null);return}
-  const st=petSt();mini.hidden=false;mini.className='petmini e-'+P.esp+(st.doente?' doente':'');mini.innerHTML=bichinho.desenhar(P.esp,{expr:st.expr,doente:st.doente,acessorio:P.acc});
+  const st=petSt();if(nativo&&!demo)avisarCelular(P,st);mini.hidden=false;mini.className='petmini e-'+P.esp+(st.doente?' doente':'');mini.innerHTML=bichinho.desenhar(P.esp,{expr:st.expr,doente:st.doente,acessorio:P.acc});
   mini.setAttribute('aria-label',bichinho.frase(st,P.nome));
   if(tab==='bichinho')renderPetTab(st)}
 const barra=(t,v,c)=>'<div class="pbar"><span>'+t+'</span><div class="track"><i style="width:'+v+'%;background:'+c+'"></i></div><b>'+v+'</b></div>';
@@ -930,8 +931,17 @@ function renderPetTab(st){const P=st?petAtual():null,el=$('petCard');
    +'<p class="sub p" style="margin-top:14px">Metas do dia</p><div class="row"><label for="mKcal">Calorias</label><input type="number" id="mKcal" inputmode="numeric" min="0" max="10000" value="'+(S.kcal||'')+'" placeholder="sem meta" style="width:8em"><label for="mAgua">Copos de água</label><input type="number" id="mAgua" inputmode="numeric" min="1" max="30" value="'+(S.agua||8)+'" style="width:5em"><button class="btn ghost" data-pa="metas">Salvar</button></div>'
    +'<details><summary class="sub">Calcular minha meta de calorias</summary><div class="calc"><label>Sexo <select id="kSexo"><option value="m">Masculino</option><option value="f">Feminino</option></select></label><label>Idade <input type="number" id="kIdade" min="12" max="100" inputmode="numeric"></label><label>Altura (cm) <input type="number" id="kAlt" min="100" max="230" inputmode="numeric"></label><label>Peso (kg) <input type="number" id="kPeso" min="30" max="300" step="0.1" inputmode="decimal" value="'+(ultimoPeso()||'')+'"></label><label>Atividade <select id="kAtiv"><option value="1.2">Parado</option><option value="1.375" selected>Leve (1 a 3 treinos)</option><option value="1.55">Moderada (3 a 5)</option><option value="1.725">Intensa (6 ou 7)</option></select></label><label>Objetivo <select id="kObj"><option value="-400">Perder peso</option><option value="0" selected>Manter</option><option value="300">Ganhar massa</option></select></label><button class="btn ghost" data-pa="calc">Calcular</button><p class="sub p">Estimativa pela fórmula de Mifflin-St Jeor. Não substitui nutricionista.</p></div></details>'
    +'<div class="row" style="margin-top:12px"><label for="petNome2">Nome</label><input id="petNome2" maxlength="16" value="'+esc(P.nome)+'" style="flex:1 1 140px"><button class="btn ghost" data-pa="nome">Salvar</button></div>'
+   +(nativo?(ls=>'<p class="sub p" style="margin-top:14px">Lembretes, mesmo com o app fechado</p><div class="row"><label class="ck"><input type="checkbox" id="lpRef"'+(ls.refeicoes?' checked':'')+'>Refeições (9h, 12h30 e 19h30, se ainda não registrou)</label></div><div class="row"><label class="ck"><input type="checkbox" id="lpAgua"'+(ls.agua?' checked':'')+'>Água (11h, 15h e 18h, se estiver atrasado)</label></div>')(nativo.lembreteEstado()):'')
    +'<div class="row"><button class="btn ghost" data-pa="trocar">Trocar de bichinho</button></div></details></div>';
   renderComida()}
+let wUlt='';
+function avisarCelular(P,st){const c=(E[TODAY]&&E[TODAY].c)||null;
+  nativo.cuidado(TODAY,c?bichinho.REF.filter(r=>c.m[r].length).join(','):'',c?c.a:0,metas().agua,P.nome);
+  const fr=bichinho.frase(st,P.nome),k=[P.esp,st.expr,st.doente,P.acc,fr].join('|');if(k===wUlt)return;wUlt=k;
+  // o widget mostra uma imagem: desenha os mesmos pixels num canvas
+  const svg=bichinho.desenhar(P.esp,{expr:st.expr,doente:st.doente,acessorio:P.acc}),z=7,cv=document.createElement('canvas');cv.width=cv.height=28*z;const x=cv.getContext('2d');
+  for(const m of svg.matchAll(/<rect x="(-?\d+)" y="(-?\d+)" width="1" height="1" fill="(#[0-9a-fA-F]{3,8})"\/>/g)){x.fillStyle=m[3];x.fillRect((+m[1]+2)*z,(+m[2]+4)*z,z,z)}
+  try{nativo.widget(cv.toDataURL('image/png').split(',')[1],P.nome,fr)}catch(e){}}
 const ultimoPeso=()=>{const d=Object.keys(E).filter(d=>E[d].kg!=null).sort().pop();return d?E[d].kg:null};
 function renderComida(){if(!petAtual()){return}
   const c=cur.c||novaC(),tot=bichinho.kcalDo({c}),m=metas(),i=diff(sel,S.start)+1;
@@ -954,7 +964,7 @@ $('cPrev').onclick=()=>select(add(sel,-1),true);$('cNext').onclick=()=>select(ad
 $('petMini').onclick=()=>{location.hash='bichinho';scrollTo(0,0)};
 $('petCard').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.id==='adotar'){if(demo)return;const esp=(document.querySelector('input[name=esp]:checked')||{}).value||'espirito',nome=$('petNome').value.trim().slice(0,16);if(!nome){$('petNome').focus();return}
-    S.pet={esp,nome,acc:'',desde:TODAY};saveSettings();renderAll(false);renderPet();nham();toast('Oi, '+nome+'!',null);return}
+    S.pet={esp,nome,acc:'',desde:TODAY};saveSettings();renderAll(false);renderPet();nham();toast('Oi, '+nome+'!',null);if(nativo)nativo.lembretePet(true,false).then(()=>{renderPet();keepAj()});return}
   if(demo)return;const P=S.pet;if(!P)return;
   if(b.dataset.acc!==undefined){S.pet={...P,acc:b.dataset.acc};saveSettings();renderPet();keepAj();return}
   const pa=b.dataset.pa;
@@ -966,6 +976,7 @@ $('petCard').addEventListener('click',async ev=>{const b=ev.target.closest('butt
 // quem já tinha o bichinho antes da data de adoção existir: conta a partir de hoje
 const garantirDesde=()=>{if(S.pet&&!S.pet.desde&&!demo){S.pet={...S.pet,desde:TODAY};saveSettings()}};
 const keepAj=()=>{const d=$('petAj');if(d)d.open=true};
+$('petCard').addEventListener('change',async ev=>{if(!nativo||!['lpRef','lpAgua'].includes(ev.target.id))return;const r=await nativo.lembretePet($('lpRef').checked,$('lpAgua').checked);renderPet();keepAj();if(!r.notif)toast('Libera as notificações do app nas configurações',null)});
 /* janela de adicionar: buscar na TACO, meus alimentos (do rótulo), recentes e foto com IA */
 let cs=null;
 function recentes(){const vis=new Map();for(const d of Object.keys(E).sort().reverse().slice(0,60)){const c=E[d].c;if(!c)continue;for(const r of bichinho.REF)for(const x of c.m[r]||[])if(!vis.has(x.n+'|'+x.q))vis.set(x.n+'|'+x.q,x)}return[...vis.values()].slice(0,12)}
@@ -1066,6 +1077,22 @@ if(temGrupo){$('tabGrupo').hidden=false;
   $('gcorpo').addEventListener('change',async ev=>{if(ev.target.id!=='gTr')return;await plat.setConf({grupo:{...grupo(),tr:ev.target.checked}});gUlt='';avisarGrupo(0);const p=$('gcorpo').querySelector('.gprev');if(p)p.outerHTML=previa(meusNumeros())});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='grupo')rodarGrupo()})}
 
+/* ---------- backup automático (só no Android) ---------- */
+function renderAuto(){if(!nativo)return;$('autoBox').hidden=false;const p=nativo.pastaEstado(),c=plat.conf,ok=p.ok&&!!c.autoSenha;
+  $('autoTx').textContent=!p.ok?'Nenhuma pasta escolhida.':!c.autoSenha?'Pasta: '+p.nome+'. Falta a senha.':'Pasta: '+p.nome+'. '+(c.autoUlt?'Último: '+fmtShort(c.autoUlt)+'.':'Ainda não fez nenhum.');
+  $('autoAgora').hidden=$('autoDesl').hidden=!ok;$('autoPasta').textContent=p.ok?'Trocar pasta':'Escolher pasta'}
+let autoRodando=false;
+async function backupAuto(agora){if(!nativo||demo||autoRodando)return;const c=plat.conf;if(!c.autoSenha||!nativo.pastaEstado().ok)return;if(!agora&&c.autoUlt&&diff(TODAY,c.autoUlt)<7)return;
+  autoRodando=true;if(agora)$('autoTx').textContent='Montando o backup…';
+  try{const z=await plat.trancar(await montarZip(),c.autoSenha);if(await nativo.salvarNaPasta(z,'ark365-auto-'+TODAY+'.ark')){await plat.setConf({autoUlt:TODAY});if(agora)toast('Backup salvo na pasta',null)}else if(agora)toast('Não consegui salvar na pasta',null)}
+  catch(e){if(agora)toast('Não consegui montar o backup',null)}
+  autoRodando=false;renderAuto()}
+if(nativo){
+  $('autoPasta').onclick=async()=>{const r=await nativo.pastaEscolher();renderAuto();if(r.ok&&!plat.conf.autoSenha)$('autoSenha').focus()};
+  $('autoSalvar').onclick=async()=>{const s=$('autoSenha').value;if(s.length<6){toast('Usa uma senha de 6 ou mais caracteres',null);return}await plat.setConf({autoSenha:s});$('autoSenha').value='';renderAuto();toast('Senha guardada neste aparelho',null);backupAuto(false)};
+  $('autoAgora').onclick=()=>backupAuto(true);
+  $('autoDesl').onclick=async()=>{if(!confirm('Desligar o backup automático? Os arquivos que já estão na pasta continuam lá.'))return;nativo.pastaEsquecer();await plat.setConf({autoSenha:null,autoUlt:null});renderAuto()}}
+
 /* ---------- só no aplicativo Android ---------- */
 if(nativo){
   $('lemIcs').hidden=true;$('iaCfg').hidden=true;$('aiBtn').hidden=true;$('travaBox').hidden=false;$('aiCopy').classList.remove('lk');
@@ -1074,6 +1101,7 @@ if(nativo){
   const renderTrava=()=>{const s=nativo.travaEstado();$('travaOn').checked=!!s.on;$('travaTx').textContent=!s.bloqueio?'Seu celular está sem PIN ou senha. Cria um nas configurações do celular pra trava funcionar.':s.on?'Tranca ao abrir e depois de 30 segundos fora. O conteúdo não aparece nos apps recentes nem em prints.':'O app abre direto e aparece nos apps recentes.'};
   $('travaOn').addEventListener('change',ev=>{nativo.trava(ev.target.checked);renderTrava()});renderTrava();
   $('lemIni').onclick=()=>nativo.abrirAjustes('inicio');$('lemBat').onclick=()=>nativo.abrirAjustes('bateria');
+  nativo.em('bichinho',()=>{if(!demo){location.hash='bichinho';scrollTo(0,0)}});
   nativo.em('registrar',()=>{if(!demo&&inRange(TODAY)){location.hash='diario';select(TODAY)}});
   // botão voltar: fecha o que estiver aberto, depois volta pro Diário, depois sai
   window.nativoVoltar=()=>{if(!$('cSheet').hidden){fecharSheet();return true}if(!$('lb').hidden){$('lb').hidden=true;return true}if(!$('mdl').hidden){$('mdlOk').click();return true}if(tab!=='diario'){location.hash='diario';return true}return false};
@@ -1102,7 +1130,7 @@ async function boot(){
     const ed=$('ed').contains(document.activeElement);
     renderAll(first||wasDemo!==demo||(!ed&&!dirty.has('d'+sel)));
     if(first){first=false;setStatus(demo?'':'Tudo salvo');
-      oferecerCopia();garantirDesde();
+      oferecerCopia();garantirDesde();renderAuto();setTimeout(()=>backupAuto(false),15000);
       if(nativo&&!demo&&!plat.conf.lembrete)ligarLem(true,'21:00');
       if(!demo){plat.guardarDeVez();plat.fotos.limpar(fotoEmUso).catch(()=>{});if(lemConf().on)plat.ligarSegundoPlano(true)}
       setTimeout(checkModals,600);vigia();avisarGrupo(1500);if(tab==='grupo')rodarGrupo()}

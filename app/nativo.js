@@ -10,7 +10,7 @@ const nativo = (() => {
   const ler = t => { try { return JSON.parse(t); } catch (e) { return null; } };
   const b64 = blob => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => erro(r.error); r.readAsDataURL(blob); });
   const PARTE = 768 * 1024;
-  let diaEnviado = '';
+  let diaEnviado = '', cuidadoEnviado = '';
 
   function ditado() {
     const estado = N.vozEstado();
@@ -60,6 +60,20 @@ const nativo = (() => {
     lembreteEstado: () => ler(N.lembreteEstado()) || {},
     dia(inicio, fim, nota) { const c = [inicio, fim, nota].join('|'); if (c === diaEnviado) return; diaEnviado = c; N.dia(inicio, fim, nota); },
     abrirAjustes: q => N.abrirAjustes(q),
+    // lembretes do bichinho: refeições e água
+    lembretePet(refeicoes, agua) { const r = uma('lembrete'); N.lembretePet(!!refeicoes, !!agua); return r; },
+    cuidado(dia, refs, copos, meta, nome) { const c = [dia, refs, copos, meta, nome].join('|'); if (c === cuidadoEnviado) return; cuidadoEnviado = c; N.cuidado(dia, refs, copos, meta, nome); },
+    widget: (png, nome, frase) => N.widget(png, nome, frase),
+    // pasta do backup automático
+    pastaEscolher() { const r = uma('pasta'); N.pastaEscolher(); return r; },
+    pastaEstado: () => ler(N.pastaEstado()) || {},
+    pastaEsquecer: () => N.pastaEsquecer(),
+    async salvarNaPasta(blob, nome) {
+      if (!N.salvarInicio(nome, 'application/octet-stream')) return false;
+      for (let p = 0; p < blob.size; p += PARTE) if (!N.salvarParte(await b64(blob.slice(p, p + PARTE)))) return false;
+      const r = uma('salvoPasta'); N.salvarNaPasta(nome);
+      return !!(await r).ok;
+    },
     // trava
     trava: on => N.trava(!!on),
     travaEstado: () => ler(N.travaEstado()) || {},

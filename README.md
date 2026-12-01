@@ -17,7 +17,7 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 - **Treino:** rotinas, séries, sugestão de carga, timer de descanso, recordes e volume por semana.
 - **Relatórios:** padrões e recomendações calculados no próprio aparelho.
 - **Metas e memórias:** passos e prazos, marcos, cartas para o futuro e revisão semanal.
-- **Bichinho:** um espiritozinho mascarado ou uma foca (pixel art original) que fica bem quando você come, bebe água, treina, dorme e registra o dia. Evolui com os dias bem cuidados, ganha acessórios e adoece depois de dois dias largado.
+- **Bichinho:** um espiritozinho mascarado ou uma foca (pixel art original) que fica bem quando você come, bebe água, treina, dorme e registra o dia. Evolui com os dias bem cuidados, ganha acessórios e adoece depois de dois dias largado. Tem **widget** na tela inicial e **lembretes** de refeição e de água que tocam com o app fechado.
 - **Comida:** refeições com calorias e proteína pela Tabela TACO (597 alimentos, sem internet), produtos de marca cadastrados pelo rótulo, foto do prato lida pela IA por copiar e colar, e copos de água.
 - **Grupo (opcional):** placar com sequência, dias registrados e treinos da semana de cada amigo.
 
@@ -40,7 +40,7 @@ A **análise com IA** funciona sem chave e sem servidor, por copiar e colar: o a
 ## Como é feito
 
 - **Telas:** HTML, CSS e JavaScript puro, sem framework.
-- **Dados:** IndexedDB, com uma cópia automática dos textos na área privada do app.
+- **Dados:** IndexedDB, com uma cópia automática dos textos na área privada do app e backup semanal com senha numa pasta escolhida pela pessoa.
 - **Android:** Java com a API do sistema, sem bibliotecas de terceiros. Um WebView carrega as telas de dentro do APK.
 - **Montagem:** um script Node chama `aapt2`, `javac`, `d8` e `apksigner` direto, sem Gradle. Cada APK tem pouco mais de 300 KB.
 - **Placar:** Cloudflare Worker com D1 ([servidor/](servidor/LEIA-ME.md)), cerca de 80 linhas.
@@ -53,7 +53,8 @@ A **análise com IA** funciona sem chave e sem servidor, por copiar e colar: o a
 | `app/plataforma.js` | Fotos, voz, IA, zip e criptografia |
 | `app/nativo.js` ↔ `android/.../Ponte.java` | Ponte entre a página e o celular |
 | `android/.../MainActivity.java` | Janela, WebView e trava |
-| `android/.../Lembrete.java`, `Regra.java` | Alarme diário |
+| `android/.../Lembrete.java`, `Regra.java` | Lembretes (dia, refeições, água) com um alarme só agendado por vez |
+| `android/.../Widget.java` | Widget do bichinho |
 | `app/placar.js`, `android/.../Rede.java` | Criptografia do grupo e a porta de rede |
 | `servidor/src/placar.js` | Servidor do placar |
 | `app/bichinho.js` | Desenhos e regras do bichinho (humor, doença, evolução) |

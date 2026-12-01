@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_raiz" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="10dp" android:background="@drawable/widget_fundo">
+    <ImageView android:id="@+id/w_img" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:scaleType="fitCenter" android:contentDescription="Bichinho" />
+    <TextView android:id="@+id/w_nome" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#ffffff" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" />
+    <TextView android:id="@+id/w_frase" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#e6ffffff" android:textSize="12sp" android:gravity="center" android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>

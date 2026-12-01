@@ -41,7 +41,9 @@ Pra registrar comida, toca em **+ Adicionar** na refeição:
 - **Foto com IA:** o app copia um pedido; você abre o Claude, manda a foto do prato ou da embalagem com o pedido e traz a resposta. É estimativa, então confere.
 - **Recentes:** repete com um toque o que você já comeu.
 
-Em **Cuidar do...** dá pra pôr meta de calorias (tem uma calculadora) e de copos de água.
+Em **Cuidar do...** dá pra pôr meta de calorias (tem uma calculadora) e de copos de água, e ligar os **lembretes**: refeições às 9h, 12h30 e 19h30 (só se ainda não registrou) e água às 11h, 15h e 18h (só se estiver atrasado). Os das refeições já vêm ligados quando você adota.
+
+**Widget:** segura o dedo na tela inicial, toca em Widgets, procura **Ark 365** e arrasta o **Bichinho**. Ele mostra o bichinho como estava na última vez que você abriu o app.
 
 ## 5. Trazer seus dados do Claude
 
@@ -76,7 +78,9 @@ O que ela **não** cobre: alguém que saiba o PIN do seu celular, e o que você 
 
 **Salvar backup com fotos** gera um arquivo onde você escolher. Coloca uma **senha**: com ela o arquivo (`.ark`) só abre com a senha, e se esquecer não tem como recuperar. Sem senha vira um `.zip` comum.
 
-Faz um de vez em quando e guarda fora do celular: perdeu o celular ou desinstalou o app, é a única cópia. O app também guarda sozinho os últimos 7 dias de textos (sem fotos) e oferece recuperar se o banco sumir.
+Faz um de vez em quando e guarda fora do celular: perdeu o celular ou desinstalou o app, é a única cópia.
+
+**Backup automático:** em Ajustes e backup, escolhe uma pasta e uma senha. Toda semana, ao abrir o app, ele salva ali um backup completo com senha e guarda os 4 mais novos. A pasta fica no celular: copia ela pro computador de vez em quando. Anota a senha fora do celular. O app também guarda sozinho os últimos 7 dias de textos (sem fotos) e oferece recuperar se o banco sumir.
 
 ## 9. Atualizar ou mexer no código
 

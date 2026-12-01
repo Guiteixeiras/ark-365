@@ -40,6 +40,20 @@ public final class Testes {
         eq(Regra.deveAvisar("2026-11-17", "2026-11-18", "2027-11-17", ""), false);
         eq(Regra.deveAvisar("2027-11-18", "2026-11-18", "2027-11-17", ""), false);
         eq(Regra.deveAvisar("2026-11-24", "", "", ""), false);
+        // lembretes do bichinho
+        java.util.List<String[]> l = java.util.Arrays.asList(new String[]{"dia", "21:00"}, Regra.PET[0], Regra.PET[1], Regra.PET[2], Regra.PET[3]);
+        eq(Regra.seguinte(ZonedDateTime.of(2026, 12, 1, 8, 0, 0, 0, z), l)[0], "cafe");
+        eq(Regra.seguinte(ZonedDateTime.of(2026, 12, 1, 9, 0, 0, 0, z), l)[0], "agua1");
+        eq(Regra.seguinte(ZonedDateTime.of(2026, 12, 1, 20, 0, 0, 0, z), l)[0], "dia");
+        eq(((ZonedDateTime) Regra.seguinte(ZonedDateTime.of(2026, 12, 1, 22, 0, 0, 0, z), l)[1]).toLocalDate().toString(), "2026-12-02");
+        eq(Regra.seguinte(ZonedDateTime.of(2026, 12, 1, 8, 0, 0, 0, z), new java.util.ArrayList<>()) == null, true);
+        eq(Regra.faltaRefeicao("2026-12-01", "2026-12-01", "cafe,almoco", "almoco"), false);
+        eq(Regra.faltaRefeicao("2026-12-01", "2026-12-01", "cafe", "almoco"), true);
+        eq(Regra.faltaRefeicao("2026-12-01", "2026-11-30", "cafe,almoco", "almoco"), true);
+        eq(Regra.faltaRefeicao("2026-12-01", "2026-12-01", "", "cafe"), true);
+        eq(Regra.faltaAgua("2026-12-01", "2026-12-01", 3, 8, .3), false);
+        eq(Regra.faltaAgua("2026-12-01", "2026-12-01", 4, 8, .6), true);
+        eq(Regra.faltaAgua("2026-12-01", "2026-11-30", 8, 8, .3), true);
     }
 
     private static void rede(String sitio, String sitioQueRedireciona) throws IOException {

@@ -57,7 +57,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     static final String SITIO = "appassets.androidplatform.net"; // endereço reservado pra isso, nunca vai à rede
     static final String INICIO = "https://" + SITIO + "/index.html";
-    static final int REQ_ARQUIVO = 10, REQ_SALVAR = 11, REQ_TRAVA = 12, REQ_NOTIF = 20, REQ_MIC = 21;
+    static final int REQ_ARQUIVO = 10, REQ_SALVAR = 11, REQ_TRAVA = 12, REQ_PASTA = 13, REQ_NOTIF = 20, REQ_MIC = 21;
     static volatile boolean visivel;
 
     private FrameLayout raiz;
@@ -112,7 +112,8 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Cliente());
         web.setWebChromeClient(new Cromo());
         raiz.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
-        web.loadUrl(INICIO);
+        String acao = getIntent() == null ? null : getIntent().getAction();
+        web.loadUrl(INICIO + ("bichinho".equals(acao) ? "#bichinho" : "registrar".equals(acao) ? "#diario" : ""));
     }
 
     private final class Cliente extends WebViewClient {
@@ -226,7 +227,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if ("registrar".equals(i.getAction())) evento("registrar", new JSONObject());
+        if ("registrar".equals(i.getAction()) || "bichinho".equals(i.getAction())) evento(i.getAction(), new JSONObject());
     }
 
     @Override
@@ -256,6 +257,8 @@ public class MainActivity extends Activity {
             escolha = null;
         } else if (req == REQ_SALVAR) {
             ponte.gravarEm(res == RESULT_OK && d != null ? d.getData() : null);
+        } else if (req == REQ_PASTA) {
+            ponte.pastaEscolhida(res == RESULT_OK && d != null ? d.getData() : null);
         } else if (req == REQ_TRAVA) {
             pedindo = false;
             if (res == RESULT_OK) abrir();

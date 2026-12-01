@@ -170,6 +170,15 @@
         <div class="row"><button class="btn ghost soExp" id="copyBtn">Copiar backup</button><button class="btn ghost" id="impBtn">Importar texto</button></div>
         <p class="sub p" id="bkTx" aria-live="polite"></p>
         </div>
+        <div id="autoBox" hidden>
+          <p class="sh">Backup automático</p>
+          <p class="sub p">Toda semana, ao abrir o app, ele salva um backup com fotos e senha numa pasta que você escolher, e guarda os 4 mais novos. Escolhe uma pasta que você copie pro computador de vez em quando: se o celular sumir, a cópia precisa estar fora dele.</p>
+          <div class="row"><button class="btn ghost" id="autoPasta">Escolher pasta</button></div>
+          <div class="row"><label for="autoSenha" class="sr">Senha dos backups automáticos</label><input type="password" id="autoSenha" placeholder="Senha dos backups automáticos" autocomplete="off" style="flex:1 1 220px"><button class="btn ghost" id="autoSalvar">Salvar senha</button></div>
+          <p class="sub p">Anota essa senha fora do celular: sem ela o backup não abre.</p>
+          <div class="row"><button class="btn ghost" id="autoAgora" hidden>Fazer agora</button><button class="btn ghost" id="autoDesl" hidden>Desligar</button></div>
+          <p class="sub p" id="autoTx" aria-live="polite"></p>
+        </div>
       </details>
     </div>
   </div>

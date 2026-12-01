@@ -7,6 +7,10 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
+import android.content.ContentResolver;
+import android.content.UriPermission;
+import android.database.Cursor;
+import android.provider.DocumentsContract;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -35,6 +39,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -100,14 +105,48 @@ public class Ponte {
         boolean pode = a.podeNotificar();
         if (!pode) p.edit().putBoolean("on", false).apply();
         Lembrete.agendar(a);
-        a.evento("lembrete", json("on", p.getBoolean("on", false), "notif", pode));
+        if (!pode) p.edit().putBoolean("refeicoes", false).putBoolean("agua", false).apply();
+        Lembrete.agendar(a);
+        a.evento("lembrete", json("on", p.getBoolean("on", false), "notif", pode, "refeicoes", p.getBoolean("refeicoes", false), "agua", p.getBoolean("agua", false)));
+    }
+
+    @JavascriptInterface
+    public void lembretePet(boolean refeicoes, boolean agua) {
+        Lembrete.pref(a).edit().putBoolean("refeicoes", refeicoes).putBoolean("agua", agua).apply();
+        a.runOnUiThread(() -> {
+            if ((refeicoes || agua) && Build.VERSION.SDK_INT >= 33 && !a.podeNotificar()) a.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, MainActivity.REQ_NOTIF);
+            else responderLembrete();
+        });
+    }
+
+    /** Só o que os lembretes precisam: o dia, as refeições já registradas, os copos, a meta e o nome do bichinho. */
+    @JavascriptInterface
+    public void cuidado(String dia, String refeicoes, int copos, int meta, String nome) {
+        Lembrete.pref(a).edit().putString("cdia", dia).putString("crefs", refeicoes).putInt("ccopos", copos).putInt("cmeta", meta).putString("pet", nome).apply();
+        Lembrete.agendar(a);
+    }
+
+    @JavascriptInterface
+    public void widget(String png64, String nome, String frase) {
+        try {
+            byte[] b = Base64.decode(png64, Base64.DEFAULT);
+            if (b.length > 512 * 1024) return;
+            File t = new File(a.getFilesDir(), "widget.tmp");
+            try (FileOutputStream o = new FileOutputStream(t)) {
+                o.write(b);
+            }
+            if (!t.renameTo(Widget.imagem(a))) return;
+            Widget.pref(a).edit().putString("nome", nome).putString("frase", frase).apply();
+            Widget.atualizar(a);
+        } catch (IOException | RuntimeException ignored) {
+        }
     }
 
     @JavascriptInterface
     public String lembreteEstado() {
         SharedPreferences p = Lembrete.pref(a);
         return json("on", p.getBoolean("on", false) && a.podeNotificar(), "h", p.getString("h", "21:00"), "notif", a.podeNotificar(),
-                "exato", Build.VERSION.SDK_INT < 31 || a.getSystemService(AlarmManager.class).canScheduleExactAlarms(), "xiaomi", xiaomi()).toString();
+                "refeicoes", p.getBoolean("refeicoes", false), "agua", p.getBoolean("agua", false), "exato", Build.VERSION.SDK_INT < 31 || a.getSystemService(AlarmManager.class).canScheduleExactAlarms(), "xiaomi", xiaomi()).toString();
     }
 
     private static boolean xiaomi() {
@@ -270,6 +309,99 @@ public class Ponte {
             }
             limparTemp();
             a.evento("salvo", json("ok", ok, "cancelou", false));
+        }).start();
+    }
+
+    /* ---------- backup automático numa pasta escolhida pela pessoa ---------- */
+
+    private static final String AUTO = "ark365-auto-";
+
+    @JavascriptInterface
+    public void pastaEscolher() {
+        a.runOnUiThread(() -> {
+            try {
+                a.abrirFora(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), MainActivity.REQ_PASTA);
+            } catch (ActivityNotFoundException e) {
+                a.evento("pasta", json("ok", false));
+            }
+        });
+    }
+
+    void pastaEscolhida(Uri u) {
+        if (u == null) {
+            a.evento("pasta", json("ok", false));
+            return;
+        }
+        try {
+            a.getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            a.ajustes().edit().putString("pasta", u.toString()).apply();
+            a.evento("pasta", json("ok", true, "nome", nomePasta(u)));
+        } catch (RuntimeException e) {
+            a.evento("pasta", json("ok", false));
+        }
+    }
+
+    private Uri pasta() {
+        String s = a.ajustes().getString("pasta", "");
+        if (s.isEmpty()) return null;
+        Uri u = Uri.parse(s);
+        for (UriPermission p : a.getContentResolver().getPersistedUriPermissions())
+            if (p.getUri().equals(u) && p.isWritePermission()) return u;
+        return null;
+    }
+
+    private String nomePasta(Uri u) {
+        try (Cursor c = a.getContentResolver().query(DocumentsContract.buildDocumentUriUsingTree(u, DocumentsContract.getTreeDocumentId(u)), new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) return c.getString(0);
+        } catch (RuntimeException ignored) {
+        }
+        return "pasta escolhida";
+    }
+
+    @JavascriptInterface
+    public String pastaEstado() {
+        Uri u = pasta();
+        return u == null ? json("ok", false).toString() : json("ok", true, "nome", nomePasta(u)).toString();
+    }
+
+    @JavascriptInterface
+    public void pastaEsquecer() {
+        String s = a.ajustes().getString("pasta", "");
+        if (!s.isEmpty()) try {
+            a.getContentResolver().releasePersistableUriPermission(Uri.parse(s), Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (RuntimeException ignored) {
+        }
+        a.ajustes().edit().remove("pasta").apply();
+    }
+
+    /** Grava o arquivo montado por salvarInicio/salvarParte na pasta, e deixa só os 4 automáticos mais novos. */
+    @JavascriptInterface
+    public synchronized void salvarNaPasta(String nome) {
+        fecharSaida();
+        new Thread(() -> {
+            boolean ok = false;
+            Uri u = pasta();
+            if (u != null && nome.startsWith(AUTO) && !nome.contains("/")) try {
+                ContentResolver r = a.getContentResolver();
+                String raiz = DocumentsContract.getTreeDocumentId(u);
+                Uri doc = DocumentsContract.createDocument(r, DocumentsContract.buildDocumentUriUsingTree(u, raiz), "application/octet-stream", nome);
+                if (doc != null) {
+                    try (InputStream in = new FileInputStream(a.temp()); OutputStream out = r.openOutputStream(doc, "wt")) {
+                        byte[] b = new byte[1 << 16];
+                        for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+                    }
+                    ok = true;
+                    List<String[]> velhos = new ArrayList<>();
+                    try (Cursor c = r.query(DocumentsContract.buildChildDocumentsUriUsingTree(u, raiz), new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+                        while (c != null && c.moveToNext()) if (c.getString(1) != null && c.getString(1).startsWith(AUTO)) velhos.add(new String[]{c.getString(1), c.getString(0)});
+                    }
+                    velhos.sort((x, y) -> y[0].compareTo(x[0]));
+                    for (int i = 4; i < velhos.size(); i++) DocumentsContract.deleteDocument(r, DocumentsContract.buildDocumentUriUsingTree(u, velhos.get(i)[1]));
+                }
+            } catch (IOException | RuntimeException ignored) {
+            }
+            limparTemp();
+            a.evento("salvoPasta", json("ok", ok));
         }).start();
     }
 

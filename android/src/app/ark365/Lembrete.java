@@ -13,8 +13,13 @@ import android.os.Build;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Alarme diário do próprio celular: toca com o app fechado e volta depois de reiniciar. */
+/**
+ * Lembretes com o alarme do próprio celular: tocam com o app fechado e voltam depois de reiniciar.
+ * Um alarme só fica agendado por vez: o próximo da lista. Quando ele toca, decide se avisa e agenda o seguinte.
+ */
 public class Lembrete extends BroadcastReceiver {
     static final String ACAO = "app.ark365.LEMBRAR";
     static final String CANAL = "lembrete";
@@ -26,50 +31,84 @@ public class Lembrete extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         try {
-            if (ACAO.equals(i.getAction())) avisar(c);
+            if (ACAO.equals(i.getAction())) avisar(c, i.getStringExtra("qual"));
         } finally {
             agendar(c);
         }
     }
 
+    private static List<String[]> ligados(SharedPreferences p) {
+        List<String[]> l = new ArrayList<>();
+        if (p.getBoolean("on", false)) l.add(new String[]{"dia", p.getString("h", "21:00")});
+        boolean pet = !p.getString("pet", "").isEmpty();
+        for (String[] s : Regra.PET) {
+            boolean agua = s[0].startsWith("agua");
+            if (pet && p.getBoolean(agua ? "agua" : "refeicoes", false)) l.add(s);
+        }
+        return l;
+    }
+
     static void agendar(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
-        PendingIntent pi = PendingIntent.getBroadcast(c, 1, new Intent(c, Lembrete.class).setAction(ACAO),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        am.cancel(pi);
-        SharedPreferences p = pref(c);
-        if (!p.getBoolean("on", false)) return;
-        long t = Regra.proximo(ZonedDateTime.now(), p.getString("h", "21:00")).toInstant().toEpochMilli();
+        Intent base = new Intent(c, Lembrete.class).setAction(ACAO);
+        am.cancel(PendingIntent.getBroadcast(c, 1, base, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        Object[] s = Regra.seguinte(ZonedDateTime.now(), ligados(pref(c)));
+        if (s == null) return;
+        PendingIntent pi = PendingIntent.getBroadcast(c, 1, base.putExtra("qual", (String) s[0]), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        long t = ((ZonedDateTime) s[1]).toInstant().toEpochMilli();
         if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
     }
 
     static void criarCanal(Context c) {
-        NotificationChannel n = new NotificationChannel(CANAL, "Lembrete diário", NotificationManager.IMPORTANCE_HIGH);
-        n.setDescription("Lembra de registrar o dia");
+        NotificationChannel n = new NotificationChannel(CANAL, "Lembretes", NotificationManager.IMPORTANCE_HIGH);
+        n.setDescription("Registrar o dia, as refeições e a água");
         n.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
         c.getSystemService(NotificationManager.class).createNotificationChannel(n);
     }
 
-    /** O aviso não leva nada do que foi escrito: só o convite pra registrar. */
-    static void avisar(Context c) {
+    /** Os avisos não levam nada do que foi escrito: só o convite pra registrar. */
+    static void avisar(Context c, String qual) {
         SharedPreferences p = pref(c);
-        if (!p.getBoolean("on", false) || MainActivity.visivel) return;
-        if (!Regra.deveAvisar(LocalDate.now().toString(), p.getString("inicio", ""), p.getString("fim", ""), p.getString("nota", ""))) return;
+        if (qual == null || MainActivity.visivel) return;
+        String hoje = LocalDate.now().toString(), nome = p.getString("pet", ""), dia = p.getString("cdia", "");
+        String titulo, texto, aba = "registrar";
+        int id;
+        if ("dia".equals(qual)) {
+            if (!p.getBoolean("on", false) || !Regra.deveAvisar(hoje, p.getString("inicio", ""), p.getString("fim", ""), p.getString("nota", ""))) return;
+            titulo = "Como foi hoje?";
+            texto = "Um minuto pra pintar o quadradinho do dia.";
+            id = 1;
+        } else if (qual.startsWith("agua")) {
+            int k = qual.charAt(4) - '0';
+            if (nome.isEmpty() || !p.getBoolean("agua", false) || k < 1 || k > 3) return;
+            if (!Regra.faltaAgua(hoje, dia, p.getInt("ccopos", 0), p.getInt("cmeta", 8), Regra.FRACAO_AGUA[k])) return;
+            titulo = nome + " está com sede";
+            texto = "Que tal um copo d'água agora?";
+            aba = "bichinho";
+            id = 3;
+        } else {
+            if (nome.isEmpty() || !p.getBoolean("refeicoes", false)) return;
+            if (!Regra.faltaRefeicao(hoje, dia, p.getString("crefs", ""), qual)) return;
+            titulo = nome + " está com fome";
+            texto = "cafe".equals(qual) ? "Já tomou café? Registra aí." : "almoco".equals(qual) ? "Já almoçou? Registra aí." : "Já jantou? Registra aí.";
+            aba = "bichinho";
+            id = 2;
+        }
         criarCanal(c);
-        PendingIntent abrir = PendingIntent.getActivity(c, 2,
-                new Intent(c, MainActivity.class).setAction("registrar").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent abrir = PendingIntent.getActivity(c, id,
+                new Intent(c, MainActivity.class).setAction(aba).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(c, CANAL)
                 .setSmallIcon(R.drawable.selo)
                 .setColor(0xFF6324D6)
-                .setContentTitle("Como foi hoje?")
-                .setContentText("Um minuto pra pintar o quadradinho do dia.")
+                .setContentTitle(titulo)
+                .setContentText(texto)
                 .setContentIntent(abrir)
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .build();
-        c.getSystemService(NotificationManager.class).notify(1, n);
+        c.getSystemService(NotificationManager.class).notify(id, n);
     }
 }
