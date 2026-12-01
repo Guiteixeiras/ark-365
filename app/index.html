@@ -56,16 +56,45 @@
     <div class="demo" id="demo"><p><strong>Isso é um exemplo.</strong> Nada aqui é seu e nada é salvo.</p><button class="btn" id="sairEx">Começar o meu</button></div>
     <p class="aviso" id="semBanco">Não consegui abrir o armazenamento deste navegador, então nada seria salvo. Se for uma janela anônima, abre numa janela normal. Se já estava usando, fecha e abre o app de novo.</p>
     <nav class="tabs" id="tabs">
+      <a href="#hoje" data-t="hoje">Hoje</a>
       <a href="#diario" data-t="diario">Diário</a>
-      <a href="#bichinho" data-t="bichinho">Bichinho</a>
       <a href="#treino" data-t="treino">Treino</a>
-      <a href="#grupo" data-t="grupo" id="tabGrupo" hidden>Grupo</a>
-      <a href="#relatorios" data-t="relatorios">Relatórios</a>
-      <a href="#metas" data-t="metas">Metas</a>
-      <a href="#memorias" data-t="memorias">Memórias</a>
+      <a href="#relatorios" data-t="progresso" id="tabProg">Progresso</a>
+      <a href="#ajustes" data-t="ajustes" class="engr" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
     </nav>
   </div>
 </header>
+<nav class="band subtabs" id="subtabs" aria-label="Progresso">
+  <div class="in chips chipsel">
+    <a class="chip" href="#relatorios" data-s="relatorios">Relatórios</a>
+    <a class="chip" href="#metas" data-s="metas">Metas</a>
+    <a class="chip" href="#memorias" data-s="memorias">Memórias</a>
+    <a class="chip" href="#grupo" data-s="grupo" id="subGrupo" hidden>Grupo</a>
+  </div>
+</nav>
+
+<div class="view" id="v-hoje">
+<section class="band">
+  <div class="in petgrid">
+    <div id="petCard"></div>
+    <div>
+      <div class="nav" style="justify-content:flex-start">
+        <button class="arrow" id="cPrev" aria-label="Dia anterior">‹</button>
+        <div style="text-align:left;flex:1"><h2 id="cDate" style="margin:0">Hoje</h2><p id="cSub"></p></div>
+        <button class="arrow" id="cNext" aria-label="Próximo dia">›</button>
+      </div>
+      <fieldset id="hfs" class="hdia">
+        <span class="lab" style="margin-top:0">Como foi o dia?</span>
+        <div class="rate" id="hRate"></div>
+        <div id="hHab"></div>
+        <div class="hsono"><label for="hSono">Dormi</label><input type="number" id="hSono" min="0" max="24" step="0.5" inputmode="decimal" placeholder="7,5"><span>horas</span><button type="button" class="btn ghost" id="hDiario">Escrever no diário</button></div>
+      </fieldset>
+      <div id="jejumCard"></div>
+      <fieldset id="cfs"><div id="cHoje"></div><div id="cRefs"></div></fieldset>
+    </div>
+  </div>
+</section>
+</div>
 
 <div class="view" id="v-diario">
 <main class="band">
@@ -131,35 +160,43 @@
       <input class="find" id="find" type="search" placeholder="Ex.: celular, treino, dormi">
       <div class="feed" id="feed"></div>
       <button class="btn ghost more" id="moreBtn" hidden>Ver mais dias</button>
-      <details class="set" id="ajustes">
-        <summary>Ajustes e backup</summary>
-        <div class="row"><label for="startEdit">Dia 1 do desafio</label><input type="date" id="startEdit" style="flex:0 1 200px"><button class="btn ghost" id="startSave">Salvar</button></div>
-        <p class="sub" style="margin:14px 0 6px">Coisas pra marcar todo dia (a primeira vira o pontinho no calendário)</p>
-        <div class="chips" id="habEdit"></div>
-        <div class="row add"><label for="habIn" class="sr">Novo hábito</label><input id="habIn" placeholder="Ex.: Beber 2L de água, Desenhar, Ler"><button class="btn" id="habAdd" style="width:auto">Adicionar</button></div>
-        <div id="instBox">
-          <p class="sh">Instalar no celular</p>
-          <p class="sub p" id="instTx"></p>
-          <div class="row"><button class="btn ghost" id="instBtn" hidden>Instalar o app</button></div>
-        </div>
-        <div id="travaBox" hidden>
-          <p class="sh">Privacidade</p>
-          <div class="row"><label class="ck"><input type="checkbox" id="travaOn">Pedir digital ou PIN pra abrir</label></div>
-          <p class="sub p" id="travaTx"></p>
-        </div>
-        <p class="sh">Lembrete diário</p>
-        <div class="row"><label class="ck"><input type="checkbox" id="lemOn">Me lembrar às</label><input type="time" id="lemH" value="21:00" aria-label="Horário do lembrete"><button class="btn ghost" id="lemIcs">Pôr no calendário</button></div>
-        <p class="sub p" id="lemTx" aria-live="polite"></p>
-        <div class="row" id="lemXi" hidden><button class="btn ghost" id="lemIni">Início automático</button><button class="btn ghost" id="lemBat">Bateria</button></div>
-        <div id="iaCfg">
-        <p class="sh">Análise com IA (opcional)</p>
-        <p class="sub p">Usa a API do Claude com a sua chave, que fica só neste aparelho e não entra no backup. Cada análise é cobrada na sua conta da Anthropic.</p>
-        <div class="row"><label for="iaKey" class="sr">Chave da API da Anthropic</label><input type="password" id="iaKey" placeholder="Cole a chave (sk-ant-...)" autocomplete="off" spellcheck="false" style="flex:1 1 220px"><button class="btn ghost" id="iaSave">Salvar chave</button><button class="btn ghost" id="iaDel" hidden>Remover</button></div>
-        <div class="row"><label for="iaModel">Modelo</label><select id="iaModel"></select></div>
-        </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-ajustes">
+<section class="band">
+  <div class="in set aj">
+    <h2>Ajustes</h2>
+    <p class="sub">Tudo que é configuração fica aqui. Nada sai do aparelho.</p>
+
+    <h3>Seu desafio</h3>
+    <div class="row"><label for="startEdit">Dia 1 do desafio</label><input type="date" id="startEdit" style="flex:0 1 200px"><button class="btn ghost" id="startSave">Salvar</button></div>
+    <p class="sub p" style="margin-top:14px">Coisas pra marcar todo dia (a primeira vira o pontinho no calendário)</p>
+    <div class="chips" id="habEdit"></div>
+    <div class="row add"><label for="habIn" class="sr">Novo hábito</label><input id="habIn" placeholder="Ex.: Beber 2L de água, Desenhar, Ler"><button class="btn" id="habAdd" style="width:auto">Adicionar</button></div>
+
+    <h3>Comida e bichinho</h3>
+    <div id="ajCuidado"></div>
+
+    <h3>Mostrar no app</h3>
+    <p class="sub p">Desliga o que você não usa. Nada é apagado: se ligar de novo, volta tudo como estava.</p>
+    <div id="ajMostrar"></div>
+
+    <h3>Lembrete e privacidade</h3>
+    <div class="row"><label class="ck"><input type="checkbox" id="lemOn">Me lembrar às</label><input type="time" id="lemH" value="21:00" aria-label="Horário do lembrete"><button class="btn ghost" id="lemIcs">Pôr no calendário</button></div>
+    <p class="sub p" id="lemTx" aria-live="polite"></p>
+    <div class="row" id="lemXi" hidden><button class="btn ghost" id="lemIni">Início automático</button><button class="btn ghost" id="lemBat">Bateria</button></div>
+    <div id="travaBox" hidden>
+      <div class="row"><label class="ck"><input type="checkbox" id="travaOn">Pedir digital ou PIN pra abrir</label></div>
+      <p class="sub p" id="travaTx"></p>
+    </div>
+
+    <h3>Backup</h3>
+    <div id="bkHome">
         <div id="bkBox">
         <p class="sub p soBoas" style="margin-top:10px">Tem o arquivo do backup?</p>
-        <p class="sh soExp">Backup</p>
         <p class="sub p soExp">Seus dados existem só neste aparelho. Guarda uma cópia de vez em quando. O arquivo leva tudo, com as fotos; o texto leva tudo menos as fotos.</p>
         <div class="row"><label for="bkSenha" class="sr">Senha do backup</label><input type="password" id="bkSenha" placeholder="Senha do arquivo, se tiver" autocomplete="off" style="flex:1 1 240px"></div>
         <p class="sub p soExp">Com senha, o arquivo só abre com ela. Se esquecer, não tem como recuperar. O texto não leva senha.</p>
@@ -171,6 +208,7 @@
         <div class="row"><button class="btn ghost soExp" id="copyBtn">Copiar backup</button><button class="btn ghost" id="impBtn">Importar texto</button></div>
         <p class="sub p" id="bkTx" aria-live="polite"></p>
         </div>
+    </div>
         <div id="autoBox" hidden>
           <p class="sh">Backup automático</p>
           <p class="sub p">Toda semana, ao abrir o app, ele salva um backup com fotos e senha numa pasta que você escolher, e guarda os 4 mais novos. Escolhe uma pasta que você copie pro computador de vez em quando: se o celular sumir, a cópia precisa estar fora dele.</p>
@@ -180,28 +218,22 @@
           <div class="row"><button class="btn ghost" id="autoAgora" hidden>Fazer agora</button><button class="btn ghost" id="autoDesl" hidden>Desligar</button></div>
           <p class="sub p" id="autoTx" aria-live="polite"></p>
         </div>
-      </details>
+
+    <div id="iaCfg">
+      <h3>Análise com IA</h3>
+      <p class="sub p">Opcional. Usa a API do Claude com a sua chave, que fica só neste aparelho e não entra no backup. Cada análise é cobrada na sua conta da Anthropic.</p>
+      <div class="row"><label for="iaKey" class="sr">Chave da API da Anthropic</label><input type="password" id="iaKey" placeholder="Cole a chave (sk-ant-...)" autocomplete="off" spellcheck="false" style="flex:1 1 220px"><button class="btn ghost" id="iaSave">Salvar chave</button><button class="btn ghost" id="iaDel" hidden>Remover</button></div>
+      <div class="row"><label for="iaModel">Modelo</label><select id="iaModel"></select></div>
+    </div>
+    <div id="instBox">
+      <h3>Instalar no celular</h3>
+      <p class="sub p" id="instTx"></p>
+      <div class="row"><button class="btn ghost" id="instBtn" hidden>Instalar o app</button></div>
     </div>
   </div>
 </section>
 </div>
 
-<div class="view" id="v-bichinho">
-<section class="band">
-  <div class="in petgrid">
-    <div id="petCard"></div>
-    <div id="jejumCard"></div>
-    <div>
-      <div class="nav" style="justify-content:flex-start">
-        <button class="arrow" id="cPrev" aria-label="Dia anterior">‹</button>
-        <div style="text-align:left;flex:1"><h2 id="cDate" style="margin:0">Comida de hoje</h2><p id="cSub"></p></div>
-        <button class="arrow" id="cNext" aria-label="Próximo dia">›</button>
-      </div>
-      <fieldset id="cfs"><div id="cHoje"></div><div id="cRefs"></div></fieldset>
-    </div>
-  </div>
-</section>
-</div>
 <div class="sheet" id="cSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cTit"><div class="sbox"><div class="shd"><b id="cTit"></b><button class="x" id="cFecha" aria-label="Fechar">×</button></div><div id="cCorpo"></div></div></div>
 
 <div class="view" id="v-treino">
@@ -273,7 +305,7 @@
 
     <div class="grid2" id="alRep">
       <div><h2>Alimentação</h2><p class="sub" id="alSub"></p><div class="figs" id="alFigs"></div><div class="cols" id="alCols" aria-label="Calorias de cada dia"></div><div class="axis" id="alAxis"></div><p class="sub" id="alLeg" style="margin-top:8px;font-size:13px"></p></div>
-      <div><h2>O que mais comeu</h2><div id="alTop"></div><h2 style="margin-top:28px">Água</h2><div id="agRep"></div><h2 style="margin-top:28px">Jejum</h2><div id="jjRep"></div></div>
+      <div><h2>O que mais comeu</h2><div id="alTop"></div><h2 style="margin-top:28px">Água</h2><div id="agRep"></div><div id="jjBox"><h2 style="margin-top:28px">Jejum</h2><div id="jjRep"></div></div></div>
     </div>
     <div class="grid2">
       <div><h2>O que te move</h2><p class="sub">Os porquês das suas coisas boas.</p><div id="motG"></div><div class="recs" id="whyG" style="margin-top:16px"></div></div>

@@ -4,7 +4,8 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 
 <p>
   <img src="docs/inicio.jpg" width="200" alt="Tela inicial">
-  <img src="docs/bichinho.jpg" width="200" alt="Bichinho e comida">
+  <img src="docs/hoje.jpg" width="200" alt="Aba Hoje com o bichinho">
+  <img src="docs/hoje-dia.jpg" width="200" alt="Nota do dia, jejum e comida na aba Hoje">
   <img src="docs/diario.jpg" width="200" alt="Ano em quadradinhos">
   <img src="docs/relatorios.jpg" width="200" alt="Relatórios e recomendações">
   <img src="docs/treino.jpg" width="200" alt="Treino e recordes">
@@ -14,6 +15,9 @@ Diário de um desafio de 365 dias, para Android. Um quadradinho por dia, pintado
 
 ## O que faz
 
+Quatro abas e uma engrenagem: **Hoje** (o essencial do dia), **Diário**, **Treino** e **Progresso** (relatórios, metas, memórias e grupo). Toda configuração fica nos **Ajustes**, onde dá pra esconder o que a pessoa não usa.
+
+- **Hoje:** a tela que abre. O bichinho, a nota do dia, os hábitos, o sono, o jejum, as refeições e a água num lugar só.
 - **Diário:** nota do dia, sentimentos, hábitos, coisas boas e ruins com o porquê de cada uma, fotos, sono, peso e pergunta do dia.
 - **Treino:** rotinas, séries, sugestão de carga, timer de descanso, recordes e volume por semana.
 - **Relatórios:** padrões e recomendações calculados no próprio aparelho.

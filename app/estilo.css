@@ -412,7 +412,7 @@ body{-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-
 body.novo,body.carregando{background:var(--blue)}
 body.novo .top,body.carregando .top{min-height:100vh;min-height:100dvh;padding-bottom:40px}
 body.novo #boas{display:grid}
-:is(body.novo,body.carregando) :is(#dayN,.prog,#stats,#porque,#tabs,.view){display:none!important}
+:is(body.novo,body.carregando) :is(#dayN,.prog,#stats,#porque,#tabs,.view,.subtabs){display:none!important}
 .demo.on{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;margin:0;width:min(560px,calc(100% - 24px));box-shadow:0 8px 30px rgba(0,0,0,.3);flex-wrap:nowrap}
 .demo.on p{flex:1 1 auto;font-size:15px}
 .demo.on .btn{flex:none;background:#6324d6;color:#fff}
@@ -542,3 +542,42 @@ body.exemplo .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 /* relatório da alimentação */
 #alRep.vazio>div:last-child{display:none}
 #alRep .cols{height:130px}
+
+/* arrumação: Hoje, Diário, Treino, Progresso e a engrenagem */
+.tabs .engr{margin-left:auto;display:flex;align-items:center;padding-inline:14px}
+.tabs .engr svg{display:block}
+/* os números e o porquê ficam no Diário; nas outras abas o topo é curto */
+body:not(.aba-diario) :is(#stats,#porque){display:none}
+body:not(.aba-diario) .prog{margin-bottom:0}
+body.aba-hoje .petmini{display:none}
+.subtabs{display:none;padding-bottom:0}
+body.prog .subtabs{display:block}
+.subtabs a.chip{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.subtabs a.chip[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.subtabs a[hidden]{display:none}
+.hdia{background:var(--panel);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.hdia .chip{min-height:40px;padding:7px 14px}
+#hHab .lab{margin:14px 0 8px}
+.hsono{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.hsono label{font-weight:600;font-size:15px}
+.hsono input{width:5.5em;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;background:var(--bg);color:var(--ink)}
+.hsono span{color:var(--mut);font-size:15px}
+.hsono .btn{margin-left:auto}
+.jjd{margin-top:0;margin-bottom:14px}
+.jjd>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;min-height:28px}
+.jjd>summary::-webkit-details-marker{display:none}
+.jjd>summary h3{margin:0;flex:1}
+.jjd>summary span{color:var(--mut);font-size:14px}
+.jjd>summary span::after{content:"›";display:inline-block;margin-left:8px;transition:transform .15s}
+.jjd[open]>summary span::after{transform:rotate(90deg)}
+.jjd[open]>summary{margin-bottom:8px}
+.jj.on{margin-top:0;margin-bottom:14px}
+.aj>:not(h2){max-width:720px}
+.aj>h3{font-size:20px;letter-spacing:-.01em;margin:34px 0 10px;padding-top:22px;border-top:1px solid var(--line);max-width:720px}
+.aj>.sub:first-of-type{margin-bottom:0}
+.aj #iaCfg h3,.aj #instBox h3{font-size:20px;letter-spacing:-.01em;margin:34px 0 10px;padding-top:22px;border-top:1px solid var(--line)}
+.aj #ajCuidado input[type=number]{flex:0 0 auto}
+.aj .lnk{font-size:inherit}
+.pet .lnk{font-size:inherit;padding:0}
+.aj .add .btn{font-size:16px;color:var(--bg)}
+#v-hoje .pet .petimg{width:calc(min(210px,52vw) * var(--esc,1))}

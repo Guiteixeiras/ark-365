@@ -23,7 +23,8 @@ const cleanItem=x=>x&&typeof x==='object'&&String(x.n||'').trim()?{n:String(x.n)
 const cleanC=v=>{if(!v||typeof v!=='object')return null;const m={};let n=0;for(const r of['cafe','almoco','lanche','jantar']){m[r]=(Array.isArray(v.m&&v.m[r])?v.m[r]:[]).slice(0,40).map(cleanItem).filter(Boolean);n+=m[r].length}const a=Math.max(0,Math.min(40,Math.round(Number(v.a)||0)));return n||a?{m,a}:null};
 const cleanPet=p=>p&&typeof p==='object'&&['espirito','foca'].includes(p.esp)?{esp:p.esp,nome:String(p.nome||'').trim().slice(0,16)||'Bichinho',acc:['laco','oculos','gorro','cachecol','coroa'].includes(p.acc)?p.acc:'',desde:okDate(p.desde)?p.desde:''}:null;
 const cleanJejum=j=>j&&typeof j==='object'&&Number(j.ini)>1e12&&Number(j.ini)<4e12&&[12,14,16,18,20].includes(Number(j.h))?{ini:Number(j.ini),h:Number(j.h)}:null;
-const extrasS=s=>({pet:cleanPet(s&&s.pet),kcal:okNum(s&&s.kcal,0,10000)||0,agua:Math.round(okNum(s&&s.agua,1,30)||8),jejum:cleanJejum(s&&s.jejum),jejumH:[12,14,16,18,20].includes(Number(s&&s.jejumH))?Number(s.jejumH):16});
+const OCULTAVEIS=['jejum','codigo','ia','grupo'];
+const extrasS=s=>({pet:cleanPet(s&&s.pet),kcal:okNum(s&&s.kcal,0,10000)||0,agua:Math.round(okNum(s&&s.agua,1,30)||8),jejum:cleanJejum(s&&s.jejum),jejumH:[12,14,16,18,20].includes(Number(s&&s.jejumH))?Number(s.jejumH):16,ocultos:Array.isArray(s&&s.ocultos)?[...new Set(s.ocultos.filter(x=>OCULTAVEIS.includes(x)))]:[]});
 const cleanW=v=>{if(!v||typeof v!=='object')return null;const ex=(Array.isArray(v.ex)?v.ex:[]).filter(x=>x&&typeof x==='object').slice(0,30).map(x=>({n:String(x.n||''),s:(Array.isArray(x.s)?x.s:[]).filter(y=>y&&typeof y==='object').slice(0,30).map(y=>({kg:okNum(y.kg,0,1000),r:okNum(y.r,0,500),d:!!y.d,t:['a','d','f'].includes(y.t)?y.t:'',min:okNum(y.min,0,600),km:okNum(y.km,0,300)}))}));const n=String(v.n||''),note=String(v.note||'');const tm=x=>{const n=Number(x);return isFinite(n)&&n>1e12&&n<4e12?n:0};return ex.length||note?{n,ex,note,st:tm(v.st),en:tm(v.en)}:null};
 const okNum=(v,a,b)=>{if(v===null||v===undefined||v==='')return null;const n=Number(v);return isFinite(n)&&n>=a&&n<=b?Math.round(n*10)/10:null};
 const okId=x=>/^[A-Za-z0-9_.-]{4,80}$/.test(x)||/^demo:\d+$/.test(x);
@@ -103,7 +104,7 @@ function renderTop(){
   const novo=demo&&mode!=='loading'&&!exemplo;
   document.body.classList.toggle('carregando',mode==='loading');document.body.classList.toggle('novo',novo);document.body.classList.toggle('exemplo',demo&&exemplo);
   if(novo||mode==='loading')$('range').textContent='Um quadradinho por dia. Pinta o ano.';
-  if(!novo&&$('bkBox').parentElement!==$('ajustes'))$('ajustes').appendChild($('bkBox'));
+  if(!novo&&$('bkBox').parentElement!==$('bkHome'))$('bkHome').appendChild($('bkBox'));
   $('demo').classList.toggle('on',demo&&exemplo&&mode!=='loading');
   $('hab0').textContent=h0||'hábito';
   {const lr=X.reviews.slice().sort((a,b)=>a.wk<b.wk?1:-1)[0];$('focusTx').textContent=lr&&lr.a[2]&&diff(TODAY,lr.wk)<=14?'Foco da semana: '+lr.a[2]:''}
@@ -258,7 +259,7 @@ function renderReport(){
   $('axis').innerHTML=days.length?'<span>'+esc(fmtShort(days[0]))+'</span><span>'+esc(fmtShort(days[days.length-1]))+'</span>':'';
   $('recs').innerHTML=recommend(A).map(r=>'<div class="rec '+r.c+'"><b>'+esc(r.t)+'</b><p>'+esc(r.b)+'</p></div>').join('');
   $('wd').innerHTML=A.wd.map(w=>'<div class="hrow"><span class="nm">'+w.n+'</span><div class="track"><i class="'+(w.c?'r'+Math.max(1,Math.min(5,Math.round(w.a))):'')+'" style="width:'+(w.a/5*100)+'%"></i></div><span class="v">'+(w.c?num(w.a):'–')+'</span></div>').join('');
-  $('habRep').innerHTML=A.hab.length?A.hab.map(x=>'<div class="hrow"><span class="nm">'+esc(x.h)+'</span><div class="track"><i style="width:'+(x.of?x.n/x.of*100:0)+'%;background:var(--blue)"></i></div><span class="v">'+x.n+'/'+x.of+'</span></div>'+(x.nw>=2&&x.nwo>=2?'<p class="sub" style="margin:-2px 0 12px">Nota com: <b>'+num(x.w)+'</b> · sem: <b>'+num(x.wo)+'</b></p>':'')).join(''):'<p class="sub">Adicione hábitos nos ajustes do diário.</p>';
+  $('habRep').innerHTML=A.hab.length?A.hab.map(x=>'<div class="hrow"><span class="nm">'+esc(x.h)+'</span><div class="track"><i style="width:'+(x.of?x.n/x.of*100:0)+'%;background:var(--blue)"></i></div><span class="v">'+x.n+'/'+x.of+'</span></div>'+(x.nw>=2&&x.nwo>=2?'<p class="sub" style="margin:-2px 0 12px">Nota com: <b>'+num(x.w)+'</b> · sem: <b>'+num(x.wo)+'</b></p>':'')).join(''):'<p class="sub">Adicione hábitos nos Ajustes.</p>';
   const tops=(l,c)=>l.length?rowBars(l.slice(0,6).map(x=>({t:x.t,v:x.n})),c,l[0].n,x=>x.v+'×'):'<p class="sub">Nada registrado no período.</p>';
   $('topGood').innerHTML=tops(A.good,'var(--r5)');$('topBad').innerHTML=tops(A.bad,'var(--r1)');
   $('helps').innerHTML=A.helps.length?A.helps.slice(0,6).map(x=>'<div class="rec warm"><p>'+esc(x.t)+'</p><p class="px" style="font-size:13px">'+esc(fmtShort(x.d))+'</p></div>').join(''):'<p class="sub">Nada ainda.</p>';
@@ -280,7 +281,7 @@ function renderReport(){
 function renderAlimentacao(days){const m={kcal:S.kcal||0,agua:S.agua||8},ks=days.filter(d=>E[d]&&E[d].c&&bichinho.kcalDo(E[d]).itens).map(d=>({d,...bichinho.kcalDo(E[d]),r:bichinho.refeicoes(E[d])}));
   const ag=days.filter(d=>E[d]&&E[d].c&&E[d].c.a).map(d=>E[d].c.a),ini=days.length?parse(days[0]).getTime():0,jj=X.jejuns.filter(x=>x.ini>=ini),vazio=!ks.length&&!ag.length&&!jj.length;
   $('alRep').classList.toggle('vazio',vazio);
-  if(vazio){$('alSub').textContent='Registra suas refeições, a água e os jejuns na aba Bichinho e aparece aqui.';for(const k of['alFigs','alCols','alAxis','alLeg','alTop','agRep','jjRep'])$(k).innerHTML='';return}
+  if(vazio){$('alSub').textContent='Registra suas refeições, a água e os jejuns na aba Hoje e aparece aqui.';for(const k of['alFigs','alCols','alAxis','alLeg','alTop','agRep','jjRep'])$(k).innerHTML='';return}
   const naMeta=x=>Math.abs(x.k/m.kcal-1)<=.1;
   $('alSub').textContent=ks.length+(ks.length===1?' dia':' dias')+' com refeições registradas no período'+(m.kcal?', com meta de '+m.kcal+' kcal.':'.');
   $('alFigs').innerHTML=[[ks.length?Math.round(avg(ks.map(x=>x.k))):'–','kcal por dia, em média'],[ks.length?Math.round(avg(ks.map(x=>x.p)))+' g':'–','de proteína por dia'],m.kcal?[ks.filter(naMeta).length+' de '+ks.length,'dias na meta (10% pra mais ou pra menos)']:[ks.length?num(avg(ks.map(x=>x.r))):'–','refeições por dia']].map(f=>'<div><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
@@ -345,7 +346,7 @@ function pedidoIA(){
 const guardarIA=v=>{const res=cleanAI(v);if(!res)return false;AIr={at:TODAY,per,res};if(!demo)persist('ai',()=>AIr);return true};
 async function runAI(){
   if(aiBusy||demo)return;
-  if(!plat.conf.iaKey){renderAI('Pra rodar num toque, coloca sua chave da API em Ajustes e backup, no Diário. Sem chave, usa Copiar pedido.','<button class="btn lk" data-ir>Abrir ajustes</button>');return}
+  if(!plat.conf.iaKey){renderAI('Pra rodar num toque, coloca sua chave da API nos Ajustes (a engrenagem). Sem chave, usa Copiar pedido.','<button class="btn lk" data-ir>Abrir ajustes</button>');return}
   const prompt=pedidoIA();if(!prompt)return;
   aiBusy=true;renderAI();$('aiOut').innerHTML='<p class="sub" style="margin-top:14px">Lendo seus registros…</p>';
   try{
@@ -353,7 +354,7 @@ async function runAI(){
     if(!guardarIA(v))throw{code:'bad'};
     aiBusy=false;renderAI();
   }catch(e){aiBusy=false;const c=e&&e.code;
-    const m={rate_limited:'A conta chegou no limite por agora. Tenta de novo daqui a pouco.',key:'A chave não foi aceita. Confere em Ajustes e backup.',billing:'A conta da Anthropic está sem crédito.',forbidden:'Essa chave não tem permissão pra isso.',model:'Esse modelo não está disponível pra sua chave. Escolhe outro em Ajustes e backup.',busy:'A API está sobrecarregada agora. Tenta daqui a alguns minutos.',offline:'Sem conexão com a API. Confere a internet e tenta de novo.',refusal:'O Claude não quis responder a essa análise. Tenta outro período ou outro modelo.',too_long:'A resposta ficou longa demais. Tenta um período menor.',too_large:'É registro demais pra uma análise só. Tenta um período menor.'}[c];
+    const m={rate_limited:'A conta chegou no limite por agora. Tenta de novo daqui a pouco.',key:'A chave não foi aceita. Confere nos Ajustes.',billing:'A conta da Anthropic está sem crédito.',forbidden:'Essa chave não tem permissão pra isso.',model:'Esse modelo não está disponível pra sua chave. Escolhe outro nos Ajustes.',busy:'A API está sobrecarregada agora. Tenta daqui a alguns minutos.',offline:'Sem conexão com a API. Confere a internet e tenta de novo.',refusal:'O Claude não quis responder a essa análise. Tenta outro período ou outro modelo.',too_long:'A resposta ficou longa demais. Tenta um período menor.',too_large:'É registro demais pra uma análise só. Tenta um período menor.'}[c];
     renderAI(m||(c==='invalid'&&e.message?'A API recusou o pedido: '+e.message:'Não consegui fazer a análise agora. Tenta de novo.'),c==='key'||c==='model'?'<button class="btn lk" data-ir>Abrir ajustes</button>':'')}
 }
 
@@ -414,7 +415,7 @@ function renderMem(){
 $('onDay').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]');if(b)select(b.dataset.d)});
 $('stars').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]');if(b)select(b.dataset.d)});
 $('gal').addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(b)openLb(b.dataset.g,b.dataset.d)});
-function renderAll(withEditor){renderTop();renderMem();renderRev();renderMs();renderLetters();renderRevs();renderGrid();renderBal();renderFeed();renderReport();if(!goalsFocused())renderGoals();if(withEditor)renderEditor();if(!(tab==='treino'&&$('wk').contains(document.activeElement)))renderGym();renderPet()}
+function renderAll(withEditor){renderTop();renderMem();renderRev();renderMs();renderLetters();renderRevs();renderGrid();renderBal();renderFeed();renderReport();if(!goalsFocused())renderGoals();if(withEditor)renderEditor();if(!(tab==='treino'&&$('wk').contains(document.activeElement)))renderGym();renderPet();aplicarOcultos();if(tab==='ajustes')renderAjustes()}
 const setStatus=t=>{$('status').textContent=t};
 function persist(key,body){
   dirty.add(key);clearTimeout(timers[key]);setStatus('Salvando…');pend[key]=body;
@@ -439,17 +440,25 @@ function commit(){
   persist('d'+d,()=>E[d]?clean(E[d]):null);
   renderTop();renderPet();renderGrid();renderBal();renderFeed();renderReport();if(tab!=='treino')renderGym();
 }
-function saveSettings(){persist('settings',()=>({start:S.start,habits:S.habits.slice(),why:S.why||'',seen:(S.seen||[]).slice(),rest:S.rest||90,pet:S.pet||null,kcal:S.kcal||0,agua:S.agua||8,jejum:S.jejum||null,jejumH:S.jejumH||16}))}
+function saveSettings(){persist('settings',()=>({start:S.start,habits:S.habits.slice(),why:S.why||'',seen:(S.seen||[]).slice(),rest:S.rest||90,pet:S.pet||null,kcal:S.kcal||0,agua:S.agua||8,jejum:S.jejum||null,jejumH:S.jejumH||16,ocultos:(S.ocultos||[]).slice()}))}
 function saveX(k){if(!demo)persist(k,()=>(k==='exmeta'?{map:JSON.parse(JSON.stringify(X[k]))}:{list:JSON.parse(JSON.stringify(X[k]))}))}
 const seenUpTo=st=>MS.filter(m=>m<=diff(TODAY,st)+1);
-function select(d,keep){if(!inRange(d))return;if(tab!=='diario'&&!keep)location.hash='diario';sel=d;renderGrid();renderEditor();renderGym();if(tab==='bichinho')renderPet();if(!keep&&window.innerWidth<960)$('ed').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function select(d,keep){if(!inRange(d))return;if(tab!=='diario'&&!keep)location.hash='diario';sel=d;renderGrid();renderEditor();renderGym();if(tab==='hoje')renderPet();if(!keep&&window.innerWidth<960)$('ed').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 let tt;function toast(t,fn){undoFn=fn;$('toastTx').textContent=t.length>40?t.slice(0,40)+'…':t;$('undoBtn').hidden=!fn;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},5000)}
 $('undoBtn').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
 
-let tab='diario';
-function route(){const h=location.hash.slice(1);tab=['diario','bichinho','treino','relatorios','metas','memorias'].includes(h)||(h==='grupo'&&temGrupo)?h:'diario';
-  for(const t of['diario','bichinho','treino','relatorios','metas','memorias','grupo'])$('v-'+t).classList.toggle('on',t===tab);
-  [...$('tabs').children].forEach(a=>a.dataset.t===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));{const at=$('tabs').querySelector('[aria-current]');$('tabs').scrollLeft=at.offsetLeft-$('tabs').offsetLeft-60}if(S.start&&tab==='relatorios')renderReport();if(S.start&&tab==='bichinho')renderPet();if(S.start)rodarGrupo()}
+const ABAS=['hoje','diario','treino','relatorios','metas','memorias','grupo','ajustes'],PROG=['relatorios','metas','memorias','grupo'];
+let tab='hoje',ultProg='relatorios';
+function route(){let h=location.hash.slice(1);if(h==='bichinho'){h='hoje';history.replaceState(null,'','#hoje')} // link antigo, notificação e widget
+  const ant=tab;tab=ABAS.includes(h)&&(h!=='grupo'||abaGrupo())?h:'hoje';const pr=PROG.includes(tab);if(pr)ultProg=tab;
+  for(const t of ABAS){$('v-'+t).classList.toggle('on',t===tab);document.body.classList.toggle('aba-'+t,t===tab)}document.body.classList.toggle('prog',pr);
+  $('tabProg').setAttribute('href','#'+ultProg);
+  for(const a of $('tabs').children)a.dataset.t===tab||(pr&&a.dataset.t==='progresso')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  for(const a of $('subtabs').querySelectorAll('a'))a.dataset.s===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  {const at=$('tabs').querySelector('[aria-current]');if(at)$('tabs').scrollLeft=at.offsetLeft-$('tabs').offsetLeft-60}
+  // Hoje é sempre hoje: quem estava olhando um dia antigo no Diário volta pro dia de hoje
+  if(S.start&&tab==='hoje'&&ant!=='hoje'&&!demo&&sel!==TODAY&&inRange(TODAY)){sel=TODAY;renderGrid();renderEditor();renderGym()}
+  if(S.start&&tab==='relatorios')renderReport();if(S.start&&tab==='hoje')renderPet();if(tab==='ajustes')renderAjustes();if(S.start)rodarGrupo()}
 addEventListener('hashchange',route);
 
 $('months').addEventListener('click',ev=>{const b=ev.target.closest('button[data-d]');if(b&&!b.disabled)select(b.dataset.d)});
@@ -519,11 +528,11 @@ $('whyEdit').onclick=()=>{if(demo)return;const b=$('whyBox');b.hidden=!b.hidden;
 $('whySave').onclick=()=>{if(demo)return;S.why=$('whyIn').value.trim();$('whyBox').hidden=true;saveSettings();renderTop();renderReport()};
 
 $('startIn').value=$('startIn').max=TODAY;
-$('verEx').onclick=()=>{exemplo=true;location.hash='diario';renderAll(true);scrollTo(0,0)};
+$('verEx').onclick=()=>{exemplo=true;location.hash='hoje';renderAll(true);scrollTo(0,0)};
 $('sairEx').onclick=()=>{exemplo=false;renderAll(true);scrollTo(0,0)};
 $('jaTenho').onclick=()=>{const b=$('boasImp'),abre=b.hidden;if(abre)b.appendChild($('bkBox'));b.hidden=!abre;$('jaTenho').setAttribute('aria-expanded',abre);if(abre)b.scrollIntoView({block:'nearest'})};
 $('beginBtn').onclick=()=>{const v=$('startIn').value;if(!okDate(v)||v>TODAY){$('startIn').value=TODAY;return}
-  S={start:v,habits:['Academia'],why:'',seen:seenUpTo(v)};E={};G=[];AIr=null;X={routines:[],reviews:[],letters:[],exmeta:{},alimentos:[],jejuns:[]};demo=false;sel=TODAY;plat.guardarDeVez();exemplo=false;saveSettings();saveGoals();location.hash='diario';renderAll(true);scrollTo(0,0);if(nativo&&!plat.conf.lembrete)ligarLem(true,'21:00')};
+  S={start:v,habits:['Academia'],why:'',seen:seenUpTo(v)};E={};G=[];AIr=null;X={routines:[],reviews:[],letters:[],exmeta:{},alimentos:[],jejuns:[]};demo=false;sel=TODAY;plat.guardarDeVez();exemplo=false;saveSettings();saveGoals();location.hash='hoje';renderAll(true);scrollTo(0,0);if(nativo&&!plat.conf.lembrete)ligarLem(true,'21:00')};
 $('startSave').onclick=()=>{const v=$('startEdit').value;if(demo||!okDate(v)||v>TODAY)return;S.start=v;S.seen=[...new Set([...(S.seen||[]),...seenUpTo(v)])];if(!inRange(sel))sel=TODAY;saveSettings();renderAll(true)};
 $('habAdd').onclick=()=>{const v=$('habIn').value.trim();if(demo||!v||S.habits.includes(v))return;S.habits.push(v);$('habIn').value='';saveSettings();renderAll(true)};
 $('habIn').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('habAdd').click()}});
@@ -889,7 +898,7 @@ $('lemIcs').onclick=async()=>{if(demo||!S.start){renderLem('Começa o seu desafi
   renderLem('Abre o arquivo baixado pra adicionar ao calendário. Ele toca todo dia às '+lemConf().h+' até o fim do desafio.')};
 
 /* ---------- ajustes ---------- */
-function abrirAjustes(foco){location.hash='diario';setTimeout(()=>{$('ajustes').open=true;const f=foco&&$(foco);(f||$('ajustes')).scrollIntoView({block:'center'});if(f)f.focus({preventScroll:true})},60)}
+function abrirAjustes(foco){location.hash='ajustes';setTimeout(()=>{const f=foco&&$(foco);if(f){f.scrollIntoView({block:'center'});if(f.matches('input,select,textarea'))f.focus({preventScroll:true})}else scrollTo(0,0)},60)}
 function renderIA(){const k=plat.conf.iaKey;$('iaKey').value='';$('iaKey').placeholder=k?'Chave salva (termina em '+k.slice(-4)+')':'Cole a chave (sk-ant-...)';$('iaDel').hidden=!k;
   $('iaModel').innerHTML=plat.IA_MODELOS.map(m=>'<option value="'+m[0]+'"'+(m[0]===(plat.conf.iaModel||plat.IA_MODELOS[0][0])?' selected':'')+'>'+m[1]+'</option>').join('')}
 $('iaSave').onclick=async()=>{const k=$('iaKey').value.trim();if(!k){$('iaKey').focus();return}await plat.setConf({iaKey:k});renderIA();renderAI();toast('Chave salva neste aparelho',null)};
@@ -932,11 +941,11 @@ function nham(){const i=document.querySelector('#petCard .petimg');if(!i)return;
 // um erro no bichinho nunca pode travar o resto do app
 function renderPet(){try{renderPet0()}catch(e){console.error(e)}}
 function renderPet0(){const mini=$('petMini'),P=petAtual();
-  if(mode==='loading'||(demo&&!exemplo)){mini.hidden=true;if(tab==='bichinho'){$('petCard').innerHTML='';$('cHoje').innerHTML='';$('cRefs').innerHTML='';$('jejumCard').innerHTML=''}return}
-  if(!P){mini.hidden=true;if(tab==='bichinho')renderPetTab(null);return}
+  if(mode==='loading'||(demo&&!exemplo)){mini.hidden=true;if(tab==='hoje'){$('petCard').innerHTML='';$('cHoje').innerHTML='';$('cRefs').innerHTML='';$('jejumCard').innerHTML=''}return}
+  if(!P){mini.hidden=true;if(tab==='hoje'){renderPetTab(null);renderHoje()}return}
   const st=petSt();if(nativo&&!demo)avisarCelular(P,st);mini.hidden=false;mini.className='petmini e-'+P.esp+(st.doente?' doente':'');mini.innerHTML=bichinho.desenhar(P.esp,{expr:st.expr,doente:st.doente,acessorio:P.acc});
   mini.setAttribute('aria-label',bichinho.frase(st,P.nome));
-  if(tab==='bichinho'){renderPetTab(st);rodarJejum()}}
+  if(tab==='hoje'){renderPetTab(st);renderHoje();rodarJejum()}}
 const barra=(t,v,c)=>'<div class="pbar"><span>'+t+'</span><div class="track"><i style="width:'+v+'%;background:'+c+'"></i></div><b>'+v+'</b></div>';
 function renderPetTab(st){const P=st?petAtual():null,el=$('petCard');
   if(!P){if(el.querySelector('#adotar'))return;
@@ -955,10 +964,8 @@ function renderPetTab(st){const P=st?petAtual():null,el=$('petCard');
    +'<details class="set" id="petAj"><summary>Cuidar do '+esc(P.nome)+'</summary>'
    +'<p class="sub p">Acessórios ('+lib.length+' de '+bichinho.ACESSORIOS.length+')</p><div class="chips">'+['',...lib.map(x=>x.id)].map(id=>'<button class="chip" data-acc="'+id+'" aria-pressed="'+((P.acc||'')===id)+'">'+(id?esc(bichinho.ACESSORIOS.find(x=>x.id===id).nome):'Nenhum')+'</button>').join('')+'</div>'
    +(lib.length<bichinho.ACESSORIOS.length?'<p class="sub p" style="margin-top:8px">Próximo: '+esc(bichinho.ACESSORIOS[lib.length].nome)+' com '+bichinho.ACESSORIOS[lib.length].dias+' dias bem cuidados.</p>':'')
-   +'<p class="sub p" style="margin-top:14px">Metas do dia</p><div class="row"><label for="mKcal">Calorias</label><input type="number" id="mKcal" inputmode="numeric" min="0" max="10000" value="'+(S.kcal||'')+'" placeholder="sem meta" style="width:8em"><label for="mAgua">Copos de água</label><input type="number" id="mAgua" inputmode="numeric" min="1" max="30" value="'+(S.agua||8)+'" style="width:5em"><button class="btn ghost" data-pa="metas">Salvar</button></div>'
-   +'<details><summary class="sub">Calcular minha meta de calorias</summary><div class="calc"><label>Sexo <select id="kSexo"><option value="m">Masculino</option><option value="f">Feminino</option></select></label><label>Idade <input type="number" id="kIdade" min="12" max="100" inputmode="numeric"></label><label>Altura (cm) <input type="number" id="kAlt" min="100" max="230" inputmode="numeric"></label><label>Peso (kg) <input type="number" id="kPeso" min="30" max="300" step="0.1" inputmode="decimal" value="'+(ultimoPeso()||'')+'"></label><label>Atividade <select id="kAtiv"><option value="1.2">Parado</option><option value="1.375" selected>Leve (1 a 3 treinos)</option><option value="1.55">Moderada (3 a 5)</option><option value="1.725">Intensa (6 ou 7)</option></select></label><label>Objetivo <select id="kObj"><option value="-400">Perder peso</option><option value="0" selected>Manter</option><option value="300">Ganhar massa</option></select></label><button class="btn ghost" data-pa="calc">Calcular</button><p class="sub p">Estimativa pela fórmula de Mifflin-St Jeor. Não substitui nutricionista.</p></div></details>'
+   +'<p class="sub p" style="margin-top:14px">Metas de comida e água e os lembretes ficam nos <button class="lnk" data-pa="aj">Ajustes</button>.</p>'
    +'<div class="row" style="margin-top:12px"><label for="petNome2">Nome</label><input id="petNome2" maxlength="16" value="'+esc(P.nome)+'" style="flex:1 1 140px"><button class="btn ghost" data-pa="nome">Salvar</button></div>'
-   +(nativo?(ls=>'<p class="sub p" style="margin-top:14px">Lembretes, mesmo com o app fechado</p><div class="row"><label class="ck"><input type="checkbox" id="lpRef"'+(ls.refeicoes?' checked':'')+'>Refeições (9h, 12h30 e 19h30, se ainda não registrou)</label></div><div class="row"><label class="ck"><input type="checkbox" id="lpAgua"'+(ls.agua?' checked':'')+'>Água (11h, 15h e 18h, se estiver atrasado)</label></div>')(nativo.lembreteEstado()):'')
    +'<div class="row"><button class="btn ghost" data-pa="trocar">Trocar de bichinho</button></div></details></div>';
   renderComida()}
 let wUlt='';
@@ -971,9 +978,8 @@ function avisarCelular(P,st){const c=(E[TODAY]&&E[TODAY].c)||null;
   try{nativo.widget(cv.toDataURL('image/png').split(',')[1],P.nome,fr)}catch(e){}}
 const ultimoPeso=()=>{const d=Object.keys(E).filter(d=>E[d].kg!=null).sort().pop();return d?E[d].kg:null};
 function renderComida(){if(!petAtual()){return}
-  const c=cur.c||novaC(),tot=bichinho.kcalDo({c}),m=metas(),i=diff(sel,S.start)+1;
-  $('cDate').textContent=sel===TODAY?'Comida de hoje':fmtLong(sel);$('cSub').textContent=(sel===TODAY?fmtLong(sel)+' · ':'')+'Dia '+i+' de 365';
-  $('cPrev').disabled=sel<=S.start;$('cNext').disabled=sel>=TODAY||sel>=end();$('cfs').disabled=demo;
+  const c=cur.c||novaC(),tot=bichinho.kcalDo({c}),m=metas();
+  $('cfs').disabled=demo;
   const pct=m.kcal?Math.min(100,tot.k/m.kcal*100):0;
   $('cHoje').innerHTML='<div class="ctot"><div><b>'+tot.k+'</b><span>'+(m.kcal?'de '+m.kcal+' kcal':'kcal')+'</span></div><div><b>'+tot.p+' g</b><span>proteína</span></div><div><b>'+(m.kcal?Math.max(0,m.kcal-tot.k):'–')+'</b><span>'+(m.kcal?(tot.k>m.kcal?'passou da meta':'faltam'):'sem meta')+'</span></div></div>'
    +(m.kcal?'<div class="track cbar"><i style="width:'+pct+'%;background:'+(tot.k>m.kcal*1.1?'var(--r1)':'var(--r5)')+'"></i></div>':'')
@@ -988,22 +994,56 @@ $('cRefs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
   if(b.dataset.cdel){const[r,j]=b.dataset.cdel.split('.'),d=sel,it=cur.c.m[r].splice(+j,1)[0];commit();renderComida();toast('Removido: '+it.n,()=>{if(sel!==d)select(d,true);if(!cur.c)cur.c=novaC();cur.c.m[r].splice(+j,0,it);commit();renderComida()})}});
 $('cHoje').addEventListener('click',ev=>{const b=ev.target.closest('[data-ag]');if(!b||demo)return;if(!cur.c)cur.c=novaC();cur.c.a=Math.max(0,Math.min(40,cur.c.a+ +b.dataset.ag));commit();renderComida();if(+b.dataset.ag>0)nham()});
 $('cPrev').onclick=()=>select(add(sel,-1),true);$('cNext').onclick=()=>select(add(sel,1),true);
-$('petMini').onclick=()=>{location.hash='bichinho';scrollTo(0,0)};
+$('petMini').onclick=()=>{location.hash='hoje';scrollTo(0,0)};
 $('petCard').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.id==='adotar'){if(demo)return;const esp=(document.querySelector('input[name=esp]:checked')||{}).value||'espirito',nome=$('petNome').value.trim().slice(0,16);if(!nome){$('petNome').focus();return}
-    S.pet={esp,nome,acc:'',desde:TODAY};saveSettings();renderAll(false);renderPet();nham();toast('Oi, '+nome+'!',null);if(nativo)nativo.lembretePet(true,false).then(()=>{renderPet();keepAj()});return}
+    S.pet={esp,nome,acc:'',desde:TODAY};saveSettings();renderAll(false);renderPet();nham();toast('Oi, '+nome+'!',null);if(nativo)nativo.lembretePet(true,false).then(()=>renderAjustes());return}
+  const pa=b.dataset.pa;
+  if(pa==='aj'){abrirAjustes('ajCuidado');return}
   if(demo)return;const P=S.pet;if(!P)return;
   if(b.dataset.acc!==undefined){S.pet={...P,acc:b.dataset.acc};saveSettings();renderPet();keepAj();return}
-  const pa=b.dataset.pa;
-  if(pa==='metas'){S.kcal=okNum($('mKcal').value,0,10000)||0;S.agua=Math.round(okNum($('mAgua').value,1,30)||8);saveSettings();renderPet();keepAj();toast('Metas salvas',null);return}
-  if(pa==='calc'){const sx=$('kSexo').value,id=+$('kIdade').value,al=+$('kAlt').value,ps=+$('kPeso').value;if(!(id>=12&&al>=100&&ps>=30)){toast('Preenche idade, altura e peso',null);return}
-    const tmb=10*ps+6.25*al-5*id+(sx==='m'?5:-161);$('mKcal').value=Math.round((tmb*+$('kAtiv').value+ +$('kObj').value)/10)*10;toast('Confere e toca em Salvar',null);return}
   if(pa==='nome'){const n=$('petNome2').value.trim().slice(0,16);if(!n)return;S.pet={...P,nome:n};saveSettings();renderPet();keepAj();return}
   if(pa==='trocar'){if(!confirm('Trocar de bichinho? O cuidado e a evolução continuam, só muda quem você cuida.'))return;S.pet=null;saveSettings();renderPet()}});
 // quem já tinha o bichinho antes da data de adoção existir: conta a partir de hoje
 const garantirDesde=()=>{if(S.pet&&!S.pet.desde&&!demo){S.pet={...S.pet,desde:TODAY};saveSettings()}};
 const keepAj=()=>{const d=$('petAj');if(d)d.open=true};
-$('petCard').addEventListener('change',async ev=>{if(!nativo||!['lpRef','lpAgua'].includes(ev.target.id))return;const r=await nativo.lembretePet($('lpRef').checked,$('lpAgua').checked);renderPet();keepAj();if(!r.notif)toast('Libera as notificações do app nas configurações',null)});
+$('ajCuidado').addEventListener('change',async ev=>{if(!nativo||!['lpRef','lpAgua'].includes(ev.target.id))return;const r=await nativo.lembretePet($('lpRef').checked,$('lpAgua').checked);renderAjustes();if(!r.notif)toast('Libera as notificações do app nas configurações',null)});
+
+/* ---------- aba Hoje: o essencial do dia num lugar só ---------- */
+// a nota, os hábitos e o sono são os mesmos campos do Diário (mesmo dia, mesmo registro)
+function renderHoje(){const i=diff(sel,S.start)+1;
+  $('cDate').textContent=sel===TODAY?'Hoje':fmtLong(sel);$('cSub').textContent=(sel===TODAY?fmtLong(sel)+' · ':'')+'Dia '+i+' de 365';
+  $('cPrev').disabled=sel<=S.start;$('cNext').disabled=sel>=TODAY||sel>=end();$('hfs').disabled=demo;
+  $('hRate').innerHTML=[1,2,3,4,5].map(r=>'<button type="button" data-r="'+r+'" aria-pressed="'+(cur.r===r)+'"><i class="r'+r+'"></i>'+RL[r]+'</button>').join('');
+  $('hHab').innerHTML=S.habits.length?'<span class="lab">Fiz hoje</span><div class="chips">'+S.habits.map((h,k)=>'<button type="button" class="chip" data-h="'+k+'" aria-pressed="'+!!cur.h[h]+'">'+esc(h)+'</button>').join('')+'</div>':'';
+  if(document.activeElement!==$('hSono'))$('hSono').value=cur.sleep??''}
+// o que muda aqui aparece igual no Diário
+function igualarDiario(){for(const x of $('rate').children)x.setAttribute('aria-pressed',+x.dataset.r===cur.r);for(const x of $('habits').children)x.setAttribute('aria-pressed',!!cur.h[S.habits[+x.dataset.h]]);$('sleep').value=cur.sleep??''}
+$('hRate').addEventListener('click',ev=>{const b=ev.target.closest('button[data-r]');if(!b||demo)return;const r=+b.dataset.r;cur.r=cur.r===r?0:r;commit();igualarDiario();if(cur.r)nham()});
+$('hHab').addEventListener('click',ev=>{const b=ev.target.closest('button[data-h]');if(!b||demo)return;const h=S.habits[+b.dataset.h];cur.h[h]=!cur.h[h];commit();igualarDiario()});
+$('hSono').addEventListener('input',ev=>{if(demo)return;cur.sleep=okNum(ev.target.value,0,24);commit();igualarDiario()});
+$('hDiario').onclick=()=>select(sel);
+
+/* ---------- Ajustes: metas, lembretes do bichinho e o que aparece no app ---------- */
+const oculto=k=>!!(S.ocultos&&S.ocultos.includes(k));
+// o placar só some se a pessoa não estiver num grupo (senão ela perderia o jeito de sair)
+const abaGrupo=()=>temGrupo&&(!oculto('grupo')||!!grupo());
+function aplicarOcultos(){$('aiBox').hidden=oculto('ia');$('jjBox').hidden=oculto('jejum');$('subGrupo').hidden=!abaGrupo()}
+function renderAjustes(){const a=$('ajCuidado'),f=document.activeElement;if(a.contains(f)&&f.matches('input,select'))return; // não apaga o que está sendo digitado
+  const ls=nativo&&!demo&&S.pet?nativo.lembreteEstado():null;
+  a.innerHTML='<div class="row"><label for="mKcal">Calorias por dia</label><input type="number" id="mKcal" inputmode="numeric" min="0" max="10000" value="'+(S.kcal||'')+'" placeholder="sem meta" style="width:8em"></div>'
+   +'<div class="row"><label for="mAgua">Copos de água por dia</label><input type="number" id="mAgua" inputmode="numeric" min="1" max="30" value="'+(S.agua||8)+'" style="width:5em"><button class="btn ghost" data-pa="metas">Salvar metas</button></div>'
+   +'<details><summary class="sub">Calcular minha meta de calorias</summary><div class="calc"><label>Sexo <select id="kSexo"><option value="m">Masculino</option><option value="f">Feminino</option></select></label><label>Idade <input type="number" id="kIdade" min="12" max="100" inputmode="numeric"></label><label>Altura (cm) <input type="number" id="kAlt" min="100" max="230" inputmode="numeric"></label><label>Peso (kg) <input type="number" id="kPeso" min="30" max="300" step="0.1" inputmode="decimal" value="'+(ultimoPeso()||'')+'"></label><label>Atividade <select id="kAtiv"><option value="1.2">Parado</option><option value="1.375" selected>Leve (1 a 3 treinos)</option><option value="1.55">Moderada (3 a 5)</option><option value="1.725">Intensa (6 ou 7)</option></select></label><label>Objetivo <select id="kObj"><option value="-400">Perder peso</option><option value="0" selected>Manter</option><option value="300">Ganhar massa</option></select></label><button class="btn ghost" data-pa="calc">Calcular</button><p class="sub p">Estimativa pela fórmula de Mifflin-St Jeor. Não substitui nutricionista.</p></div></details>'
+   +(ls?'<p class="sh">Lembretes do bichinho, mesmo com o app fechado</p><div class="row"><label class="ck"><input type="checkbox" id="lpRef"'+(ls.refeicoes?' checked':'')+'>Refeições (9h, 12h30 e 19h30, se ainda não registrou)</label></div><div class="row"><label class="ck"><input type="checkbox" id="lpAgua"'+(ls.agua?' checked':'')+'>Água (11h, 15h e 18h, se estiver atrasado)</label></div>':'');
+  const m=[['jejum','Jejum intermitente'],...(temCodigo?[['codigo','Código de barras na comida']]:[]),['ia','Análise e foto com IA'],...(temGrupo?[['grupo','Placar do grupo']]:[])],ng=temGrupo&&!!grupo();
+  $('ajMostrar').innerHTML=m.map(([k,t])=>'<div class="row"><label class="ck"><input type="checkbox" data-mo="'+k+'"'+(oculto(k)?'':' checked')+(k==='grupo'&&ng?' disabled':'')+'>'+t+'</label></div>').join('')
+   +(ng?'<p class="sub p">Você está num grupo. Pra esconder o placar, sai do grupo primeiro.</p>':'')}
+$('ajCuidado').addEventListener('click',ev=>{const b=ev.target.closest('button[data-pa]');if(!b||demo)return;const pa=b.dataset.pa;
+  if(pa==='metas'){S.kcal=okNum($('mKcal').value,0,10000)||0;S.agua=Math.round(okNum($('mAgua').value,1,30)||8);saveSettings();renderPet();b.focus();renderAjustes();toast('Metas salvas',null);return}
+  if(pa==='calc'){const sx=$('kSexo').value,id=+$('kIdade').value,al=+$('kAlt').value,ps=+$('kPeso').value;if(!(id>=12&&al>=100&&ps>=30)){toast('Preenche idade, altura e peso',null);return}
+    const tmb=10*ps+6.25*al-5*id+(sx==='m'?5:-161);$('mKcal').value=Math.round((tmb*+$('kAtiv').value+ +$('kObj').value)/10)*10;$('mKcal').scrollIntoView({block:'center'});toast('Confere e toca em Salvar metas',null)}});
+$('ajMostrar').addEventListener('change',ev=>{const k=ev.target.dataset.mo;if(!k)return;if(demo){ev.target.checked=!oculto(k);return}
+  const o=new Set(S.ocultos||[]);if(ev.target.checked)o.delete(k);else o.add(k);S.ocultos=[...o];saveSettings();aplicarOcultos();renderPet()});
 /* janela de adicionar: buscar na TACO, meus alimentos (do rótulo), recentes e foto com IA */
 let cs=null;
 function recentes(){const vis=new Map();for(const d of Object.keys(E).sort().reverse().slice(0,60)){const c=E[d].c;if(!c)continue;for(const r of bichinho.REF)for(const x of c.m[r]||[])if(!vis.has(x.n+'|'+x.q))vis.set(x.n+'|'+x.q,x)}return[...vis.values()].slice(0,12)}
@@ -1017,7 +1057,7 @@ function buscarTaco(q){const t=semAc(q).split(/\s+/).filter(Boolean);if(!t.lengt
 function porcoesDe(e){if(e.t!=null){const x=TACOI[e.t];return[...(x[8]||[]),['gramas',1]]}return e.u.g?[[e.u.u||'porção',e.u.g],['gramas',1]]:[[e.u.u||'porção',null]]}
 function valorDe(e,pi,qt){const p=porcoesDe(e)[pi];if(e.t!=null){const x=TACOI[e.t],g=(p[1]??1)*qt;return{g,k:x[3]*g/100,p:x[4]*g/100,cb:x[5]*g/100,gd:x[6]*g/100}}const u=e.u,f=p[0]==='gramas'&&u.g?qt/u.g:qt;return{g:u.g?u.g*f:null,k:u.k*f,p:u.p*f,cb:u.cb*f,gd:u.gd*f}}
 function renderSheet(){if(!cs)return;if(cs.aba!=='codigo'||cs.esc)pararCamera();$('cTit').textContent='Adicionar ao '+REFN[cs.r].toLowerCase();const el=$('cCorpo');
-  const abas='<div class="chips chipsel cabas">'+[['buscar','Buscar'],...(temCodigo?[['codigo','Código de barras']]:[]),['meus','Meus alimentos'],['ia','Foto com IA']].map(([k,t])=>'<button class="chip" data-aba="'+k+'" aria-pressed="'+(cs.aba===k)+'">'+t+'</button>').join('')+'</div>';
+  const abas='<div class="chips chipsel cabas">'+[['buscar','Buscar'],...(temCodigo&&!oculto('codigo')?[['codigo','Código de barras']]:[]),['meus','Meus alimentos'],...(oculto('ia')?[]:[['ia','Foto com IA']])].map(([k,t])=>'<button class="chip" data-aba="'+k+'" aria-pressed="'+(cs.aba===k)+'">'+t+'</button>').join('')+'</div>';
   if(cs.esc){const e=cs.esc,ps=porcoesDe(e),v=valorDe(e,e.pi,e.qt);
     el.innerHTML='<div class="qtd"><b>'+esc(e.n)+'</b><div class="row"><label for="cQt" class="sr">Quantidade</label><input type="number" id="cQt" inputmode="decimal" min="0" step="'+(ps[e.pi][0]==='gramas'?'10':'0.5')+'" value="'+e.qt+'"><select id="cPor" aria-label="Medida">'+ps.map((p,i)=>'<option value="'+i+'"'+(i===e.pi?' selected':'')+'>'+esc(p[0]+(p[1]&&p[0]!=='gramas'&&!p[0].includes(p[1]+' g')?' ('+p[1]+' g)':''))+'</option>').join('')+'</select></div>'
      +'<p class="cprev"><b>'+r0(v.k)+' kcal</b> · '+r0(v.p)+' g proteína · '+r0(v.cb)+' g carbo · '+r0(v.gd)+' g gordura</p>'+(e.off?'<p class="sub p">Dados do Open Food Facts, feitos por voluntários: confere com a embalagem. Já ficou salvo em Meus alimentos.</p>':'')+'<div class="row"><button class="btn" data-ok>Adicionar</button><button class="btn ghost" data-volta>Voltar</button></div></div>';return}
@@ -1070,18 +1110,18 @@ let jjTimer=null,jjComemorou=0;
 function jejumNativo(){if(nativo&&!demo){const j=jejumAtivo();nativo.jejum(j?String(j.ini+j.h*HJ):'0',j?j.h:0)}}
 function renderJejum(){const el=$('jejumCard');if(!el)return;if(demo&&!exemplo||!petAtual()){el.innerHTML='';return}
   const j=jejumAtivo(),agora=Date.now(),hist=X.jejuns.slice().sort((a,b)=>b.ini-a.ini),ult=hist[0],feitos=hist.filter(x=>x.fim-x.ini>=x.h*HJ).length;
-  if(!j){const h=S.jejumH||16;
-    el.innerHTML='<div class="jj"><h3>Jejum intermitente</h3><p class="sub p">Escolhe quantas horas e começa depois da última refeição. O app avisa quando acabar.</p>'
+  if(!j){if(oculto('jejum')){el.innerHTML='';return}const h=S.jejumH||16,ab=!!el.querySelector('details.jjd[open]');
+    el.innerHTML='<details class="jj jjd"'+(ab?' open':'')+'><summary><h3>Jejum intermitente</h3><span>'+(ult?'último: '+hm(ult.fim-ult.ini):'começar')+'</span></summary><p class="sub p">Escolhe quantas horas e começa depois da última refeição. O app avisa quando acabar.</p>'
      +'<div class="chips chipsel">'+[12,14,16,18,20].map(x=>'<button class="chip" data-jh="'+x+'" aria-pressed="'+(x===h)+'">'+x+'h</button>').join('')+'</div>'
      +'<div class="row"><button class="btn" data-jj="agora">Começar agora</button></div>'
      +'<details><summary class="sub">Comecei mais cedo</summary><div class="row"><label for="jIni">Última refeição às</label><input type="time" id="jIni" value="'+pad(new Date().getHours())+':00"><button class="btn ghost" data-jj="antes">Começar</button></div></details>'
-     +(ult?'<p class="sub p">Último: '+hm(ult.fim-ult.ini)+' de '+ult.h+'h, em '+esc(fmtShort(ymd(new Date(ult.fim))))+'. '+feitos+(feitos===1?' jejum completo.':' jejuns completos.')+'</p>':'')+'</div>';return}
+     +(ult?'<p class="sub p">Último: '+hm(ult.fim-ult.ini)+' de '+ult.h+'h, em '+esc(fmtShort(ymd(new Date(ult.fim))))+'. '+feitos+(feitos===1?' jejum completo.':' jejuns completos.')+'</p>':'')+'</details>';return}
   const dur=agora-j.ini,meta=j.h*HJ,pct=Math.min(100,dur/meta*100),ok=dur>=meta;
   el.innerHTML='<div class="jj on'+(ok?' ok':'')+'"><h3>Jejum de '+j.h+'h</h3><b class="jjt" id="jjT">'+relogio(dur)+'</b><div class="track"><i style="width:'+pct+'%"></i></div>'
    +'<p class="sub p" id="jjS">'+(ok?'Meta batida há '+hm(dur-meta)+'. Pode comer quando quiser.':'Faltam '+hm(meta-dur)+' · acaba às '+esc(horaDe(j.ini+meta))+'.')+'</p>'
    +'<div class="row"><button class="btn'+(ok?'':' ghost')+'" data-jj="fim">'+(ok?'Encerrar e comer':'Encerrar jejum')+'</button></div></div>';
   if(ok&&jjComemorou!==j.ini){jjComemorou=j.ini;nham();toast((petAtual()||{nome:'Seu bichinho'}).nome+' comemora: jejum de '+j.h+'h completo!',null)}}
-function rodarJejum(){clearInterval(jjTimer);jjTimer=null;renderJejum();if(jejumAtivo()&&tab==='bichinho')jjTimer=setInterval(()=>{if(document.hidden)return;const j=jejumAtivo();if(!j||tab!=='bichinho'){rodarJejum();return}
+function rodarJejum(){clearInterval(jjTimer);jjTimer=null;renderJejum();if(jejumAtivo()&&tab==='hoje')jjTimer=setInterval(()=>{if(document.hidden)return;const j=jejumAtivo();if(!j||tab!=='hoje'){rodarJejum();return}
   const t=$('jjT');if(!t)return;const dur=Date.now()-j.ini;if(dur>=j.h*HJ&&!$('jejumCard').querySelector('.ok')){renderJejum();return}t.textContent=relogio(dur);
   const s=$('jjS');if(s&&dur<j.h*HJ)s.textContent='Faltam '+hm(j.h*HJ-dur)+' · acaba às '+horaDe(j.ini+j.h*HJ)+'.'},1000)}
 function comecarJejum(ini){if(demo)return;const h=S.jejumH||16;S.jejum={ini,h};saveSettings();jejumNativo();rodarJejum();toast('Jejum de '+h+'h começou',null)}
@@ -1169,7 +1209,7 @@ function renderGrupo(){if(!temGrupo)return;const el=$('gcorpo');
    +'<div class="wact"><button class="btn" data-g="conv">Copiar convite</button><button class="btn ghost" data-g="ver">Atualizar</button></div><p class="sub" style="margin-top:8px">O convite é a chave do placar: quem tiver ele vê e entra. Manda só pra quem é do grupo.</p>'
    +'<details class="set" id="gMeu"'+(aberto?' open':'')+'><summary>Meu cartão no grupo</summary><div class="row"><label for="gNome">Apelido</label><input id="gNome" maxlength="20" autocomplete="off" value="'+esc(g.n)+'" style="flex:1 1 160px"><button class="btn ghost" data-g="nome">Salvar</button></div><div class="row"><label class="ck"><input type="checkbox" id="gTr"'+(g.tr===false?'':' checked')+'>Mostrar meus treinos</label></div><p class="sub p">Só isto sai do celular, criptografado:</p>'+previa(x)+'<div class="row"><button class="btn ghost" data-g="sair">Sair do grupo</button></div><p class="sub p">Sair apaga a sua linha do servidor.</p></details>'}
 async function entrarGrupo(g,st){st('Entrando…');try{await placar.enviar(g,{...meusNumeros(),n:g.n,tr:meusNumeros().tr});await plat.setConf({grupo:g});gUlt='';gLista=null;rodarGrupo();toast('Você está no grupo',null)}catch(e){st(gTexto(e))}}
-if(temGrupo){$('tabGrupo').hidden=false;
+if(temGrupo){
   $('gcorpo').addEventListener('submit',ev=>{ev.preventDefault();const st=t=>{$('gSt').textContent=t},n=placar.limparNome($('gApelido').value);
     if(!n){st('Escolhe um apelido.');$('gApelido').focus();return}
     if(ev.target.id==='gEntrar'){const c=placar.lerConvite($('gConvite').value);if(!c){st('Esse convite não está completo. Copia ele inteiro, começando em ark1.');return}entrarGrupo({...placar.novo(c.b,c.s),n},st)}
@@ -1207,10 +1247,10 @@ if(nativo){
   const renderTrava=()=>{const s=nativo.travaEstado();$('travaOn').checked=!!s.on;$('travaTx').textContent=!s.bloqueio?'Seu celular está sem PIN ou senha. Cria um nas configurações do celular pra trava funcionar.':s.on?'Tranca ao abrir e depois de 30 segundos fora. O conteúdo não aparece nos apps recentes nem em prints.':'O app abre direto e aparece nos apps recentes.'};
   $('travaOn').addEventListener('change',ev=>{nativo.trava(ev.target.checked);renderTrava()});renderTrava();
   $('lemIni').onclick=()=>nativo.abrirAjustes('inicio');$('lemBat').onclick=()=>nativo.abrirAjustes('bateria');
-  nativo.em('bichinho',()=>{if(!demo){location.hash='bichinho';scrollTo(0,0)}});
+  nativo.em('bichinho',()=>{if(!demo){location.hash='hoje';scrollTo(0,0)}});
   nativo.em('registrar',()=>{if(!demo&&inRange(TODAY)){location.hash='diario';select(TODAY)}});
-  // botão voltar: fecha o que estiver aberto, depois volta pro Diário, depois sai
-  window.nativoVoltar=()=>{if(!$('cSheet').hidden){fecharSheet();return true}if(!$('lb').hidden){$('lb').hidden=true;return true}if(!$('mdl').hidden){$('mdlOk').click();return true}if(tab!=='diario'){location.hash='diario';return true}return false};
+  // botão voltar: fecha o que estiver aberto, depois volta pra Hoje, depois sai
+  window.nativoVoltar=()=>{if(!$('cSheet').hidden){fecharSheet();return true}if(!$('lb').hidden){$('lb').hidden=true;return true}if(!$('mdl').hidden){$('mdlOk').click();return true}if(tab!=='hoje'){location.hash='hoje';return true}return false};
 }
 // banco vazio mas com cópia automática guardada: oferece recuperar
 function oferecerCopia(){const c=nativo&&demo?nativo.lerEspelho():null,b=$('recup');b.hidden=!(c&&ehBackup(c.dados));if(b.hidden)return;

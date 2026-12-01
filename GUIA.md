@@ -2,8 +2,20 @@
 
 Aplicativo Android que guarda tudo no celular. São dois arquivos do mesmo app, e um instala por cima do outro sem perder dados:
 
-- **`Ark365.apk`**: tem a aba Grupo (placar). Usa internet só pra isso, e só depois que você entra num grupo.
-- **`Ark365-sem-internet.apk`**: sem a aba Grupo e sem permissão de internet.
+- **`Ark365.apk`**: tem o placar do grupo. Usa internet só pra isso (e pro código de barras), e só quando você usa.
+- **`Ark365-sem-internet.apk`**: sem o placar e sem permissão de internet.
+
+## Onde fica cada coisa
+
+| Aba | O que tem |
+|---|---|
+| **Hoje** | A tela que abre: o bichinho, a nota do dia, os hábitos, o sono, o jejum, as refeições e a água |
+| **Diário** | O ano em quadradinhos e o registro completo do dia: sentimentos, coisas boas e ruins, fotos, pergunta do dia |
+| **Treino** | Rotinas, séries, descanso e recordes |
+| **Progresso** | Relatórios, Metas, Memórias e, no APK com internet, o Grupo |
+| **Engrenagem** | Todos os ajustes: dia 1, hábitos, metas de comida e água, lembretes, digital e backup |
+
+Em **Ajustes → Mostrar no app** dá pra esconder o que você não usa: jejum, código de barras, IA e placar. Nada é apagado; ligou de novo, volta como estava.
 
 ## 1. Instalar no celular (Android 11 ou mais novo)
 
@@ -15,7 +27,7 @@ Aplicativo Android que guarda tudo no celular. São dois arquivos do mesmo app, 
 
 ## 2. Deixar o lembrete das 21h confiável (só uma vez)
 
-Celulares Xiaomi, Redmi e Poco seguram apps em segundo plano. Em **Diário → Ajustes e backup → Lembrete diário**:
+Celulares Xiaomi, Redmi e Poco seguram apps em segundo plano. Na **engrenagem → Lembrete e privacidade**:
 
 1. Toca em **Início automático** e liga o Ark 365.
 2. Toca em **Bateria**, entra em *Economia de bateria* e escolhe **Sem restrições**.
@@ -24,7 +36,7 @@ O aviso só toca se o dia ainda não tem nota, e não mostra nada do que você e
 
 ## 3. Grupo
 
-Na aba **Grupo**, escolhe um apelido e cola o convite. Aparecem: apelido, dia do desafio, dias seguidos, dias registrados, último dia com registro e treinos da semana (dá pra esconder). Mais nada.
+Em **Progresso → Grupo**, escolhe um apelido e cola o convite. Aparecem: apelido, dia do desafio, dias seguidos, dias registrados, último dia com registro e treinos da semana (dá pra esconder). Mais nada.
 
 O convite é a chave: quem tem, vê e entra. **Sair do grupo** apaga a sua linha do servidor. Pra criar o grupo, uma pessoa põe o [servidor](servidor/LEIA-ME.md) no ar. O texto pronto pra mandar pros amigos está em [MENSAGEM-AMIGOS.md](MENSAGEM-AMIGOS.md).
 
@@ -32,7 +44,9 @@ O convite é a chave: quem tem, vê e entra. **Sair do grupo** apaga a sua linha
 
 ## 4. Bichinho e comida
 
-Na aba **Bichinho**, escolhe o espiritozinho ou a foca e dá um nome. Ele tem quatro barras: **comida**, **água**, **energia** (treino e sono) e **alegria** (registrar o dia). Com 60 de cuidado ou mais, o dia conta como bem cuidado: assim ele cresce (filhote, jovem, adulto, lendário) e libera acessórios. Dois dias seguidos abaixo de 35 e ele adoece; sara com dois dias bem cuidados seguidos. Ele só conta a partir do dia em que foi adotado.
+Na aba **Hoje**, escolhe o espiritozinho ou a foca e dá um nome. Ele tem quatro barras: **comida**, **água**, **energia** (treino e sono) e **alegria** (registrar o dia). Com 60 de cuidado ou mais, o dia conta como bem cuidado: assim ele cresce (filhote, jovem, adulto, lendário) e libera acessórios. Dois dias seguidos abaixo de 35 e ele adoece; sara com dois dias bem cuidados seguidos. Ele só conta a partir do dia em que foi adotado.
+
+Logo abaixo dele você dá a **nota do dia**, marca os **hábitos** e as **horas de sono** sem abrir o Diário. É o mesmo registro: aparece igual no Diário. Pra escrever mais, toca em **Escrever no diário**.
 
 Pra registrar comida, toca em **+ Adicionar** na refeição:
 
@@ -42,11 +56,11 @@ Pra registrar comida, toca em **+ Adicionar** na refeição:
 - **Código de barras** (só no APK com internet): aponta a câmera pro código, deitado na faixa do meio, ou digita os números. O produto vem do Open Food Facts, uma base aberta feita por voluntários, então confere com a embalagem. Ele fica salvo em Meus alimentos e na próxima vez não precisa de internet. Se não achar, cadastra pelo rótulo e ele passa a reconhecer o código.
 - **Recentes:** repete com um toque o que você já comeu.
 
-Em **Cuidar do...** dá pra pôr meta de calorias (tem uma calculadora) e de copos de água, e ligar os **lembretes**: refeições às 9h, 12h30 e 19h30 (só se ainda não registrou) e água às 11h, 15h e 18h (só se estiver atrasado). Os das refeições já vêm ligados quando você adota.
+Em **Ajustes → Comida e bichinho** dá pra pôr meta de calorias (tem uma calculadora) e de copos de água, e ligar os **lembretes**: refeições às 9h, 12h30 e 19h30 (só se ainda não registrou) e água às 11h, 15h e 18h (só se estiver atrasado). Os das refeições já vêm ligados quando você adota. Em **Cuidar do...**, no cartão do bichinho, ficam os acessórios, o nome e a troca de bichinho.
 
-**Jejum intermitente:** no cartão abaixo do bichinho, escolhe 12, 14, 16, 18 ou 20 horas e toca em **Começar agora** (ou em *Comecei mais cedo* pra contar desde a última refeição). O celular avisa quando acaba. Se você registrar comida durante o jejum, ele pergunta se quer encerrar.
+**Jejum intermitente:** na aba Hoje, toca em **Jejum intermitente**, escolhe 12, 14, 16, 18 ou 20 horas e toca em **Começar agora** (ou em *Comecei mais cedo* pra contar desde a última refeição). O celular avisa quando acaba. Se você registrar comida durante o jejum, ele pergunta se quer encerrar.
 
-**Relatórios:** a parte **Alimentação** mostra calorias por dia (com meta: laranja na meta, roxo acima, lilás abaixo), o que mais comeu, água e jejuns do período.
+**Progresso → Relatórios:** a parte **Alimentação** mostra calorias por dia (com meta: laranja na meta, roxo acima, lilás abaixo), o que mais comeu, água e jejuns do período.
 
 **Widget:** segura o dedo na tela inicial, toca em Widgets, procura **Ark 365** e arrasta o **Bichinho**. Ele mostra o bichinho como estava na última vez que você abriu o app.
 
@@ -58,7 +72,7 @@ Em **Cuidar do...** dá pra pôr meta de calorias (tem uma calculadora) e de cop
 
 ## 6. Análise com IA, sem pagar chave
 
-Em **Relatórios → Análise com IA**:
+Em **Progresso → Relatórios → Análise com IA**:
 
 1. **Copiar pedido**, abre o Claude (ou outra IA), cola numa conversa nova e envia.
 2. Copia a resposta inteira, volta no app e toca em **Colar resposta**.
@@ -85,7 +99,7 @@ O que ela **não** cobre: alguém que saiba o PIN do seu celular, e o que você 
 
 Faz um de vez em quando e guarda fora do celular: perdeu o celular ou desinstalou o app, é a única cópia.
 
-**Backup automático:** em Ajustes e backup, escolhe uma pasta e uma senha. Toda semana, ao abrir o app, ele salva ali um backup completo com senha e guarda os 4 mais novos. A pasta fica no celular: copia ela pro computador de vez em quando. Anota a senha fora do celular. O app também guarda sozinho os últimos 7 dias de textos (sem fotos) e oferece recuperar se o banco sumir.
+**Backup automático:** nos Ajustes, em Backup, escolhe uma pasta e uma senha. Toda semana, ao abrir o app, ele salva ali um backup completo com senha e guarda os 4 mais novos. A pasta fica no celular: copia ela pro computador de vez em quando. Anota a senha fora do celular. O app também guarda sozinho os últimos 7 dias de textos (sem fotos) e oferece recuperar se o banco sumir.
 
 ## 9. Atualizar ou mexer no código
 

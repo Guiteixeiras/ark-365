@@ -7,10 +7,10 @@ COMO INSTALAR (Android 11 ou mais novo)
 4. Abre, coloca sua digital ou PIN, toca em Começar meu desafio e aceita a notificação.
 
 XIAOMI, REDMI OU POCO
-Em Diário > Ajustes e backup > Lembrete diário: liga o Início automático e deixa a Bateria em Sem restrições. Sem isso o lembrete das 21h pode não tocar.
+Na engrenagem (Ajustes) > Lembrete e privacidade: liga o Início automático e deixa a Bateria em Sem restrições. Sem isso o lembrete das 21h pode não tocar.
 
 ENTRAR NO GRUPO
-Aba Grupo > escolhe um apelido > cola o convite que mandei > Entrar no grupo.
+Progresso > Grupo > escolhe um apelido > cola o convite que mandei > Entrar no grupo.
 Não passa o convite pra ninguém de fora: ele é a chave do placar.
 
 O QUE OS OUTROS VEEM
@@ -18,4 +18,4 @@ Só: apelido, dia do desafio, dias seguidos, dias registrados, último dia com r
 Se não quiser o placar, pede o Ark365-sem-internet.apk: é o mesmo app, sem acesso à internet.
 
 IMPORTANTE
-Seu diário existe só no seu celular. Em Ajustes e backup, salva um backup com senha de vez em quando. Perdeu o celular sem backup, perdeu o diário.
+Seu diário existe só no seu celular. Na engrenagem, em Backup, salva um backup com senha de vez em quando. Perdeu o celular sem backup, perdeu o diário.
