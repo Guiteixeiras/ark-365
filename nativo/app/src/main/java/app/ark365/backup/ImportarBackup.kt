@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.InputStream
 
 sealed interface EstadoImportacao {
     data object Parado : EstadoImportacao
@@ -62,17 +63,22 @@ class ImportarViewModel(private val app: ArkApplication) : ViewModel() {
         _estado.value = EstadoImportacao.Parado
     }
 
-    fun importar(arquivo: Uri, senha: String?) {
+    fun importar(arquivo: Uri, senha: String?) = importar(senha, arquivo) { app.contentResolver.openInputStream(arquivo)!! }
+
+    /** Traz a cópia que o app antigo deixou neste celular (sem fotos). */
+    fun trazerDoAppAntigo(copia: AppAntigo.Copia) = importar(null, null) { copia.arquivo.inputStream() }
+
+    private fun importar(senha: String?, arquivo: Uri?, abrir: () -> InputStream) {
         viewModelScope.launch(Dispatchers.Default) {
             _estado.value = EstadoImportacao.Trabalhando(if (senha != null) "Abrindo com a senha…" else "Lendo o backup…")
             val pasta = File(app.cacheDir, "importar").apply { deleteRecursively() }
             _estado.value = try {
-                val lido = app.contentResolver.openInputStream(arquivo)!!.use { LeitorBackup.ler(it, senha, pasta) }
+                val lido = abrir().use { LeitorBackup.ler(it, senha, pasta) }
                 _estado.value = EstadoImportacao.Trabalhando("Guardando os dias…")
                 val r = app.repositorio.importar(lido)
                 EstadoImportacao.Pronto(r.dias, r.fotos)
             } catch (e: SenhaErrada) {
-                EstadoImportacao.PedeSenha(arquivo, errou = true)
+                if (arquivo != null) EstadoImportacao.PedeSenha(arquivo, errou = true) else EstadoImportacao.Erro("Não consegui ler esse arquivo.")
             } catch (e: NaoEhBackup) {
                 EstadoImportacao.Erro("Esse arquivo não é um backup do Ark 365.")
             } catch (e: Exception) {
@@ -84,9 +90,17 @@ class ImportarViewModel(private val app: ArkApplication) : ViewModel() {
     }
 }
 
-/** Botão "Importar backup" com tudo que vem junto: escolher o arquivo, pedir a senha e mostrar o resultado. */
+/**
+ * Botão "Importar backup" com tudo que vem junto: escolher o arquivo, pedir a senha e mostrar o resultado.
+ * Com [copiaAntiga], aparece antes o botão que traz a cópia deixada pelo app antigo.
+ */
 @Composable
-fun ImportarBackup(modifier: Modifier = Modifier, naFaixa: Boolean = false, texto: String = "Importar backup") {
+fun ImportarBackup(
+    modifier: Modifier = Modifier,
+    naFaixa: Boolean = false,
+    texto: String = "Importar backup",
+    copiaAntiga: AppAntigo.Copia? = null,
+) {
     val app = LocalContext.current.applicationContext as ArkApplication
     val vm: ImportarViewModel = viewModel { ImportarViewModel(app) }
     val estado by vm.estado.collectAsStateWithLifecycle()
@@ -94,6 +108,12 @@ fun ImportarBackup(modifier: Modifier = Modifier, naFaixa: Boolean = false, text
     val corTexto = if (naFaixa) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (copiaAntiga != null) Button(
+            onClick = { vm.trazerDoAppAntigo(copiaAntiga) },
+            enabled = estado !is EstadoImportacao.Trabalhando,
+            modifier = Modifier.fillMaxWidth(),
+            colors = if (naFaixa) ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF16131F)) else ButtonDefaults.buttonColors(),
+        ) { Text("Trazer do app antigo") }
         OutlinedButton(
             onClick = { escolher.launch(arrayOf("*/*")) },
             enabled = estado !is EstadoImportacao.Trabalhando,

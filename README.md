@@ -74,7 +74,7 @@ A **análise com IA** funciona sem chave e sem servidor, por copiar e colar: o a
 
 ## Versão nativa em Kotlin
 
-O app está sendo refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose, Room e nenhuma permissão de internet. O [plano](nativo/PLANO.md) diz o que entra, as telas e as etapas. Enquanto isso, a versão acima continua sendo a usada no dia a dia, e a nova importa o backup dela.
+O app foi refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose, Room e nenhuma permissão de internet. O [plano](nativo/PLANO.md) diz o que entra, as telas e as etapas. A versão nativa substitui a versão acima no celular: instala por cima dela, com o mesmo pacote e a mesma chave, e traz os dados pelo backup ou pela cópia que a versão antiga deixa no aparelho.
 
 - **Etapa 1 (pronta):** projeto, tema, as quatro abas, banco e importação dos três formatos de backup do app atual.
 - **Etapa 2 (pronta):** aba Hoje (nota, hábitos, sono e dias anteriores) e a tela Escrever o dia, com campos que se salvam sozinhos, fotos reduzidas e regravadas sem localização, e um pedido a todo teclado pra não aprender o que é digitado.
@@ -84,8 +84,10 @@ O app está sendo refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack
 - **Etapa 6 (pronta):** jejum intermitente de 12 a 20 horas, começando agora ou desde a última refeição, com cronômetro, aviso do celular quando acaba e histórico no mesmo formato do app atual.
 - **Etapa 7 (pronta):** aba Progresso com relatórios (nota por dia, motivos, sentimentos, sono, peso, dia da semana, hábitos, o que se repetiu, água e jejum), até seis recomendações calculadas no aparelho, metas com passos, prazo e hábito ligado, marcos com resumo, dias marcantes, galeria, cartas pro futuro e revisão da semana. Nos Ajustes: Dia 1, porquê e hábitos.
 - **Etapa 8 (pronta):** trava com digital ou PIN (tela escondida nos recentes e em prints), salvar backup com fotos (zip, ou .ark com senha), backup automático semanal numa pasta escolhida guardando os 4 mais novos, e esconder o bichinho, o jejum ou a aba Treino.
+- **Troca (pronta):** o app final usa o pacote `app.ark365` e um código de versão acima de qualquer um da versão antiga, então instala por cima dela. Na primeira abertura, ele acha a cópia sem fotos que a versão antiga guardava sozinha (`files/copias`) e oferece trazer os dados dela; as fotos vêm do backup. O widget do bichinho mantém o nome de classe antigo pra continuar na tela.
 
 <img src="docs/bichinhos-novos.png" width="480" alt="As quatro espécies e as expressões: normal, feliz, triste, dormindo e doente">
+
 - Os dois apps leem os backups um do outro: os testes do app novo abrem arquivos gerados pelo código do app atual, e `ferramentas/confere-backup-novo.mjs` abre com o código do app atual o backup que o app novo salva.
 - O backup com senha foi reescrito em Kotlin (AES-256-GCM em pedaços, PBKDF2 feito à mão pra tratar acentos igual ao navegador). Os testes abrem arquivos gerados pelo **próprio código do app atual** (`ferramentas/fixture-backup.mjs`), então os dois lados ficam presos ao mesmo formato.
 
@@ -93,6 +95,8 @@ O app está sendo refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack
 cd nativo
 ./gradlew testDebugUnitTest assembleRelease
 ```
+
+Isso gera o app final ("Ark 365", substitui a versão antiga). Com `-Pteste` sai o "Ark 365 novo" (`app.ark365.nativo`), que instala ao lado, pra testar uma versão sem mexer na que está em uso.
 
 Precisa do JDK 17 ou mais novo e do Android SDK (platform 37.2 e build-tools 36) indicado em `nativo/local.properties`. Ícones de traço do [Tabler Icons](https://tabler.io/icons) (MIT).
 

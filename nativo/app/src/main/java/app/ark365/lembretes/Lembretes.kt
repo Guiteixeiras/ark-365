@@ -130,6 +130,7 @@ object Lembretes {
     private fun notificar(c: Context, id: Int, titulo: String, texto: String) {
         val gerenciador = c.getSystemService(NotificationManager::class.java)
         gerenciador.createNotificationChannel(NotificationChannel(CANAL, "Lembretes", NotificationManager.IMPORTANCE_DEFAULT))
+        gerenciador.deleteNotificationChannel("lembrete") // o canal do app antigo, que este substitui
         val abrir = PendingIntent.getActivity(
             c, 1, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

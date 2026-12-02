@@ -89,21 +89,27 @@ class MainActivity : ComponentActivity() {
         if (pedindo) return
         if (!Trava.podeTrancar(this)) { trancado = false; return } // tiraram o PIN do celular: não tem como trancar
         pedindo = true
-        BiometricPrompt.Builder(this)
-            .setTitle("Ark 365")
-            .setSubtitle("Destrava pra abrir seu diário")
-            .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
-            .build()
-            .authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    pedindo = false
-                    trancado = false
-                }
+        try {
+            BiometricPrompt.Builder(this)
+                .setTitle("Ark 365")
+                .setSubtitle("Destrava pra abrir seu diário")
+                .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+                .build()
+                .authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        pedindo = false
+                        trancado = false
+                    }
 
-                override fun onAuthenticationError(codigo: Int, texto: CharSequence) {
-                    pedindo = false
-                }
-            })
+                    override fun onAuthenticationError(codigo: Int, texto: CharSequence) {
+                        pedindo = false
+                    }
+                })
+        } catch (e: RuntimeException) {
+            // o celular recusou abrir a digital: o app não pode fechar sozinho e prender a pessoa do lado de fora
+            pedindo = false
+            trancado = false
+        }
     }
 
     companion object {

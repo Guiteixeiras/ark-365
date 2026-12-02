@@ -9,6 +9,10 @@ plugins {
 val pastaChave = rootDir.resolve("../android/chave")
 val temChave = pastaChave.resolve("ark365.p12").isFile
 
+// ./gradlew assembleRelease -Pteste monta o "Ark 365 novo", que instala ao lado do app em uso, pra testar.
+// Sem -Pteste sai o app final, que substitui o app atual (mesmo pacote e mesma chave).
+val teste = providers.gradleProperty("teste").isPresent
+
 android {
     namespace = "app.ark365"
     compileSdk {
@@ -17,12 +21,14 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        // ".nativo" enquanto o app novo é construído: instala ao lado do app atual, sem substituir
-        applicationId = "app.ark365.nativo"
+        applicationId = if (teste) "app.ark365.nativo" else "app.ark365"
+        manifestPlaceholders["nomeApp"] = if (teste) "Ark 365 novo" else "Ark 365"
         minSdk = 30
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.0.1"
+        // acima de qualquer código do app antigo (minutos desde 2026, uns 525 mil por ano):
+        // assim o Android aceita instalar por cima dele
+        versionCode = 10_000_010
+        versionName = "1.1.0"
     }
 
     signingConfigs {

@@ -72,4 +72,12 @@ Cada etapa termina num APK pra testar no celular. As oito estão prontas; falta 
 
 ## Trocar pro app novo
 
-Enquanto é testado, o app novo se chama "Ark 365 novo" (`app.ark365.nativo`) e fica ao lado do atual. Pra trocar de vez: salvar um backup no app atual, importar no novo e conferir; depois o app novo ganha o nome e o pacote definitivos (`app.ark365`), com a mesma chave, e instala por cima do atual.
+O app final se chama "Ark 365" (`app.ark365`), com a mesma chave do app antigo e um código de versão acima de qualquer um dele, então instala por cima. Pra trocar:
+
+1. No app antigo, salvar um backup com fotos (Ajustes, Backup).
+2. Instalar o app final por cima do antigo.
+3. Na primeira abertura, tocar em **Trazer do app antigo**: ele lê a cópia sem fotos que o app antigo guardava sozinho em `files/copias`. Depois, importar o backup pra trazer as fotos.
+
+O que continua depois da troca: o ícone (mesma tela principal, `app.ark365.MainActivity`) e o widget (mesmo nome de classe, `app.ark365.Widget`). O canal de notificação antigo é apagado. Os dados do app antigo ficam guardados na área privada, sem uso: se algo der errado, uma versão do app antigo com código maior ainda consegue abri-los.
+
+Pra testar uma versão nova sem mexer na que está em uso: `./gradlew assembleRelease -Pteste` gera o "Ark 365 novo" (`app.ark365.nativo`), que instala ao lado.

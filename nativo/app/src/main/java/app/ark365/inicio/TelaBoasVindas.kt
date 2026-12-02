@@ -30,7 +30,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import app.ark365.backup.AppAntigo
 import app.ark365.backup.ImportarBackup
 import app.ark365.ui.porExtenso
 import app.ark365.ui.tema.LocalCoresArk
@@ -38,7 +40,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Primeira vez: escolhe o Dia 1 ou traz o backup do app atual. */
+/** Primeira vez: escolhe o Dia 1 ou traz os dados do app antigo (a cópia que ele deixou, ou um backup). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaBoasVindas(onComecar: (LocalDate) -> Unit) {
@@ -47,6 +49,8 @@ fun TelaBoasVindas(onComecar: (LocalDate) -> Unit) {
     var inicioDia by rememberSaveable { mutableStateOf(hoje.toEpochDay()) }
     val inicio = LocalDate.ofEpochDay(inicioDia)
     var escolhendo by remember { mutableStateOf(false) }
+    val pastaDoApp = LocalContext.current.filesDir
+    val copia = remember { AppAntigo.copia(pastaDoApp) }
 
     Column(
         Modifier.fillMaxSize().background(cores.faixa).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -56,6 +60,17 @@ fun TelaBoasVindas(onComecar: (LocalDate) -> Unit) {
         Text("Ark 365", style = MaterialTheme.typography.displayMedium, color = Color.White)
         Text("Um quadradinho por dia. Pinta o ano.", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.85f))
         Spacer(Modifier.height(24.dp))
+
+        if (copia != null) {
+            Text("Achei os dados do app antigo", color = Color.White, style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Ele deixou uma cópia neste celular, de ${copia.dia.porExtenso()}. A cópia traz os dias, os treinos, as metas e as cartas, mas não as fotos. Pras fotos, importa também o backup que você salvou.",
+                color = Color.White.copy(alpha = 0.85f),
+            )
+            ImportarBackup(naFaixa = true, texto = "Importar backup com fotos", copiaAntiga = copia)
+            Spacer(Modifier.height(16.dp))
+            Text("Ou começa do zero:", color = Color.White.copy(alpha = 0.85f))
+        }
 
         Text("Dia 1 do seu desafio", color = Color.White, style = MaterialTheme.typography.titleSmall)
         OutlinedButton(
@@ -69,9 +84,11 @@ fun TelaBoasVindas(onComecar: (LocalDate) -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF16131F)),
         ) { Text("Começar meu desafio", style = MaterialTheme.typography.titleMedium) }
 
-        Spacer(Modifier.height(8.dp))
-        Text("Já usa o Ark 365? Traz o backup dele:", color = Color.White.copy(alpha = 0.85f))
-        ImportarBackup(naFaixa = true, texto = "Já tenho um backup")
+        if (copia == null) {
+            Spacer(Modifier.height(8.dp))
+            Text("Já usa o Ark 365? Traz o backup dele:", color = Color.White.copy(alpha = 0.85f))
+            ImportarBackup(naFaixa = true, texto = "Já tenho um backup")
+        }
     }
 
     if (escolhendo) {
