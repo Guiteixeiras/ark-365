@@ -27,7 +27,7 @@ import java.time.LocalDateTime
 
 /** O bichinho e como ele está agora. [estado] é null quando não tem bichinho (ou ele está escondido). */
 data class VistaBichinho(val ajustes: Ajustes, val pet: Pet?, val estado: EstadoBichinho?, val oculto: Boolean) {
-    val especie: Especie get() = ESPECIES[pet?.especie] ?: ESPECIES.getValue("espirito")
+    val especie: Especie get() = especie(pet?.especie)
     val frase: String get() = if (pet != null && estado != null) Regras.frase(estado, pet.nome) else ""
 }
 

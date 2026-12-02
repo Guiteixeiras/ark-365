@@ -27,7 +27,7 @@ Comida com calorias (tabela TACO), código de barras, placar com amigos e análi
 
 ## Bichinho
 
-- **Criaturas originais** desenhadas em pixel art, com expressões, crescimento (filhote, jovem, adulto, lendário) e acessórios: uma salamandra de fogo, um cavaleirinho de elmo e a foca. São criações próprias, sem copiar personagem de ninguém.
+- **Criaturas originais** desenhadas em pixel art, com expressões, crescimento (filhote, jovem, adulto, lendário) e acessórios: a Brasinha (bichinho de brasa com chaminha na cabeça), um cavaleirinho de elmo e a foca. São criações próprias, sem copiar personagem de ninguém.
 - **Imagem sua:** nos Ajustes, dá pra escolher uma imagem do celular como bichinho. O app dá vida a ela (respira, pula quando você registra, fica pálida quando doente, dorme à noite, usa acessórios). Ela fica só no celular e no seu backup, nunca no repositório.
 - **Do que ele precisa:** água, sono, treino e o registro do dia. Sem comida com calorias, a barra de comida sai.
 - **Doença:** dois dias seguidos com pouco cuidado e ele adoece; sara com dois dias bem cuidados.

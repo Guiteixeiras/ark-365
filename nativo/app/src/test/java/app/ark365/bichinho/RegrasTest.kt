@@ -82,6 +82,13 @@ class RegrasTest {
     }
 
     @Test
+    fun salamandraAntigaViraBrasinha() {
+        assertEquals("brasinha", especie("salamandra").id)
+        assertEquals("espirito", especie("inventada").id)
+        assertEquals(listOf("espirito", "foca", "brasinha", "cavaleiro"), ESPECIES.keys.toList())
+    }
+
+    @Test
     fun todosOsDesenhosTemOTamanhoCerto() {
         for (e in ESPECIES.values) {
             assertEquals(e.id, 24, e.grade.size)

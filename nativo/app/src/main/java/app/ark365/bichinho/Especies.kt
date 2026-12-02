@@ -3,7 +3,7 @@ package app.ark365.bichinho
 /**
  * Os bichinhos em pixel art (24x24), todos desenhos originais deste projeto.
  * Cada letra da grade é uma cor da paleta da espécie; "." é transparente.
- * O espiritozinho e a foca vêm do app atual; a salamandra e o cavaleirinho são novos.
+ * O espiritozinho e a foca vêm do app atual; a brasinha e o cavaleirinho são novos.
  */
 data class Especie(
     val id: String,
@@ -95,38 +95,38 @@ val ESPECIES: Map<String, Especie> = linkedMapOf(
         olhos = listOf(7 to 9, 15 to 9), boca = 11 to 12, bochechas = listOf(5 to 12, 18 to 12),
         topo = 3, pescoco = 15, bigode = true,
     ),
-    "salamandra" to Especie(
-        id = "salamandra", nome = "Salamandra", descricao = "Uma salamandra de brasa, quentinha e animada.",
-        cores = cores('o' to "#3b1410", 'b' to "#ff8a4c", 'B' to "#e0602a", 'h' to "#ffc49a", 'w' to "#ffe6cc", 'y' to "#ffd45c", 'g' to "#ff5f7a", 'G' to "#ffd45c", 'e' to "#1a1226", 'p' to "#ff5f7a", 'm' to "#5a1a0a"),
-        coresDoente = cores('b' to "#c9b08a", 'B' to "#a8926c", 'w' to "#f0e8d6", 'g' to "#b8a58a"),
+    "brasinha" to Especie(
+        id = "brasinha", nome = "Brasinha", descricao = "Um bichinho de brasa com uma chaminha na cabeça. Quentinho e animado.",
+        cores = cores('o' to "#4a1a0e", 'b' to "#ff8f45", 'B' to "#e8642a", 'h' to "#ffc28a", 'w' to "#fff0d6", 'y' to "#ffcf5a", 'F' to "#ff5a1f", 'Y' to "#ffcf3a", 'W' to "#fff6c8", 'e' to "#1a1226", 'p' to "#ff6f8a", 'm' to "#6b210f"),
+        coresDoente = cores('b' to "#c9b08a", 'B' to "#a8926c", 'w' to "#f0e8d6", 'F' to "#a8926c", 'Y' to "#c9b08a", 'W' to "#f0e8d6"),
         grade = listOf(
-            "........................",
-            "........................",
-            "........oooooooo........",
-            "......oobbbybbbboo......",
-            ".....obbbbbbbbybbbo.....",
-            ".GggobbhhbbbbbbbbbboggG.",
-            "...obbhbbbbbbbbbybbbo...",
-            "GggobbbbbbbbbbbbbbbboggG",
-            "..obbbbbbbbbbbbbbbbbbo..",
-            "GgobbbbbbbbbbbbbbbbbbogG",
+            "...........F..F.........",
+            "..........FF.FF.........",
+            ".........FYFFYFF........",
+            "........FFYYYYYF........",
+            "........oFYWWYFo........",
+            "......oobbbbbbbboo......",
+            ".....obbhbbbbbbbbbo.....",
+            "....obbhbbbbbbbbbbbo....",
+            "...obbhbbbbbbbbbbbbbo...",
+            "...obbbbbbbbbbbbbybbo...",
             "..obbbbbbbbbbbbbbbbbbo..",
             "..obbbbbbbbbbbbbbbbbbo..",
             "..obbbbbbbbbbbbbbbbbbo..",
             "..obbbbbbbbbbbbbbbbbbo..",
             "..obbbbbbwwwwwwbbbbbbo..",
             "..obbbbbwwwwwwwwbbbbbo..",
-            "..oBbybwwwwwwwwwwbbbBo..",
-            "..oBBbbwwwwwwwwwwbbBBo..",
-            "..oBBBbbwwwwwwwwbbyBBo..",
-            "..oBBBBbbbbwwbbbbBBBBo..",
-            "..oBBBBBbbbbbbbbBBBBBo..",
+            "..oBbbbwwwwwwwwwwbbbBo..",
+            "..oBBybwwwwwwwwwwbbBBo..",
+            "..oBBbbbwwwwwwwwbbyBBo..",
+            "..oBBBbbbbwwwwbbbbBBBo..",
+            "...oBBBBbbbbbbbbBBBBo...",
             "...oBBBBBBBBBBBBBBBBo...",
             "...oBBooooooooooooBBo...",
             "....oo............oo....",
         ),
-        olhos = listOf(7 to 10, 15 to 10), boca = 11 to 13, bochechas = listOf(5 to 13, 17 to 13),
-        topo = 2, pescoco = 16,
+        olhos = listOf(7 to 11, 15 to 11), boca = 11 to 14, bochechas = listOf(5 to 14, 17 to 14),
+        topo = 4, pescoco = 17,
     ),
     "cavaleiro" to Especie(
         id = "cavaleiro", nome = "Cavaleirinho", descricao = "Um cavaleirinho de elmo e pluma, corajoso e meio atrapalhado.",
@@ -162,3 +162,6 @@ val ESPECIES: Map<String, Especie> = linkedMapOf(
         topo = 4, pescoco = 16,
     ),
 )
+
+/** A espécie de um bichinho. A salamandra antiga virou a Brasinha; id desconhecido vira o espiritozinho. */
+fun especie(id: String?): Especie = ESPECIES[if (id == "salamandra") "brasinha" else id] ?: ESPECIES.getValue("espirito")
