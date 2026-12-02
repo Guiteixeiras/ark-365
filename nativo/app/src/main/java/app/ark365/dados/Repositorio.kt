@@ -5,6 +5,7 @@ import android.net.Uri
 import app.ark365.backup.BackupLido
 import app.ark365.backup.Importador
 import app.ark365.bichinho.ImagemPropria
+import app.ark365.jejum.Jejuns
 import app.ark365.dados.banco.ArkBanco
 import app.ark365.dados.banco.DiaEntidade
 import app.ark365.dados.banco.DocumentoEntidade
@@ -17,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -117,6 +119,26 @@ class Repositorio(banco: ArkBanco, private val pastaFotos: File) {
     }
 
     fun salvarDescanso(segundos: Int) { escopo.launch { alterarAjustes("rest", JsonPrimitive(segundos.coerceIn(15, 600))) } }
+
+    fun comecarJejum(inicio: Long, horas: Int) {
+        escopo.launch {
+            alterarAjustes("jejum", JsonObject(mapOf("ini" to JsonPrimitive(inicio), "h" to JsonPrimitive(horas))))
+            alterarAjustes("jejumH", JsonPrimitive(horas))
+        }
+    }
+
+    /** Fecha o jejum: vai pro histórico (se durou 10 minutos ou mais) e sai dos ajustes. */
+    fun encerrarJejum(agora: Long) {
+        escopo.launch {
+            val ativo = ajustes.first()?.jejum ?: return@launch
+            val historico = Jejuns.ler(documento(Jejuns.CHAVE).first())
+            val novo = Jejuns.encerrar(historico, ativo, agora)
+            if (novo != historico) trava.withLock { dao.salvarDocumentos(listOf(DocumentoEntidade(Jejuns.CHAVE, Jejuns.escrever(novo).toString()))) }
+            alterarAjustes("jejum", JsonNull)
+        }
+    }
+
+    fun salvarJejumHoras(horas: Int) { escopo.launch { alterarAjustes("jejumH", JsonPrimitive(horas)) } }
 
     fun salvarPet(pet: Pet?) { escopo.launch { alterarAjustes("pet", pet?.paraJson() ?: JsonNull) } }
 

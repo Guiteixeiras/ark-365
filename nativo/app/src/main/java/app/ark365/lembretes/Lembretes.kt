@@ -14,6 +14,7 @@ import app.ark365.ArkApplication
 import app.ark365.MainActivity
 import app.ark365.R
 import app.ark365.bichinho.Regras
+import app.ark365.jejum.Jejuns
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -24,7 +25,13 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /** Quais lembretes estão ligados. Ficam só neste celular (não vão pro backup). */
-data class ConfigLembretes(val diaLigado: Boolean = true, val hora: LocalTime = LocalTime.of(21, 0), val aguaLigada: Boolean = false)
+data class ConfigLembretes(
+    val diaLigado: Boolean = true,
+    val hora: LocalTime = LocalTime.of(21, 0),
+    val aguaLigada: Boolean = false,
+    /** Quando o jejum em andamento acaba (o aviso toca nessa hora). */
+    val jejumFim: LocalDateTime? = null,
+)
 
 /**
  * Um alarme agendado por vez: o próximo lembrete. Quando ele toca, o app confere se ainda faz
@@ -41,10 +48,11 @@ object Lembretes {
             if (cfg.diaLigado) add("dia" to cfg.hora)
             if (cfg.aguaLigada) Regras.HORAS_AGUA.forEachIndexed { i, (h, _) -> add("agua${i + 1}" to LocalTime.of(h, 0)) }
         }
-        return candidatos.map { (qual, hora) ->
+        val jejum = cfg.jejumFim?.takeIf { it.isAfter(agora) }?.let { "jejum" to it }
+        return (candidatos.map { (qual, hora) ->
             val hoje = agora.toLocalDate().atTime(hora)
             qual to if (hoje.isAfter(agora)) hoje else hoje.plusDays(1)
-        }.minByOrNull { it.second }
+        } + listOfNotNull(jejum)).minByOrNull { it.second }
     }
 
     private fun pref(c: Context) = c.getSharedPreferences("lembretes", Context.MODE_PRIVATE)
@@ -54,11 +62,20 @@ object Lembretes {
             diaLigado = p.getBoolean("dia", true),
             hora = runCatching { LocalTime.parse(p.getString("hora", "21:00")) }.getOrDefault(LocalTime.of(21, 0)),
             aguaLigada = p.getBoolean("agua", false),
+            jejumFim = p.getLong("jejumFim", 0).takeIf { it > 0 }?.let { Jejuns.data(it) },
         )
     }
 
     fun salvar(c: Context, cfg: ConfigLembretes) {
         pref(c).edit().putBoolean("dia", cfg.diaLigado).putString("hora", cfg.hora.toString()).putBoolean("agua", cfg.aguaLigada).apply()
+        agendar(c)
+    }
+
+    /** O jejum começou (ou acabou, com [fim] = 0): o aviso de fim entra (ou sai) da fila. */
+    fun marcarJejum(c: Context, fim: Long, horas: Int) {
+        val p = pref(c)
+        if (p.getLong("jejumFim", 0) == fim && p.getInt("jejumHoras", 0) == horas) return
+        p.edit().putLong("jejumFim", fim).putInt("jejumHoras", horas).apply()
         agendar(c)
     }
 
@@ -88,6 +105,15 @@ object Lembretes {
         val hoje = LocalDate.now()
         if (hoje < ajustes.inicio || hoje > ajustes.fim) return
         val dia = repositorio.dia(hoje).first()
+        if (qual == "jejum") {
+            val p = pref(c)
+            val fim = p.getLong("jejumFim", 0)
+            if (fim == 0L || System.currentTimeMillis() < fim - 60_000) return
+            p.edit().remove("jejumFim").apply()
+            val pet = ajustes.pet?.takeIf { "bichinho" !in ajustes.ocultos }
+            notificar(c, 4, if (pet != null) "${pet.nome} comemora" else "Jejum completo", "Seu jejum de ${p.getInt("jejumHoras", 16)}h terminou. Bom apetite!")
+            return
+        }
         val (titulo, texto) = when {
             qual == "dia" -> if (dia.nota > 0) return else "Como foi hoje?" to "Um minuto pra pintar o quadradinho do dia."
             qual.startsWith("agua") -> {
@@ -98,6 +124,10 @@ object Lembretes {
             }
             else -> return
         }
+        notificar(c, if (qual == "dia") 1 else 3, titulo, texto)
+    }
+
+    private fun notificar(c: Context, id: Int, titulo: String, texto: String) {
         val gerenciador = c.getSystemService(NotificationManager::class.java)
         gerenciador.createNotificationChannel(NotificationChannel(CANAL, "Lembretes", NotificationManager.IMPORTANCE_DEFAULT))
         val abrir = PendingIntent.getActivity(
@@ -110,7 +140,7 @@ object Lembretes {
             .setContentIntent(abrir).setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        runCatching { NotificationManagerCompat.from(c).notify(if (qual == "dia") 1 else 3, aviso) }
+        runCatching { NotificationManagerCompat.from(c).notify(id, aviso) }
     }
 }
 

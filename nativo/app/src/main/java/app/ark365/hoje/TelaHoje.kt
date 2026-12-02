@@ -45,6 +45,7 @@ import app.ark365.bichinho.BichinhoViewModel
 import app.ark365.bichinho.CartaoAgua
 import app.ark365.bichinho.CartaoBichinho
 import app.ark365.dados.modelo.Ajustes
+import app.ark365.jejum.CartaoJejum
 import app.ark365.dados.modelo.Dia
 import app.ark365.dados.modelo.NOTAS
 import app.ark365.ui.Cartao
@@ -102,6 +103,8 @@ fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, bichinho: BichinhoVie
             vm.alterar(data) { it.comCopos(n) }
             if (n > dia.copos) pulos++
         }
+
+        if (data == ultimo && ("jejum" !in ajustes.ocultos || ajustes.jejum != null)) CartaoJejum(ajustes) { pulos++ }
 
         Cartao { Sono(dia.sono) { s -> vm.alterar(data) { it.copy(sono = s) } } }
 

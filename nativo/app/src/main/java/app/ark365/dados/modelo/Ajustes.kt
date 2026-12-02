@@ -8,6 +8,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
+import app.ark365.jejum.JejumAtivo
+import app.ark365.jejum.Jejuns
 import java.time.LocalDate
 
 /** O bichinho adotado. Fica nos ajustes, no mesmo formato do app atual ("pet"). */
@@ -57,6 +59,10 @@ data class Ajustes(
     val ocultos: Set<String> = emptySet(),
     /** Segundos de descanso entre as séries. */
     val descanso: Int = 90,
+    /** O jejum rodando agora, se tiver. */
+    val jejum: JejumAtivo? = null,
+    /** Horas do próximo jejum (a última escolha). */
+    val jejumHoras: Int = 16,
 ) {
     /** Dia do desafio (1 a 365) numa data. Antes do início dá 0 ou menos. */
     fun diaNumero(data: LocalDate): Int = (data.toEpochDay() - inicio.toEpochDay()).toInt() + 1
@@ -77,6 +83,12 @@ data class Ajustes(
                 metaAgua = ((o["agua"] as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 8).coerceIn(1, 30),
                 ocultos = (o["ocultos"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty().toSet(),
                 descanso = ((o["rest"] as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 90).coerceIn(15, 600),
+                jejum = (o["jejum"] as? JsonObject)?.let { j ->
+                    val ini = (j["ini"] as? JsonPrimitive)?.doubleOrNull?.toLong() ?: 0L
+                    val h = (j["h"] as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 0
+                    if (ini > 1_000_000_000_000L && ini < 4_000_000_000_000L && h in Jejuns.OPCOES) JejumAtivo(ini, h) else null
+                },
+                jejumHoras = ((o["jejumH"] as? JsonPrimitive)?.doubleOrNull?.toInt())?.takeIf { it in Jejuns.OPCOES } ?: 16,
             )
         }
     }

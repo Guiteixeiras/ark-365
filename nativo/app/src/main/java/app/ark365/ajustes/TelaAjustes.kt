@@ -55,10 +55,15 @@ fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
         }
 
         Cartao {
-            Text("Bichinho e água", style = MaterialTheme.typography.titleLarge)
+            Text("Na aba Hoje", style = MaterialTheme.typography.titleLarge)
             Linha("Mostrar o bichinho", "Escondido, ele para de contar, e volta igual quando você mostrar de novo.") {
                 Switch(checked = "bichinho" !in ajustes.ocultos, onCheckedChange = { mostrar ->
                     repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - "bichinho" else ajustes.ocultos + "bichinho")
+                })
+            }
+            Linha("Jejum intermitente", "Cronômetro com aviso quando acaba.") {
+                Switch(checked = "jejum" !in ajustes.ocultos, onCheckedChange = { mostrar ->
+                    repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - "jejum" else ajustes.ocultos + "jejum")
                 })
             }
             Linha("Copos de água por dia", "Meta: ${ajustes.metaAgua}") {

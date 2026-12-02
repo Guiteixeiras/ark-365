@@ -91,6 +91,11 @@ private fun Principal(estado: EstadoApp.Pronto) {
     // um só bichinho pro app inteiro: ele também mantém o widget atualizado
     val bichinho: BichinhoViewModel = viewModel { BichinhoViewModel(app) }
     PedirNotificacaoUmaVez()
+    // o aviso de fim do jejum acompanha o jejum guardado (inclusive o que veio de um backup)
+    LaunchedEffect(estado.ajustes.jejum) {
+        val j = estado.ajustes.jejum
+        Lembretes.marcarJejum(app, j?.fim ?: 0L, j?.horas ?: 0)
+    }
     val nav = rememberNavController()
     val entrada by nav.currentBackStackEntryAsState()
     val destino = entrada?.destination
