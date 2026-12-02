@@ -24,3 +24,8 @@ node_modules/
 
 # configuração local do editor
 .claude/
+
+# backups fictícios dos testes do app novo (gerados por ferramentas/fixture-backup.mjs)
+!nativo/app/src/test/resources/*.ark
+!nativo/app/src/test/resources/*.zip
+!nativo/app/src/test/resources/*.json

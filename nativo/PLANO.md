@@ -1,0 +1,71 @@
+# Ark 365 nativo: plano
+
+O Ark 365 refeito do zero em Kotlin, como app Android de verdade. A versão atual (pasta `app/`) continua funcionando enquanto o novo é construído, e o novo importa o backup dela: nenhum dia se perde.
+
+## Princípios
+
+1. **O dia em um minuto.** Abrir, dar a nota, marcar o que fez, beber água, fechar. O resto é opcional.
+2. **Nada sai do celular.** O app não pede a permissão de internet. O Android impede qualquer conexão.
+3. **Cada coisa num lugar só.** Quatro abas e uma engrenagem. Configuração só nos Ajustes.
+4. **Esconder o que não usa.** Bichinho, jejum, treino e fotos podem ser desligados nos Ajustes.
+
+## O que entra na primeira versão
+
+| Aba | O que tem |
+|---|---|
+| **Hoje** | Bichinho, nota do dia (1 a 5), hábitos, água, sono, jejum (quando estiver rodando) e o botão **Escrever o dia** |
+| **Ano** | Os 365 quadradinhos pintados pela nota, busca em tudo que foi escrito e "neste dia" |
+| **Treino** | Rotinas, séries com carga e repetições, timer de descanso, recordes e volume por semana |
+| **Progresso** | Relatórios, metas com passos, memórias (marcos, dias marcantes, galeria), cartas pro futuro e revisão da semana |
+| **Engrenagem** | Dia 1, hábitos, metas de água e sono, lembretes, digital ou PIN, backup, mostrar e esconder, bichinho |
+
+**Escrever o dia** abre uma tela própria: sentimentos, coisas boas e ruins com o porquê, melhor momento, pergunta do dia, o que ajudou, o que não curti, anotação livre, fotos, peso e "dia marcante".
+
+## O que fica de fora, por enquanto
+
+Comida com calorias (tabela TACO), código de barras, placar com amigos e análise com IA. Podem voltar numa versão depois, se fizerem falta.
+
+## Bichinho
+
+- **Criaturas originais** desenhadas em pixel art, com expressões, crescimento (filhote, jovem, adulto, lendário) e acessórios: uma salamandra de fogo, um cavaleirinho de elmo e a foca. São criações próprias, sem copiar personagem de ninguém.
+- **Imagem sua:** nos Ajustes, dá pra escolher uma imagem do celular como bichinho. O app dá vida a ela (respira, pula quando você registra, fica pálida quando doente, dorme à noite, usa acessórios). Ela fica só no celular e no seu backup, nunca no repositório.
+- **Do que ele precisa:** água, sono, treino e o registro do dia. Sem comida com calorias, a barra de comida sai.
+- **Doença:** dois dias seguidos com pouco cuidado e ele adoece; sara com dois dias bem cuidados.
+- **Widget** na tela inicial e **lembretes** de água, que tocam com o app fechado.
+
+## Privacidade
+
+| Decisão | Efeito |
+|---|---|
+| Sem permissão `INTERNET` | O Android não deixa o app se conectar a nada |
+| `allowBackup=false` e regras de extração | Nada vai pro backup do Google nem pra outro celular |
+| `BiometricPrompt` e `FLAG_SECURE` | Digital ou PIN pra abrir; tela escondida nos recentes e em prints |
+| Teclado sem aprendizado | Os campos pedem ao teclado pra não aprender o que você escreve |
+| Fotos reduzidas e sem localização | Guardadas só na área privada do app |
+| Backup com senha | AES-256-GCM, chave por PBKDF2 com 600 mil iterações, no mesmo formato `.ark` da versão atual |
+
+## Dados
+
+- **Banco:** Room (SQLite) na área privada do app, que o Android já guarda criptografada.
+- **Importar:** lê o backup da versão atual (`.ark` com senha, `.zip` com fotos, ou o texto `{desafio365:3, ...}`). Os campos de comida com calorias vêm junto e ficam guardados, mesmo sem tela por enquanto.
+- **Exportar:** gera o mesmo formato, então os dados podem ir e voltar entre as duas versões.
+
+## Tecnologia
+
+- **Kotlin** com **Jetpack Compose** e Material 3, num tema próprio (roxo `#6324d6`, laranja `#ff6a1a`, fonte Archivo, claro e escuro).
+- **Room** pro banco, **DataStore** pros ajustes, **AlarmManager** pros lembretes, **Glance** pro widget, **BiometricPrompt** pra trava.
+- Código dividido por assunto: `hoje`, `diario`, `ano`, `treino`, `progresso`, `bichinho`, `ajustes`, `dados`, `backup`. Cada tela tem um `ViewModel`; as regras (cuidado do bichinho, relatórios, importação) ficam em Kotlin puro, com testes.
+- Compila pela linha de comando com Gradle. O Android Studio é opcional, só pra quem quiser abrir o projeto.
+
+## Etapas
+
+Cada etapa termina num APK pra testar no celular.
+
+1. **Base:** projeto, tema, navegação, banco e importação do backup atual.
+2. **Hoje e Escrever o dia**, com fotos.
+3. **Ano:** quadradinhos, busca e "neste dia".
+4. **Bichinho:** criaturas, imagem própria, widget e lembretes.
+5. **Treino.**
+6. **Água e jejum.**
+7. **Progresso:** relatórios, metas, memórias, cartas e revisão da semana.
+8. **Acabamento:** trava, backup automático numa pasta, esconder o que não usa, exportar.

@@ -72,6 +72,20 @@ A **análise com IA** funciona sem chave e sem servidor, por copiar e colar: o a
 | `testes/` | Leitor de código de barras, bichinho, tabela de alimentos, servidor, criptografia, adulteração, limites e a rede em Java |
 | `ferramentas/apk.mjs` | Gera e assina o APK |
 
+## Versão nativa em Kotlin (em construção)
+
+O app está sendo refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose, Room e nenhuma permissão de internet. O [plano](nativo/PLANO.md) diz o que entra, as telas e as etapas. Enquanto isso, a versão acima continua sendo a usada no dia a dia, e a nova importa o backup dela.
+
+- **Etapa 1 (pronta):** projeto, tema, as quatro abas, banco e importação dos três formatos de backup do app atual.
+- O backup com senha foi reescrito em Kotlin (AES-256-GCM em pedaços, PBKDF2 feito à mão pra tratar acentos igual ao navegador). Os testes abrem arquivos gerados pelo **próprio código do app atual** (`ferramentas/fixture-backup.mjs`), então os dois lados ficam presos ao mesmo formato.
+
+```
+cd nativo
+./gradlew testDebugUnitTest assembleRelease
+```
+
+Precisa do JDK 17 ou mais novo e do Android SDK (platform 37.2 e build-tools 36) indicado em `nativo/local.properties`. Ícones de traço do [Tabler Icons](https://tabler.io/icons) (MIT).
+
 ## Rodar
 
 No navegador:

@@ -1,0 +1,148 @@
+package app.ark365.ui
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import app.ark365.ArkApplication
+import app.ark365.R
+import app.ark365.ajustes.TelaAjustes
+import app.ark365.ano.TelaAno
+import app.ark365.hoje.TelaHoje
+import app.ark365.inicio.TelaBoasVindas
+import app.ark365.progresso.TelaProgresso
+import app.ark365.treino.TelaTreino
+import app.ark365.ui.tema.LocalCoresArk
+import kotlinx.serialization.Serializable
+import java.time.LocalDate
+import kotlin.reflect.KClass
+
+@Serializable object RotaHoje
+@Serializable object RotaAno
+@Serializable object RotaTreino
+@Serializable object RotaProgresso
+@Serializable object RotaAjustes
+
+/** As quatro abas da barra de baixo. A engrenagem fica no topo, fora da barra. */
+private enum class Aba(val rota: Any, val classe: KClass<*>, val nome: String, @DrawableRes val icone: Int) {
+    Hoje(RotaHoje, RotaHoje::class, "Hoje", R.drawable.ic_hoje),
+    Ano(RotaAno, RotaAno::class, "Ano", R.drawable.ic_ano),
+    Treino(RotaTreino, RotaTreino::class, "Treino", R.drawable.ic_treino),
+    Progresso(RotaProgresso, RotaProgresso::class, "Progresso", R.drawable.ic_progresso),
+}
+
+@Composable
+fun ArkApp() {
+    val app = LocalContext.current.applicationContext as ArkApplication
+    val vm: PrincipalViewModel = viewModel { PrincipalViewModel(app.repositorio) }
+    val estado by vm.estado.collectAsStateWithLifecycle()
+
+    when (val e = estado) {
+        EstadoApp.Carregando -> Box(Modifier.fillMaxSize().background(LocalCoresArk.current.faixa))
+        EstadoApp.Novo -> TelaBoasVindas(onComecar = vm::comecar)
+        is EstadoApp.Pronto -> Principal(e, vm)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Principal(estado: EstadoApp.Pronto, vm: PrincipalViewModel) {
+    val nav = rememberNavController()
+    val entrada by nav.currentBackStackEntryAsState()
+    val destino = entrada?.destination
+    val abaAtual = Aba.entries.firstOrNull { aba -> destino?.hierarchy?.any { it.hasRoute(aba.classe) } == true }
+    val nosAjustes = destino?.hasRoute(RotaAjustes::class) == true
+    val cores = LocalCoresArk.current
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        when {
+                            nosAjustes -> "Ajustes"
+                            abaAtual == Aba.Hoje || abaAtual == null -> tituloDoDia(estado, LocalDate.now())
+                            else -> abaAtual.nome
+                        },
+                    )
+                },
+                navigationIcon = {
+                    if (nosAjustes) IconButton(onClick = { nav.popBackStack() }) {
+                        Icon(painterResource(R.drawable.ic_voltar), contentDescription = "Voltar")
+                    }
+                },
+                actions = {
+                    if (!nosAjustes) IconButton(onClick = { nav.navigate(RotaAjustes) { launchSingleTop = true } }) {
+                        Icon(painterResource(R.drawable.ic_ajustes), contentDescription = "Ajustes")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = cores.faixa, titleContentColor = cores.naFaixa,
+                    navigationIconContentColor = cores.naFaixa, actionIconContentColor = cores.naFaixa,
+                ),
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                Aba.entries.forEach { aba ->
+                    NavigationBarItem(
+                        selected = aba == abaAtual,
+                        onClick = {
+                            nav.navigate(aba.rota) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = { Icon(painterResource(aba.icone), contentDescription = null) },
+                        label = { Text(aba.nome) },
+                    )
+                }
+            }
+        },
+    ) { margem ->
+        NavHost(nav, startDestination = RotaHoje, modifier = Modifier.padding(margem)) {
+            composable<RotaHoje> {
+                val hoje by vm.hoje.collectAsStateWithLifecycle()
+                TelaHoje(estado.ajustes, estado.diasRegistrados, hoje)
+            }
+            composable<RotaAno> { TelaAno() }
+            composable<RotaTreino> { TelaTreino() }
+            composable<RotaProgresso> { TelaProgresso() }
+            composable<RotaAjustes> { TelaAjustes(estado.ajustes) }
+        }
+    }
+}
+
+private fun tituloDoDia(estado: EstadoApp.Pronto, hoje: LocalDate): String {
+    val n = estado.ajustes.diaNumero(hoje)
+    return when {
+        n < 1 -> "Começa em breve"
+        n > 365 -> "Desafio concluído"
+        else -> "Dia $n de 365"
+    }
+}

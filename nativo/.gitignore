@@ -1,0 +1,6 @@
+# gerados pelo Gradle
+build/
+.gradle/
+.kotlin/
+# caminho do SDK neste computador
+local.properties
