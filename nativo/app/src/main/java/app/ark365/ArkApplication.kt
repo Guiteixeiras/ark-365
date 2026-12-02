@@ -3,6 +3,7 @@ package app.ark365
 import android.app.Application
 import app.ark365.dados.Repositorio
 import app.ark365.dados.banco.ArkBanco
+import app.ark365.lembretes.Lembretes
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -13,5 +14,6 @@ class ArkApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         repositorio.escopo.launch { repositorio.limparFotosSoltas() }
+        Lembretes.agendar(this)
     }
 }

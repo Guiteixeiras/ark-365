@@ -3,7 +3,11 @@ package app.ark365.dados.modelo
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
 
 /**
  * Um dia do desafio. Os nomes no JSON são os mesmos do app atual (versão web),
@@ -36,6 +40,23 @@ data class Dia(
             anotacao.isNotEmpty() || sentimentos.isNotEmpty() || fotos.isNotEmpty() || sono != null || peso != null ||
             melhorMomento.isNotEmpty() || resposta.isNotEmpty() || marcante || habitos.values.any { it } ||
             treino != null || comida != null
+
+    /** Copos de água. Ficam dentro da comida, como no app atual ("c": {"a": 3}), pra o backup ser o mesmo. */
+    val copos: Int get() = (comida?.get("a") as? JsonPrimitive)?.intOrNull ?: 0
+
+    fun comCopos(n: Int): Dia {
+        val temRefeicao = (comida?.get("m") as? JsonObject)?.values?.any { (it as? JsonArray)?.isNotEmpty() == true } == true
+        val nova = if (n <= 0 && !temRefeicao) null else buildJsonObject {
+            comida?.forEach { (k, v) -> if (k != "a") put(k, v) }
+            put("a", JsonPrimitive(n.coerceIn(0, 40)))
+        }
+        return copy(comida = nova)
+    }
+
+    /** Escreveu alguma coisa sobre o dia (é o que deixa o bichinho alegre). */
+    val escreveu: Boolean
+        get() = boas.isNotEmpty() || ruins.isNotEmpty() || ajudou.isNotEmpty() || naoCurti.isNotEmpty() || anotacao.isNotEmpty() ||
+            sentimentos.isNotEmpty() || fotos.isNotEmpty() || melhorMomento.isNotEmpty() || resposta.isNotEmpty() || marcante
 
     fun paraJson(): String = JSON.encodeToString(this)
 

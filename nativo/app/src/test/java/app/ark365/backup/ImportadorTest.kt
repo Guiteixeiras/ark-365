@@ -56,7 +56,7 @@ class ImportadorTest {
         assertEquals(LocalDate.parse("2026-11-01"), a.inicio)
         assertEquals(listOf("Academia", "Ler"), a.habitos)
         assertEquals(20, a.diaNumero(LocalDate.parse("2026-11-20")))
-        assertTrue(r.ajustes!!.containsKey("pet")) // o bichinho volta igual no backup
+        assertTrue(r.ajustes.containsKey("pet")) // o bichinho volta igual no backup
         assertTrue(listOf("goals", "extra.letters", "extra.jejuns", "extra.routines").all { it in r.documentos })
     }
 

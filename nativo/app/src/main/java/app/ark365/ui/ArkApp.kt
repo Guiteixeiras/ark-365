@@ -1,5 +1,10 @@
 package app.ark365.ui
 
+import android.Manifest
+import android.content.Context
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,9 +39,11 @@ import app.ark365.ArkApplication
 import app.ark365.R
 import app.ark365.ajustes.TelaAjustes
 import app.ark365.ano.TelaAno
+import app.ark365.bichinho.BichinhoViewModel
 import app.ark365.diario.TelaEscrever
 import app.ark365.hoje.TelaHoje
 import app.ark365.inicio.TelaBoasVindas
+import app.ark365.lembretes.Lembretes
 import app.ark365.progresso.TelaProgresso
 import app.ark365.treino.TelaTreino
 import app.ark365.ui.tema.LocalCoresArk
@@ -79,6 +87,10 @@ fun ArkApp() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Principal(estado: EstadoApp.Pronto) {
+    val app = LocalContext.current.applicationContext as ArkApplication
+    // um só bichinho pro app inteiro: ele também mantém o widget atualizado
+    val bichinho: BichinhoViewModel = viewModel { BichinhoViewModel(app) }
+    PedirNotificacaoUmaVez()
     val nav = rememberNavController()
     val entrada by nav.currentBackStackEntryAsState()
     val destino = entrada?.destination
@@ -140,7 +152,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
     ) { margem ->
         NavHost(nav, startDestination = RotaHoje, modifier = Modifier.padding(margem)) {
             composable<RotaHoje> {
-                TelaHoje(estado.ajustes, onEscrever = { nav.navigate(RotaEscrever(it.toString())) })
+                TelaHoje(estado.ajustes, bichinho = bichinho, onEscrever = { nav.navigate(RotaEscrever(it.toString())) })
             }
             composable<RotaEscrever> { e -> TelaEscrever(LocalDate.parse(e.toRoute<RotaEscrever>().data), estado.ajustes) }
             composable<RotaDia> { e ->
@@ -150,6 +162,20 @@ private fun Principal(estado: EstadoApp.Pronto) {
             composable<RotaTreino> { TelaTreino() }
             composable<RotaProgresso> { TelaProgresso() }
             composable<RotaAjustes> { TelaAjustes(estado.ajustes, estado.diasRegistrados) }
+        }
+    }
+}
+
+/** Na primeira vez, pede pra mostrar notificação (o lembrete das 21h já vem ligado). */
+@Composable
+private fun PedirNotificacaoUmaVez() {
+    val contexto = LocalContext.current
+    val pedir = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        val p = contexto.getSharedPreferences("lembretes", Context.MODE_PRIVATE)
+        if (Build.VERSION.SDK_INT >= 33 && Lembretes.config(contexto).diaLigado && !Lembretes.notificacoesLiberadas(contexto) && !p.getBoolean("pediu", false)) {
+            p.edit().putBoolean("pediu", true).apply()
+            pedir.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

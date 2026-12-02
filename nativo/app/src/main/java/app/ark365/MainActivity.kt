@@ -14,4 +14,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent { ArkTema { TecladoSemAprendizado { ArkApp() } } }
     }
+
+    // com o app aberto, os lembretes não aparecem
+    override fun onResume() {
+        super.onResume()
+        visivel = true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        visivel = false
+    }
+
+    companion object {
+        @Volatile var visivel = false
+    }
 }

@@ -4,11 +4,14 @@ import android.content.ContentResolver
 import android.net.Uri
 import app.ark365.backup.BackupLido
 import app.ark365.backup.Importador
+import app.ark365.bichinho.ImagemPropria
 import app.ark365.dados.banco.ArkBanco
 import app.ark365.dados.banco.DiaEntidade
 import app.ark365.dados.banco.DocumentoEntidade
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.dados.modelo.Dia
+import app.ark365.dados.modelo.JSON
+import app.ark365.dados.modelo.Pet
 import app.ark365.dados.modelo.dataValida
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +23,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.time.LocalDate
 
@@ -30,6 +39,7 @@ data class ResultadoImportacao(val dias: Int, val fotos: Int)
 class Repositorio(banco: ArkBanco, private val pastaFotos: File) {
     private val dao = banco.dao()
     val fotos = Fotos(pastaFotos)
+    val imagemPropria = ImagemPropria(File(pastaFotos.parentFile, "bichinho"))
 
     /**
      * Gravações que precisam terminar mesmo se a tela fechar (o texto digitado logo antes de sair,
@@ -89,6 +99,20 @@ class Repositorio(banco: ArkBanco, private val pastaFotos: File) {
             fotos.limparSoltas(usadas)
         }
     }
+
+    /** Muda um campo dos ajustes, guardando o resto do documento como está. */
+    suspend fun alterarAjustes(campo: String, valor: JsonElement) = trava.withLock {
+        withContext(Dispatchers.IO) {
+            val atual = dao.documento(AJUSTES)?.let { JSON.parseToJsonElement(it.conteudo).jsonObject } ?: return@withContext
+            dao.salvarDocumentos(listOf(DocumentoEntidade(AJUSTES, JsonObject(atual + (campo to valor)).toString())))
+        }
+    }
+
+    fun salvarPet(pet: Pet?) { escopo.launch { alterarAjustes("pet", pet?.paraJson() ?: JsonNull) } }
+
+    fun salvarMetaAgua(copos: Int) { escopo.launch { alterarAjustes("agua", JsonPrimitive(copos.coerceIn(1, 30))) } }
+
+    fun salvarOcultos(ocultos: Set<String>) { escopo.launch { alterarAjustes("ocultos", JsonArray(ocultos.sorted().map(::JsonPrimitive))) } }
 
     suspend fun comecar(inicio: LocalDate) = withContext(Dispatchers.IO) {
         dao.salvarDocumentos(listOf(DocumentoEntidade(AJUSTES, Importador.ajustesPadrao(inicio).toString())))

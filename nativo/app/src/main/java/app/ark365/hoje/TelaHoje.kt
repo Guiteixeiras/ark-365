@@ -23,6 +23,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.ark365.ArkApplication
+import app.ark365.bichinho.AdotarBichinho
+import app.ark365.bichinho.BichinhoViewModel
+import app.ark365.bichinho.CartaoAgua
+import app.ark365.bichinho.CartaoBichinho
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.dados.modelo.Dia
 import app.ark365.dados.modelo.NOTAS
@@ -51,7 +57,7 @@ import java.time.LocalDate
 
 /** O essencial do dia: nota, hábitos e sono. O resto fica em "Escrever o dia". */
 @Composable
-fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, onEscrever: (LocalDate) -> Unit) {
+fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, bichinho: BichinhoViewModel? = null, onEscrever: (LocalDate) -> Unit) {
     val hoje = remember { LocalDate.now() }
     if (hoje < ajustes.inicio) {
         Pagina {
@@ -68,14 +74,16 @@ fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, onEscrever: (LocalDat
     val data by vm.data.collectAsStateWithLifecycle()
     val carregado by vm.dia.collectAsStateWithLifecycle()
     val dia = carregado?.takeIf { it.data == data }?.dia
+    var pulos by remember { mutableIntStateOf(0) } // o bichinho pula quando você cuida dele
 
     Pagina {
         NavegadorDeDias(data, ajustes, podeVoltar = data > ajustes.inicio, podeAvancar = data < ultimo, onIr = vm::irPara)
         if (dia == null) return@Pagina
+        if (bichinho != null && data == ultimo) Bichinho(ajustes, bichinho, pulos)
 
         Cartao {
             Text("Como foi o dia?", style = MaterialTheme.typography.titleLarge)
-            SeletorDeNota(dia.nota) { n -> vm.alterar(data) { it.copy(nota = if (it.nota == n) 0 else n) } }
+            SeletorDeNota(dia.nota) { n -> vm.alterar(data) { it.copy(nota = if (it.nota == n) 0 else n) }; if (dia.nota != n) pulos++ }
         }
 
         if (ajustes.habitos.isNotEmpty()) Cartao {
@@ -90,6 +98,11 @@ fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, onEscrever: (LocalDat
             }
         }
 
+        CartaoAgua(dia.copos, ajustes.metaAgua) { n ->
+            vm.alterar(data) { it.comCopos(n) }
+            if (n > dia.copos) pulos++
+        }
+
         Cartao { Sono(dia.sono) { s -> vm.alterar(data) { it.copy(sono = s) } } }
 
         Cartao {
@@ -97,6 +110,18 @@ fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, onEscrever: (LocalDat
             Text(resumo(dia), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = { onEscrever(data) }, modifier = Modifier.fillMaxWidth()) { Text(if (temEscrita(dia)) "Continuar escrevendo" else "Escrever") }
         }
+    }
+}
+
+@Composable
+private fun Bichinho(ajustes: Ajustes, bichinho: BichinhoViewModel, pulos: Int) {
+    val vista by bichinho.vista.collectAsStateWithLifecycle()
+    val imagem by bichinho.imagem.collectAsStateWithLifecycle()
+    val v = vista ?: return
+    when {
+        v.oculto -> Unit
+        v.pet == null -> AdotarBichinho(ajustes, bichinho)
+        else -> CartaoBichinho(v, imagem, pulos, bichinho)
     }
 }
 

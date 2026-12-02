@@ -64,8 +64,8 @@ Cada etapa termina num APK pra testar no celular.
 1. **Base:** projeto, tema, navegação, banco e importação do backup atual.
 2. **Hoje e Escrever o dia**, com fotos.
 3. **Ano:** quadradinhos, busca e "neste dia".
-4. **Bichinho:** criaturas, imagem própria, widget e lembretes.
+4. **Bichinho:** criaturas, imagem própria, água, widget e lembretes.
 5. **Treino.**
-6. **Água e jejum.**
+6. **Jejum.**
 7. **Progresso:** relatórios, metas, memórias, cartas e revisão da semana.
 8. **Acabamento:** trava, backup automático numa pasta, esconder o que não usa, exportar.
