@@ -63,6 +63,8 @@ data class Ajustes(
     val jejum: JejumAtivo? = null,
     /** Horas do próximo jejum (a última escolha). */
     val jejumHoras: Int = 16,
+    /** Marcos (Dia 7, 30, 50...) que já foram mostrados. */
+    val vistos: Set<Int> = emptySet(),
 ) {
     /** Dia do desafio (1 a 365) numa data. Antes do início dá 0 ou menos. */
     fun diaNumero(data: LocalDate): Int = (data.toEpochDay() - inicio.toEpochDay()).toInt() + 1
@@ -88,6 +90,7 @@ data class Ajustes(
                     val h = (j["h"] as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 0
                     if (ini > 1_000_000_000_000L && ini < 4_000_000_000_000L && h in Jejuns.OPCOES) JejumAtivo(ini, h) else null
                 },
+                vistos = (o["seen"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull?.toInt() }.orEmpty().toSet(),
                 jejumHoras = ((o["jejumH"] as? JsonPrimitive)?.doubleOrNull?.toInt())?.takeIf { it in Jejuns.OPCOES } ?: 16,
             )
         }

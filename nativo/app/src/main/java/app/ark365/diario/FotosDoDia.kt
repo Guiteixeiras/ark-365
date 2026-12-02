@@ -110,7 +110,7 @@ fun FotosDoDia(
 }
 
 @Composable
-private fun Miniatura(id: String, fotos: Fotos, modifier: Modifier) {
+internal fun Miniatura(id: String, fotos: Fotos, modifier: Modifier) {
     val imagem by produceState<ImageBitmap?>(null, id) {
         value = withContext(Dispatchers.IO) { fotos.miniatura(id)?.asImageBitmap() }
     }

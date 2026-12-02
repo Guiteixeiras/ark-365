@@ -44,6 +44,7 @@ import app.ark365.diario.TelaEscrever
 import app.ark365.hoje.TelaHoje
 import app.ark365.inicio.TelaBoasVindas
 import app.ark365.lembretes.Lembretes
+import app.ark365.progresso.AvisosDoDia
 import app.ark365.progresso.TelaProgresso
 import app.ark365.treino.TelaTreino
 import app.ark365.ui.tema.LocalCoresArk
@@ -91,6 +92,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
     // um só bichinho pro app inteiro: ele também mantém o widget atualizado
     val bichinho: BichinhoViewModel = viewModel { BichinhoViewModel(app) }
     PedirNotificacaoUmaVez()
+    AvisosDoDia(estado.ajustes)
     // o aviso de fim do jejum acompanha o jejum guardado (inclusive o que veio de um backup)
     LaunchedEffect(estado.ajustes.jejum) {
         val j = estado.ajustes.jejum
@@ -165,7 +167,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
             }
             composable<RotaAno> { TelaAno(estado.ajustes, onAbrirDia = { nav.navigate(RotaDia(it.toString())) }) }
             composable<RotaTreino> { TelaTreino(estado.ajustes) }
-            composable<RotaProgresso> { TelaProgresso() }
+            composable<RotaProgresso> { TelaProgresso(estado.ajustes, onAbrirDia = { nav.navigate(RotaDia(it.toString())) }) }
             composable<RotaAjustes> { TelaAjustes(estado.ajustes, estado.diasRegistrados) }
         }
     }

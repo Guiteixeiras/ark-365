@@ -4,6 +4,7 @@ import app.ark365.dados.modelo.Dia
 import app.ark365.dados.modelo.Item
 import app.ark365.dados.modelo.SENTIMENTOS
 import app.ark365.dados.modelo.dataValida
+import app.ark365.progresso.Marcos
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -94,6 +95,8 @@ object Importador {
         put("start", JsonPrimitive(inicio.toString()))
         put("habits", JsonArray(listOf(JsonPrimitive("Academia"))))
         put("why", JsonPrimitive(""))
+        // quem começa com o Dia 1 no passado não recebe todos os marcos de uma vez
+        put("seen", JsonArray(Marcos.ate(inicio, LocalDate.now()).map { JsonPrimitive(it) }))
     }
 
     // ---------- conversões no jeito do JavaScript ----------

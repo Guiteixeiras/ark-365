@@ -12,7 +12,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,22 +49,21 @@ import app.ark365.backup.ImportarBackup
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.lembretes.ConfigLembretes
 import app.ark365.lembretes.Lembretes
+import app.ark365.ui.CampoSalvo
 import app.ark365.ui.Cartao
 import app.ark365.ui.Pagina
 import app.ark365.ui.porExtenso
+import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneOffset
 
 @Composable
 fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
     val app = LocalContext.current.applicationContext as ArkApplication
     val repositorio = app.repositorio
     Pagina {
-        Cartao {
-            Text("Seu desafio", style = MaterialTheme.typography.titleLarge)
-            Text("Dia 1: ${ajustes.inicio.porExtenso()}")
-            Text("Último dia: ${ajustes.fim.porExtenso()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("$diasRegistrados ${if (diasRegistrados == 1) "dia registrado" else "dias registrados"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        SeuDesafio(ajustes, diasRegistrados)
 
         Cartao {
             Text("Na aba Hoje", style = MaterialTheme.typography.titleLarge)
@@ -91,6 +102,60 @@ fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+/** Dia 1, o porquê e os hábitos de todo dia. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SeuDesafio(ajustes: Ajustes, diasRegistrados: Int) {
+    val repositorio = (LocalContext.current.applicationContext as ArkApplication).repositorio
+    var escolhendoInicio by remember { mutableStateOf(false) }
+    val novo = rememberTextFieldState()
+    Cartao {
+        Text("Seu desafio", style = MaterialTheme.typography.titleLarge)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Dia 1: ${ajustes.inicio.porExtenso()}")
+                Text("Último dia: ${ajustes.fim.porExtenso()} · $diasRegistrados ${if (diasRegistrados == 1) "dia registrado" else "dias registrados"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(onClick = { escolhendoInicio = true }) { Text("Mudar") }
+        }
+        CampoSalvo(ajustes.porque, repositorio::salvarPorque, rotulo = "Meu porquê", dica = "O motivo forte que vai te fazer voltar nos dias sem vontade", linhas = 2)
+        Text("Coisas pra marcar todo dia (a primeira vira o pontinho no ano)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ajustes.habitos.forEach { h ->
+                InputChip(selected = false, onClick = {}, label = { Text(h) }, trailingIcon = {
+                    Text("×", Modifier.clickable { if (ajustes.habitos.size > 1) repositorio.salvarHabitos(ajustes.habitos - h) })
+                })
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(state = novo, modifier = Modifier.weight(1f), placeholder = { Text("Ex.: Ler, Beber 2L de água") }, lineLimits = TextFieldLineLimits.SingleLine)
+            FilledTonalButton(onClick = {
+                val h = novo.text.toString().trim()
+                if (h.isNotEmpty() && h !in ajustes.habitos) repositorio.salvarHabitos(ajustes.habitos + h)
+                novo.clearText()
+            }) { Text("Adicionar") }
+        }
+    }
+    if (escolhendoInicio) {
+        val hoje = LocalDate.now()
+        val ate = hoje.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val estado = rememberDatePickerState(
+            initialSelectedDateMillis = ajustes.inicio.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates { override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= ate },
+        )
+        DatePickerDialog(
+            onDismissRequest = { escolhendoInicio = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    estado.selectedDateMillis?.let { repositorio.salvarInicio(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                    escolhendoInicio = false
+                }) { Text("Escolher") }
+            },
+            dismissButton = { TextButton(onClick = { escolhendoInicio = false }) { Text("Cancelar") } },
+        ) { DatePicker(estado) }
     }
 }
 

@@ -46,6 +46,10 @@ import app.ark365.bichinho.CartaoAgua
 import app.ark365.bichinho.CartaoBichinho
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.jejum.CartaoJejum
+import app.ark365.progresso.CartaoRevisao
+import app.ark365.progresso.Documentos
+import app.ark365.progresso.Revisao
+import kotlinx.coroutines.flow.map
 import app.ark365.dados.modelo.Dia
 import app.ark365.dados.modelo.NOTAS
 import app.ark365.ui.Cartao
@@ -81,6 +85,7 @@ fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, bichinho: BichinhoVie
         NavegadorDeDias(data, ajustes, podeVoltar = data > ajustes.inicio, podeAvancar = data < ultimo, onIr = vm::irPara)
         if (dia == null) return@Pagina
         if (bichinho != null && data == ultimo) Bichinho(ajustes, bichinho, pulos)
+        if (data == ultimo) RevisaoPendente(ajustes)
 
         Cartao {
             Text("Como foi o dia?", style = MaterialTheme.typography.titleLarge)
@@ -126,6 +131,17 @@ private fun Bichinho(ajustes: Ajustes, bichinho: BichinhoViewModel, pulos: Int) 
         v.pet == null -> AdotarBichinho(ajustes, bichinho)
         else -> CartaoBichinho(v, imagem, pulos, bichinho)
     }
+}
+
+/** Domingo, segunda e terça: o convite pra revisão da semana aparece aqui também. */
+@Composable
+private fun RevisaoPendente(ajustes: Ajustes) {
+    val repositorio = (LocalContext.current.applicationContext as ArkApplication).repositorio
+    val revisoes by remember { repositorio.documento(Documentos.REVISOES).map { Documentos.ler(it, Revisao.serializer()) } }.collectAsStateWithLifecycle(null)
+    val dias by repositorio.todosOsDias.collectAsStateWithLifecycle(null)
+    val r = revisoes ?: return
+    val d = dias ?: return
+    CartaoRevisao(ajustes, d, r, sempre = false) { repositorio.guardarDocumento(Documentos.REVISOES, Documentos.escrever(it, Revisao.serializer())) }
 }
 
 @Composable

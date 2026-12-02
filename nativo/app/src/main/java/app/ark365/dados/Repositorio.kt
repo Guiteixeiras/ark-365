@@ -138,6 +138,21 @@ class Repositorio(banco: ArkBanco, private val pastaFotos: File) {
         }
     }
 
+    fun marcarVistos(marcos: Set<Int>) { escopo.launch { alterarAjustes("seen", JsonArray(marcos.sorted().map { JsonPrimitive(it) })) } }
+
+    fun salvarHabitos(habitos: List<String>) { escopo.launch { alterarAjustes("habits", JsonArray(habitos.map(::JsonPrimitive))) } }
+
+    /** Muda o Dia 1. Os marcos até hoje contam como vistos, pra não aparecerem todos de uma vez. */
+    fun salvarInicio(inicio: LocalDate) {
+        escopo.launch {
+            val vistos = (ajustes.first()?.vistos.orEmpty() + app.ark365.progresso.Marcos.ate(inicio, LocalDate.now())).sorted()
+            alterarAjustes("start", JsonPrimitive(inicio.toString()))
+            alterarAjustes("seen", JsonArray(vistos.map { JsonPrimitive(it) }))
+        }
+    }
+
+    fun salvarPorque(texto: String) { escopo.launch { alterarAjustes("why", JsonPrimitive(texto)) } }
+
     fun salvarJejumHoras(horas: Int) { escopo.launch { alterarAjustes("jejumH", JsonPrimitive(horas)) } }
 
     fun salvarPet(pet: Pet?) { escopo.launch { alterarAjustes("pet", pet?.paraJson() ?: JsonNull) } }
