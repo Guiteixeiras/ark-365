@@ -1,48 +1,174 @@
 package app.ark365.hoje
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.ark365.ArkApplication
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.dados.modelo.Dia
 import app.ark365.dados.modelo.NOTAS
 import app.ark365.ui.Cartao
 import app.ark365.ui.Pagina
+import app.ark365.ui.comVirgula
+import app.ark365.ui.nomeDoDia
 import app.ark365.ui.porExtenso
 import app.ark365.ui.tema.LocalCoresArk
 import java.time.LocalDate
 
-/** Etapa 1: mostra que os dados chegaram. O registro do dia entra aqui na etapa 2. */
+/** O essencial do dia: nota, hábitos e sono. O resto fica em "Escrever o dia". */
 @Composable
-fun TelaHoje(ajustes: Ajustes, diasRegistrados: Int, hoje: Dia?) {
-    val cores = LocalCoresArk.current
-    Pagina {
-        Cartao {
-            Text(LocalDate.now().porExtenso(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Como foi o dia?", style = MaterialTheme.typography.titleLarge)
-            if (hoje != null && hoje.nota > 0) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(22.dp).background(cores.notas[hoje.nota], RoundedCornerShape(6.dp)))
-                    Text(NOTAS[hoje.nota], style = MaterialTheme.typography.titleMedium)
-                }
-            } else {
-                Text("Ainda sem nota hoje. O registro do dia chega na próxima versão.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+fun TelaHoje(ajustes: Ajustes, onEscrever: (LocalDate) -> Unit) {
+    val hoje = remember { LocalDate.now() }
+    if (hoje < ajustes.inicio) {
+        Pagina {
+            Cartao {
+                Text("Seu desafio começa ${ajustes.inicio.porExtenso()}", style = MaterialTheme.typography.titleLarge)
+                Text("Dá pra mudar o Dia 1 nos ajustes.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        return
+    }
+    val ultimo = minOf(hoje, ajustes.fim)
+    val app = LocalContext.current.applicationContext as ArkApplication
+    val vm: DiaViewModel = viewModel { DiaViewModel(app.repositorio, ultimo) }
+    val data by vm.data.collectAsStateWithLifecycle()
+    val carregado by vm.dia.collectAsStateWithLifecycle()
+    val dia = carregado?.takeIf { it.data == data }?.dia
+
+    Pagina {
+        NavegadorDeDias(data, ajustes, podeVoltar = data > ajustes.inicio, podeAvancar = data < ultimo, onIr = vm::irPara)
+        if (dia == null) return@Pagina
+
         Cartao {
-            Text("Seus dados", style = MaterialTheme.typography.titleLarge)
-            Text("$diasRegistrados ${if (diasRegistrados == 1) "dia registrado" else "dias registrados"}")
-            Text("Dia 1: ${ajustes.inicio.porExtenso()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (ajustes.habitos.isNotEmpty()) Text("Hábitos: ${ajustes.habitos.joinToString(", ")}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Como foi o dia?", style = MaterialTheme.typography.titleLarge)
+            SeletorDeNota(dia.nota) { n -> vm.alterar(data) { it.copy(nota = if (it.nota == n) 0 else n) } }
+        }
+
+        if (ajustes.habitos.isNotEmpty()) Cartao {
+            Text(if (data == hoje) "Fiz hoje" else "Fiz neste dia", style = MaterialTheme.typography.titleLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ajustes.habitos.forEach { h ->
+                    val feito = dia.habitos[h] == true
+                    FilterChip(selected = feito, onClick = {
+                        vm.alterar(data) { d -> d.copy(habitos = d.habitos + (h to !(d.habitos[h] == true))) }
+                    }, label = { Text(h) })
+                }
+            }
+        }
+
+        Cartao { Sono(dia.sono) { s -> vm.alterar(data) { it.copy(sono = s) } } }
+
+        Cartao {
+            Text("Escrever o dia", style = MaterialTheme.typography.titleLarge)
+            Text(resumo(dia), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = { onEscrever(data) }, modifier = Modifier.fillMaxWidth()) { Text(if (temEscrita(dia)) "Continuar escrevendo" else "Escrever") }
         }
     }
+}
+
+@Composable
+private fun NavegadorDeDias(data: LocalDate, ajustes: Ajustes, podeVoltar: Boolean, podeAvancar: Boolean, onIr: (LocalDate) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedIconButton(onClick = { onIr(data.minusDays(1)) }, enabled = podeVoltar) { Text("‹", style = MaterialTheme.typography.titleLarge) }
+        Column(Modifier.weight(1f)) {
+            Text(nomeDoDia(data), style = MaterialTheme.typography.headlineSmall)
+            Text("${data.porExtenso()} · Dia ${ajustes.diaNumero(data)} de 365", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
+        OutlinedIconButton(onClick = { onIr(data.plusDays(1)) }, enabled = podeAvancar) { Text("›", style = MaterialTheme.typography.titleLarge) }
+    }
+}
+
+/** Os cinco quadradinhos, com a cor que o dia vai ter no ano. Tocar de novo tira a nota. */
+@Composable
+private fun SeletorDeNota(nota: Int, onEscolher: (Int) -> Unit) {
+    val cores = LocalCoresArk.current
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (n in 1..5) {
+            val escolhida = nota == n
+            Surface(
+                onClick = { onEscolher(n) },
+                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton; selected = escolhida; contentDescription = NOTAS[n] },
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(if (escolhida) 2.dp else 1.dp, if (escolhida) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(Modifier.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(24.dp).background(cores.notas[n], RoundedCornerShape(7.dp)))
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        NOTAS[n], style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 1,
+                        fontWeight = if (escolhida) FontWeight.Bold else FontWeight.Normal,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Horas de sono de meia em meia hora, sem abrir o teclado. */
+@Composable
+private fun Sono(sono: Double?, onMudar: (Double?) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Sono", style = MaterialTheme.typography.titleLarge)
+            Text(if (sono == null) "Quantas horas você dormiu?" else "${sono.comVirgula()} horas", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        FilledTonalIconButton(onClick = { onMudar(sono?.let { if (it <= 0.5) null else it - 0.5 }) }, enabled = sono != null) {
+            Text("−", style = MaterialTheme.typography.titleLarge)
+        }
+        Spacer(Modifier.width(4.dp))
+        FilledTonalIconButton(onClick = { onMudar(if (sono == null) 7.0 else minOf(24.0, sono + 0.5)) }) {
+            Text("+", style = MaterialTheme.typography.titleLarge)
+        }
+    }
+}
+
+private fun temEscrita(d: Dia) = d.boas.isNotEmpty() || d.ruins.isNotEmpty() || d.sentimentos.isNotEmpty() || d.fotos.isNotEmpty() ||
+    d.anotacao.isNotEmpty() || d.melhorMomento.isNotEmpty() || d.resposta.isNotEmpty() || d.ajudou.isNotEmpty() ||
+    d.naoCurti.isNotEmpty() || d.peso != null || d.marcante
+
+private fun resumo(d: Dia): String {
+    val partes = buildList {
+        if (d.sentimentos.isNotEmpty()) add(if (d.sentimentos.size == 1) "1 sentimento" else "${d.sentimentos.size} sentimentos")
+        if (d.boas.isNotEmpty()) add(if (d.boas.size == 1) "1 coisa boa" else "${d.boas.size} coisas boas")
+        if (d.ruins.isNotEmpty()) add(if (d.ruins.size == 1) "1 coisa ruim" else "${d.ruins.size} coisas ruins")
+        if (d.fotos.isNotEmpty()) add(if (d.fotos.size == 1) "1 foto" else "${d.fotos.size} fotos")
+        if (d.anotacao.isNotEmpty() || d.melhorMomento.isNotEmpty() || d.resposta.isNotEmpty()) add("texto")
+        if (d.marcante) add("dia marcante")
+    }
+    return if (partes.isEmpty()) "Sentimentos, coisas boas e ruins, fotos, pergunta do dia e anotações." else partes.joinToString(" · ")
 }

@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.ark365.dados.Repositorio
 import app.ark365.dados.modelo.Ajustes
-import app.ark365.dados.modelo.Dia
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -24,8 +23,6 @@ class PrincipalViewModel(private val repositorio: Repositorio) : ViewModel() {
         if (ajustes == null) EstadoApp.Novo else EstadoApp.Pronto(ajustes, dias)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoApp.Carregando)
 
-    val hoje: StateFlow<Dia?> = repositorio.dia(LocalDate.now())
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun comecar(inicio: LocalDate) {
         viewModelScope.launch { repositorio.comecar(inicio) }

@@ -25,6 +25,13 @@ private val DATA_LONGA = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", PT
 
 fun LocalDate.porExtenso(): String = format(DATA_LONGA)
 
+/** "Hoje", "Ontem" ou o dia da semana ("Domingo"). */
+fun nomeDoDia(data: LocalDate, hoje: LocalDate = LocalDate.now()): String = when (data) {
+    hoje -> "Hoje"
+    hoje.minusDays(1) -> "Ontem"
+    else -> data.format(DateTimeFormatter.ofPattern("EEEE", PT)).replaceFirstChar { it.uppercase() }
+}
+
 /** Uma tela que rola, com o espaçamento padrão do app. */
 @Composable
 fun Pagina(conteudo: @Composable ColumnScope.() -> Unit) {

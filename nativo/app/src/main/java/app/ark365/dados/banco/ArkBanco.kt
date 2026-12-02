@@ -47,6 +47,16 @@ abstract class ArkDao {
     @Query("SELECT * FROM dia WHERE data = :data")
     abstract fun observarDia(data: String): Flow<DiaEntidade?>
 
+    @Query("SELECT * FROM dia WHERE data = :data")
+    abstract suspend fun dia(data: String): DiaEntidade?
+
+    @Query("DELETE FROM dia WHERE data = :data")
+    abstract suspend fun apagarDia(data: String)
+
+    /** Só o JSON de cada dia: serve pra saber quais fotos ainda estão em uso. */
+    @Query("SELECT conteudo FROM dia")
+    abstract suspend fun conteudos(): List<String>
+
     @Query("SELECT COUNT(*) FROM dia")
     abstract fun observarQuantosDias(): Flow<Int>
 

@@ -28,10 +28,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import app.ark365.ArkApplication
 import app.ark365.R
 import app.ark365.ajustes.TelaAjustes
 import app.ark365.ano.TelaAno
+import app.ark365.diario.TelaEscrever
 import app.ark365.hoje.TelaHoje
 import app.ark365.inicio.TelaBoasVindas
 import app.ark365.progresso.TelaProgresso
@@ -46,6 +48,9 @@ import kotlin.reflect.KClass
 @Serializable object RotaTreino
 @Serializable object RotaProgresso
 @Serializable object RotaAjustes
+
+/** A tela cheia de escrever um dia ("2026-12-01"). */
+@Serializable data class RotaEscrever(val data: String)
 
 /** As quatro abas da barra de baixo. A engrenagem fica no topo, fora da barra. */
 private enum class Aba(val rota: Any, val classe: KClass<*>, val nome: String, @DrawableRes val icone: Int) {
@@ -64,18 +69,20 @@ fun ArkApp() {
     when (val e = estado) {
         EstadoApp.Carregando -> Box(Modifier.fillMaxSize().background(LocalCoresArk.current.faixa))
         EstadoApp.Novo -> TelaBoasVindas(onComecar = vm::comecar)
-        is EstadoApp.Pronto -> Principal(e, vm)
+        is EstadoApp.Pronto -> Principal(e)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Principal(estado: EstadoApp.Pronto, vm: PrincipalViewModel) {
+private fun Principal(estado: EstadoApp.Pronto) {
     val nav = rememberNavController()
     val entrada by nav.currentBackStackEntryAsState()
     val destino = entrada?.destination
     val abaAtual = Aba.entries.firstOrNull { aba -> destino?.hierarchy?.any { it.hasRoute(aba.classe) } == true }
     val nosAjustes = destino?.hasRoute(RotaAjustes::class) == true
+    val escrevendo = destino?.hasRoute(RotaEscrever::class) == true
+    val dentro = nosAjustes || escrevendo // telas que abrem por cima, com seta de voltar
     val cores = LocalCoresArk.current
 
     Scaffold(
@@ -85,18 +92,19 @@ private fun Principal(estado: EstadoApp.Pronto, vm: PrincipalViewModel) {
                     Text(
                         when {
                             nosAjustes -> "Ajustes"
+                            escrevendo -> entrada?.toRoute<RotaEscrever>()?.let { nomeDoDia(LocalDate.parse(it.data)) } ?: ""
                             abaAtual == Aba.Hoje || abaAtual == null -> tituloDoDia(estado, LocalDate.now())
                             else -> abaAtual.nome
                         },
                     )
                 },
                 navigationIcon = {
-                    if (nosAjustes) IconButton(onClick = { nav.popBackStack() }) {
+                    if (dentro) IconButton(onClick = { nav.popBackStack() }) {
                         Icon(painterResource(R.drawable.ic_voltar), contentDescription = "Voltar")
                     }
                 },
                 actions = {
-                    if (!nosAjustes) IconButton(onClick = { nav.navigate(RotaAjustes) { launchSingleTop = true } }) {
+                    if (!dentro) IconButton(onClick = { nav.navigate(RotaAjustes) { launchSingleTop = true } }) {
                         Icon(painterResource(R.drawable.ic_ajustes), contentDescription = "Ajustes")
                     }
                 },
@@ -107,7 +115,7 @@ private fun Principal(estado: EstadoApp.Pronto, vm: PrincipalViewModel) {
             )
         },
         bottomBar = {
-            NavigationBar {
+            if (!escrevendo) NavigationBar {
                 Aba.entries.forEach { aba ->
                     NavigationBarItem(
                         selected = aba == abaAtual,
@@ -127,13 +135,13 @@ private fun Principal(estado: EstadoApp.Pronto, vm: PrincipalViewModel) {
     ) { margem ->
         NavHost(nav, startDestination = RotaHoje, modifier = Modifier.padding(margem)) {
             composable<RotaHoje> {
-                val hoje by vm.hoje.collectAsStateWithLifecycle()
-                TelaHoje(estado.ajustes, estado.diasRegistrados, hoje)
+                TelaHoje(estado.ajustes, onEscrever = { nav.navigate(RotaEscrever(it.toString())) })
             }
+            composable<RotaEscrever> { e -> TelaEscrever(LocalDate.parse(e.toRoute<RotaEscrever>().data), estado.ajustes) }
             composable<RotaAno> { TelaAno() }
             composable<RotaTreino> { TelaTreino() }
             composable<RotaProgresso> { TelaProgresso() }
-            composable<RotaAjustes> { TelaAjustes(estado.ajustes) }
+            composable<RotaAjustes> { TelaAjustes(estado.ajustes, estado.diasRegistrados) }
         }
     }
 }

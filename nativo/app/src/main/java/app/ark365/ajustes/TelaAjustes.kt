@@ -10,12 +10,13 @@ import app.ark365.ui.Pagina
 import app.ark365.ui.porExtenso
 
 @Composable
-fun TelaAjustes(ajustes: Ajustes) {
+fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
     Pagina {
         Cartao {
             Text("Seu desafio", style = MaterialTheme.typography.titleLarge)
             Text("Dia 1: ${ajustes.inicio.porExtenso()}")
             Text("Último dia: ${ajustes.fim.porExtenso()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("$diasRegistrados ${if (diasRegistrados == 1) "dia registrado" else "dias registrados"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Cartao {
             Text("Backup", style = MaterialTheme.typography.titleLarge)
