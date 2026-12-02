@@ -57,6 +57,9 @@ abstract class ArkDao {
     @Query("SELECT conteudo FROM dia")
     abstract suspend fun conteudos(): List<String>
 
+    @Query("SELECT * FROM dia ORDER BY data")
+    abstract fun observarTodos(): Flow<List<DiaEntidade>>
+
     @Query("SELECT COUNT(*) FROM dia")
     abstract fun observarQuantosDias(): Flow<Int>
 

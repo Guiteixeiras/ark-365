@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -46,6 +47,11 @@ class Repositorio(banco: ArkBanco, private val pastaFotos: File) {
 
     /** O dia numa data. Dia sem registro vem vazio. */
     fun dia(data: LocalDate): Flow<Dia> = dao.observarDia(data.toString()).map { it?.let { e -> Dia.deJson(e.conteudo) } ?: Dia() }
+
+    /** Todos os dias registrados (no máximo 365, então cabe tudo na memória). */
+    val todosOsDias: Flow<Map<LocalDate, Dia>> = dao.observarTodos().map { lista ->
+        lista.mapNotNull { e -> dataValida(e.data)?.let { it to Dia.deJson(e.conteudo) } }.toMap()
+    }.flowOn(Dispatchers.Default)
 
     /** Muda um dia. Se ele ficar vazio, sai do banco. */
     suspend fun alterarDia(data: LocalDate, mudar: (Dia) -> Dia) = trava.withLock {

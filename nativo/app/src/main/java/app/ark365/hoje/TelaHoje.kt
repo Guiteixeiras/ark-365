@@ -51,7 +51,7 @@ import java.time.LocalDate
 
 /** O essencial do dia: nota, hábitos e sono. O resto fica em "Escrever o dia". */
 @Composable
-fun TelaHoje(ajustes: Ajustes, onEscrever: (LocalDate) -> Unit) {
+fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, onEscrever: (LocalDate) -> Unit) {
     val hoje = remember { LocalDate.now() }
     if (hoje < ajustes.inicio) {
         Pagina {
@@ -64,7 +64,7 @@ fun TelaHoje(ajustes: Ajustes, onEscrever: (LocalDate) -> Unit) {
     }
     val ultimo = minOf(hoje, ajustes.fim)
     val app = LocalContext.current.applicationContext as ArkApplication
-    val vm: DiaViewModel = viewModel { DiaViewModel(app.repositorio, ultimo) }
+    val vm: DiaViewModel = viewModel { DiaViewModel(app.repositorio, inicial?.coerceIn(ajustes.inicio, ultimo) ?: ultimo) }
     val data by vm.data.collectAsStateWithLifecycle()
     val carregado by vm.dia.collectAsStateWithLifecycle()
     val dia = carregado?.takeIf { it.data == data }?.dia

@@ -78,6 +78,7 @@ O app está sendo refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack
 
 - **Etapa 1 (pronta):** projeto, tema, as quatro abas, banco e importação dos três formatos de backup do app atual.
 - **Etapa 2 (pronta):** aba Hoje (nota, hábitos, sono e dias anteriores) e a tela Escrever o dia, com campos que se salvam sozinhos, fotos reduzidas e regravadas sem localização, e um pedido a todo teclado pra não aprender o que é digitado.
+- **Etapa 3 (pronta):** aba Ano com os quadradinhos pintados pela nota (do mês atual pra trás), busca sem acento em tudo que foi escrito, com o trecho marcado, e "neste dia".
 - O backup com senha foi reescrito em Kotlin (AES-256-GCM em pedaços, PBKDF2 feito à mão pra tratar acentos igual ao navegador). Os testes abrem arquivos gerados pelo **próprio código do app atual** (`ferramentas/fixture-backup.mjs`), então os dois lados ficam presos ao mesmo formato.
 
 ```

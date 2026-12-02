@@ -52,6 +52,9 @@ import kotlin.reflect.KClass
 /** A tela cheia de escrever um dia ("2026-12-01"). */
 @Serializable data class RotaEscrever(val data: String)
 
+/** Um dia aberto pelo ano ou pela busca: a mesma tela da aba Hoje, na data escolhida. */
+@Serializable data class RotaDia(val data: String)
+
 /** As quatro abas da barra de baixo. A engrenagem fica no topo, fora da barra. */
 private enum class Aba(val rota: Any, val classe: KClass<*>, val nome: String, @DrawableRes val icone: Int) {
     Hoje(RotaHoje, RotaHoje::class, "Hoje", R.drawable.ic_hoje),
@@ -82,7 +85,8 @@ private fun Principal(estado: EstadoApp.Pronto) {
     val abaAtual = Aba.entries.firstOrNull { aba -> destino?.hierarchy?.any { it.hasRoute(aba.classe) } == true }
     val nosAjustes = destino?.hasRoute(RotaAjustes::class) == true
     val escrevendo = destino?.hasRoute(RotaEscrever::class) == true
-    val dentro = nosAjustes || escrevendo // telas que abrem por cima, com seta de voltar
+    val noDia = destino?.hasRoute(RotaDia::class) == true
+    val dentro = nosAjustes || escrevendo || noDia // telas que abrem por cima, com seta de voltar
     val cores = LocalCoresArk.current
 
     Scaffold(
@@ -92,6 +96,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
                     Text(
                         when {
                             nosAjustes -> "Ajustes"
+                            noDia -> "Registro do dia"
                             escrevendo -> entrada?.toRoute<RotaEscrever>()?.let { nomeDoDia(LocalDate.parse(it.data)) } ?: ""
                             abaAtual == Aba.Hoje || abaAtual == null -> tituloDoDia(estado, LocalDate.now())
                             else -> abaAtual.nome
@@ -115,7 +120,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
             )
         },
         bottomBar = {
-            if (!escrevendo) NavigationBar {
+            if (!escrevendo && !noDia) NavigationBar {
                 Aba.entries.forEach { aba ->
                     NavigationBarItem(
                         selected = aba == abaAtual,
@@ -138,7 +143,10 @@ private fun Principal(estado: EstadoApp.Pronto) {
                 TelaHoje(estado.ajustes, onEscrever = { nav.navigate(RotaEscrever(it.toString())) })
             }
             composable<RotaEscrever> { e -> TelaEscrever(LocalDate.parse(e.toRoute<RotaEscrever>().data), estado.ajustes) }
-            composable<RotaAno> { TelaAno() }
+            composable<RotaDia> { e ->
+                TelaHoje(estado.ajustes, inicial = LocalDate.parse(e.toRoute<RotaDia>().data), onEscrever = { nav.navigate(RotaEscrever(it.toString())) })
+            }
+            composable<RotaAno> { TelaAno(estado.ajustes, onAbrirDia = { nav.navigate(RotaDia(it.toString())) }) }
             composable<RotaTreino> { TelaTreino() }
             composable<RotaProgresso> { TelaProgresso() }
             composable<RotaAjustes> { TelaAjustes(estado.ajustes, estado.diasRegistrados) }
