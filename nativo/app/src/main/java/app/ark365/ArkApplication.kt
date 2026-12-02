@@ -9,7 +9,7 @@ import java.io.File
 
 /** Guarda as peças que vivem enquanto o app está aberto. */
 class ArkApplication : Application() {
-    val repositorio: Repositorio by lazy { Repositorio(ArkBanco.abrir(this), File(filesDir, "fotos")) }
+    val repositorio: Repositorio by lazy { Repositorio(ArkBanco.abrir(this), File(filesDir, "fotos"), File(cacheDir, "backup")) }
 
     override fun onCreate() {
         super.onCreate()

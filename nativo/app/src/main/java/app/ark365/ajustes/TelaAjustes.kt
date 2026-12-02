@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.FilledTonalButton
@@ -45,7 +47,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.ark365.ArkApplication
+import app.ark365.MainActivity
+import app.ark365.Trava
+import app.ark365.backup.CartaoBackupAutomatico
 import app.ark365.backup.ImportarBackup
+import app.ark365.backup.SalvarBackup
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.lembretes.ConfigLembretes
 import app.ark365.lembretes.Lembretes
@@ -66,7 +72,7 @@ fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
         SeuDesafio(ajustes, diasRegistrados)
 
         Cartao {
-            Text("Na aba Hoje", style = MaterialTheme.typography.titleLarge)
+            Text("O que aparece", style = MaterialTheme.typography.titleLarge)
             Linha("Mostrar o bichinho", "Escondido, ele para de contar, e volta igual quando você mostrar de novo.") {
                 Switch(checked = "bichinho" !in ajustes.ocultos, onCheckedChange = { mostrar ->
                     repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - "bichinho" else ajustes.ocultos + "bichinho")
@@ -75,6 +81,11 @@ fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
             Linha("Jejum intermitente", "Cronômetro com aviso quando acaba.") {
                 Switch(checked = "jejum" !in ajustes.ocultos, onCheckedChange = { mostrar ->
                     repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - "jejum" else ajustes.ocultos + "jejum")
+                })
+            }
+            Linha("Aba Treino", "Escondida, os treinos guardados continuam no backup.") {
+                Switch(checked = "treino" !in ajustes.ocultos, onCheckedChange = { mostrar ->
+                    repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - "treino" else ajustes.ocultos + "treino")
                 })
             }
             Linha("Copos de água por dia", "Meta: ${ajustes.metaAgua}") {
@@ -86,21 +97,20 @@ fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
 
         CartaoLembretes()
 
+        CartaoPrivacidade()
+
         Cartao {
             Text("Backup", style = MaterialTheme.typography.titleLarge)
+            SalvarBackup()
+            HorizontalDivider()
+            CartaoBackupAutomatico()
+            HorizontalDivider()
+            Text("Importar", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Traz os dias do app atual. Dias com a mesma data são trocados pelos do backup; o resto continua.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Traz um backup deste app ou do app atual. Dias com a mesma data são trocados pelos do backup; o resto continua.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             ImportarBackup()
-        }
-        Cartao {
-            Text("Privacidade", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "Este app não tem permissão de internet: o Android não deixa ele se conectar a nada. " +
-                    "Seus dados ficam só neste celular e não vão pro backup do Google.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
@@ -156,6 +166,36 @@ private fun SeuDesafio(ajustes: Ajustes, diasRegistrados: Int) {
             },
             dismissButton = { TextButton(onClick = { escolhendoInicio = false }) { Text("Cancelar") } },
         ) { DatePicker(estado) }
+    }
+}
+
+/** Trava com digital ou PIN, e o que o app faz (e não faz) com os dados. */
+@Composable
+private fun CartaoPrivacidade() {
+    val contexto = LocalContext.current
+    val atividade = LocalActivity.current as? MainActivity
+    var ligada by remember { mutableStateOf(Trava.ligada(contexto)) }
+    var aviso by remember { mutableStateOf<String?>(null) }
+    Cartao {
+        Text("Privacidade", style = MaterialTheme.typography.titleLarge)
+        Linha("Pedir digital ou PIN pra abrir", "Tranca ao abrir e depois de 30 segundos fora. O conteúdo some dos apps recentes e não sai em print.") {
+            Switch(checked = ligada, onCheckedChange = { sim ->
+                if (sim && !Trava.podeTrancar(contexto)) {
+                    aviso = "Seu celular está sem PIN ou senha. Cria um nas configurações do celular pra trava funcionar."
+                    return@Switch
+                }
+                Trava.ligar(contexto, sim)
+                ligada = sim
+                aviso = null
+                atividade?.aplicarSegredo()
+            })
+        }
+        aviso?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        Text(
+            "Este app não tem permissão de internet: o Android não deixa ele se conectar a nada. " +
+                "Seus dados ficam só neste celular e não vão pro backup do Google. O teclado é avisado pra não aprender o que você escreve.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

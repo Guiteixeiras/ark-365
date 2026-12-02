@@ -59,7 +59,7 @@ Comida com calorias (tabela TACO), código de barras, placar com amigos e análi
 
 ## Etapas
 
-Cada etapa termina num APK pra testar no celular.
+Cada etapa termina num APK pra testar no celular. As oito estão prontas; falta testar tudo no celular.
 
 1. **Base:** projeto, tema, navegação, banco e importação do backup atual.
 2. **Hoje e Escrever o dia**, com fotos.
@@ -69,3 +69,7 @@ Cada etapa termina num APK pra testar no celular.
 6. **Jejum.**
 7. **Progresso:** relatórios, metas, memórias, cartas e revisão da semana.
 8. **Acabamento:** trava, backup automático numa pasta, esconder o que não usa, exportar.
+
+## Trocar pro app novo
+
+Enquanto é testado, o app novo se chama "Ark 365 novo" (`app.ark365.nativo`) e fica ao lado do atual. Pra trocar de vez: salvar um backup no app atual, importar no novo e conferir; depois o app novo ganha o nome e o pacote definitivos (`app.ark365`), com a mesma chave, e instala por cima do atual.

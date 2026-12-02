@@ -39,7 +39,10 @@ import app.ark365.ArkApplication
 import app.ark365.R
 import app.ark365.ajustes.TelaAjustes
 import app.ark365.ano.TelaAno
+import app.ark365.backup.BackupAutomatico
 import app.ark365.bichinho.BichinhoViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import app.ark365.diario.TelaEscrever
 import app.ark365.hoje.TelaHoje
 import app.ark365.inicio.TelaBoasVindas
@@ -93,6 +96,13 @@ private fun Principal(estado: EstadoApp.Pronto) {
     val bichinho: BichinhoViewModel = viewModel { BichinhoViewModel(app) }
     PedirNotificacaoUmaVez()
     AvisosDoDia(estado.ajustes)
+    // backup automático: no máximo uma vez por semana, um pouco depois de abrir
+    LaunchedEffect(Unit) {
+        if (BackupAutomatico.devido(app, LocalDate.now())) app.repositorio.escopo.launch {
+            delay(15_000)
+            BackupAutomatico.fazer(app, app.repositorio)
+        }
+    }
     // o aviso de fim do jejum acompanha o jejum guardado (inclusive o que veio de um backup)
     LaunchedEffect(estado.ajustes.jejum) {
         val j = estado.ajustes.jejum
@@ -140,7 +150,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
         },
         bottomBar = {
             if (!escrevendo && !noDia) NavigationBar {
-                Aba.entries.forEach { aba ->
+                Aba.entries.filter { it != Aba.Treino || "treino" !in estado.ajustes.ocultos }.forEach { aba ->
                     NavigationBarItem(
                         selected = aba == abaAtual,
                         onClick = {

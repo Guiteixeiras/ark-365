@@ -72,7 +72,7 @@ A **análise com IA** funciona sem chave e sem servidor, por copiar e colar: o a
 | `testes/` | Leitor de código de barras, bichinho, tabela de alimentos, servidor, criptografia, adulteração, limites e a rede em Java |
 | `ferramentas/apk.mjs` | Gera e assina o APK |
 
-## Versão nativa em Kotlin (em construção)
+## Versão nativa em Kotlin
 
 O app está sendo refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose, Room e nenhuma permissão de internet. O [plano](nativo/PLANO.md) diz o que entra, as telas e as etapas. Enquanto isso, a versão acima continua sendo a usada no dia a dia, e a nova importa o backup dela.
 
@@ -83,8 +83,10 @@ O app está sendo refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack
 - **Etapa 5 (pronta):** treino com rotinas, séries (normal, aquecimento, drop set e até a falha), cardio em minutos e km, coluna "Anterior", sugestão de carga, recorde por 1RM estimado, timer de descanso que vibra e apita, séries por grupo na semana, quadro de recordes com a evolução e volume das últimas 8 semanas.
 - **Etapa 6 (pronta):** jejum intermitente de 12 a 20 horas, começando agora ou desde a última refeição, com cronômetro, aviso do celular quando acaba e histórico no mesmo formato do app atual.
 - **Etapa 7 (pronta):** aba Progresso com relatórios (nota por dia, motivos, sentimentos, sono, peso, dia da semana, hábitos, o que se repetiu, água e jejum), até seis recomendações calculadas no aparelho, metas com passos, prazo e hábito ligado, marcos com resumo, dias marcantes, galeria, cartas pro futuro e revisão da semana. Nos Ajustes: Dia 1, porquê e hábitos.
+- **Etapa 8 (pronta):** trava com digital ou PIN (tela escondida nos recentes e em prints), salvar backup com fotos (zip, ou .ark com senha), backup automático semanal numa pasta escolhida guardando os 4 mais novos, e esconder o bichinho, o jejum ou a aba Treino.
 
 <img src="docs/bichinhos-novos.png" width="480" alt="As quatro espécies e as expressões: normal, feliz, triste, dormindo e doente">
+- Os dois apps leem os backups um do outro: os testes do app novo abrem arquivos gerados pelo código do app atual, e `ferramentas/confere-backup-novo.mjs` abre com o código do app atual o backup que o app novo salva.
 - O backup com senha foi reescrito em Kotlin (AES-256-GCM em pedaços, PBKDF2 feito à mão pra tratar acentos igual ao navegador). Os testes abrem arquivos gerados pelo **próprio código do app atual** (`ferramentas/fixture-backup.mjs`), então os dois lados ficam presos ao mesmo formato.
 
 ```

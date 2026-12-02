@@ -38,7 +38,7 @@ import java.time.LocalDate
 data class ResultadoImportacao(val dias: Int, val fotos: Int)
 
 /** A única porta das telas pros dados: o banco e a pasta de fotos. */
-class Repositorio(banco: ArkBanco, private val pastaFotos: File) {
+class Repositorio(banco: ArkBanco, private val pastaFotos: File, private val pastaTemporaria: File) {
     private val dao = banco.dao()
     val fotos = Fotos(pastaFotos)
     val imagemPropria = ImagemPropria(File(pastaFotos.parentFile, "bichinho"))
@@ -160,6 +160,33 @@ class Repositorio(banco: ArkBanco, private val pastaFotos: File) {
     fun salvarMetaAgua(copos: Int) { escopo.launch { alterarAjustes("agua", JsonPrimitive(copos.coerceIn(1, 30))) } }
 
     fun salvarOcultos(ocultos: Set<String>) { escopo.launch { alterarAjustes("ocultos", JsonArray(ocultos.sorted().map(::JsonPrimitive))) } }
+
+    /**
+     * Escreve o backup completo em [saida]: zip com fotos, ou o arquivo .ark com senha.
+     * Mesmo formato do app atual. Devolve quantos dias foram.
+     */
+    suspend fun exportar(saida: java.io.OutputStream, senha: String?): Int = withContext(Dispatchers.IO) {
+        val (json, fotosDoZip, n) = trava.withLock {
+            val ajustes = dao.documento(AJUSTES)?.let { JSON.parseToJsonElement(it.conteudo).jsonObject } ?: throw IllegalStateException("sem desafio")
+            val dias = dao.todos().mapNotNull { e -> dataValida(e.data)?.let { it to Dia.deJson(e.conteudo) } }.toMap()
+            val chaves = listOf("goals") + listOf("routines", "reviews", "letters", "exmeta", "alimentos", "jejuns").map { "extra.$it" }
+            val docs = chaves.mapNotNull { k -> dao.documento(k)?.let { d -> runCatching { k to JSON.parseToJsonElement(d.conteudo) }.getOrNull() } }.toMap()
+            Triple(app.ark365.backup.Exportador.json(ajustes, dias, docs), app.ark365.backup.Exportador.fotos(dias, fotos::arquivo), dias.size)
+        }
+        if (senha.isNullOrEmpty()) app.ark365.backup.Exportador.zip(saida, json, fotosDoZip)
+        else {
+            pastaTemporaria.mkdirs()
+            val zip = File(pastaTemporaria, "backup-${System.nanoTime()}.zip")
+            try {
+                zip.outputStream().use { app.ark365.backup.Exportador.zip(it, json, fotosDoZip) }
+                zip.inputStream().use { app.ark365.backup.Cofre.trancar(it, saida, senha) }
+            } finally {
+                zip.delete()
+            }
+        }
+        saida.flush()
+        n
+    }
 
     suspend fun comecar(inicio: LocalDate) = withContext(Dispatchers.IO) {
         dao.salvarDocumentos(listOf(DocumentoEntidade(AJUSTES, Importador.ajustesPadrao(inicio).toString())))

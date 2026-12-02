@@ -21,8 +21,8 @@ android {
         applicationId = "app.ark365.nativo"
         minSdk = 30
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7 (etapa 7)"
+        versionCode = 8
+        versionName = "1.0 (etapa 8)"
     }
 
     signingConfigs {
