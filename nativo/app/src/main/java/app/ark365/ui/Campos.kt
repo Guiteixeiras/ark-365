@@ -3,6 +3,7 @@ package app.ark365.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -34,10 +35,24 @@ fun CampoSalvo(
     linhas: Int = 1,
     teclado: KeyboardOptions = KeyboardOptions.Default,
 ) {
+    val estado = estadoSalvo(valor, onSalvar)
+    OutlinedTextField(
+        state = estado,
+        modifier = modifier.fillMaxWidth(),
+        label = rotulo?.let { { Text(it) } },
+        placeholder = dica?.let { { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        lineLimits = if (linhas <= 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = linhas),
+        keyboardOptions = teclado,
+    )
+}
+
+/** O estado de um campo que se salva sozinho (meio segundo depois de parar e ao sair da tela). */
+@OptIn(FlowPreview::class)
+@Composable
+fun estadoSalvo(valor: String, onSalvar: (String) -> Unit): TextFieldState {
     val estado = rememberTextFieldState(valor)
     val salvo = remember { mutableStateOf(valor) }
     val salvar by rememberUpdatedState(onSalvar)
-
     LaunchedEffect(estado) {
         snapshotFlow { estado.text.toString() }.debounce(500).collect { texto ->
             if (texto != salvo.value) { salvo.value = texto; salvar(texto) }
@@ -49,15 +64,7 @@ fun CampoSalvo(
             if (texto != salvo.value) { salvo.value = texto; salvar(texto) }
         }
     }
-
-    OutlinedTextField(
-        state = estado,
-        modifier = modifier.fillMaxWidth(),
-        label = rotulo?.let { { Text(it) } },
-        placeholder = dica?.let { { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-        lineLimits = if (linhas <= 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = linhas),
-        keyboardOptions = teclado,
-    )
+    return estado
 }
 
 /** "7,5" ou "7.5" vira 7.5; fora do intervalo vira null (como no app atual, com uma casa decimal). */

@@ -55,6 +55,8 @@ data class Ajustes(
     val metaAgua: Int = 8,
     /** O que a pessoa escondeu ("bichinho", "jejum", ...), como no app atual. */
     val ocultos: Set<String> = emptySet(),
+    /** Segundos de descanso entre as séries. */
+    val descanso: Int = 90,
 ) {
     /** Dia do desafio (1 a 365) numa data. Antes do início dá 0 ou menos. */
     fun diaNumero(data: LocalDate): Int = (data.toEpochDay() - inicio.toEpochDay()).toInt() + 1
@@ -74,6 +76,7 @@ data class Ajustes(
                 pet = Pet.de(o["pet"] as? JsonObject),
                 metaAgua = ((o["agua"] as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 8).coerceIn(1, 30),
                 ocultos = (o["ocultos"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty().toSet(),
+                descanso = ((o["rest"] as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 90).coerceIn(15, 600),
             )
         }
     }

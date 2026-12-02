@@ -108,6 +108,16 @@ class Repositorio(banco: ArkBanco, private val pastaFotos: File) {
         }
     }
 
+    /** Um documento (rotinas, informações dos exercícios, metas...) como JSON, ou null. */
+    fun documento(chave: String): Flow<JsonElement?> =
+        dao.observarDocumento(chave).map { e -> e?.let { runCatching { JSON.parseToJsonElement(it.conteudo) }.getOrNull() } }
+
+    fun guardarDocumento(chave: String, valor: JsonElement) {
+        escopo.launch { trava.withLock { dao.salvarDocumentos(listOf(DocumentoEntidade(chave, valor.toString()))) } }
+    }
+
+    fun salvarDescanso(segundos: Int) { escopo.launch { alterarAjustes("rest", JsonPrimitive(segundos.coerceIn(15, 600))) } }
+
     fun salvarPet(pet: Pet?) { escopo.launch { alterarAjustes("pet", pet?.paraJson() ?: JsonNull) } }
 
     fun salvarMetaAgua(copos: Int) { escopo.launch { alterarAjustes("agua", JsonPrimitive(copos.coerceIn(1, 30))) } }
