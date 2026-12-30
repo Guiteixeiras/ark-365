@@ -89,6 +89,9 @@ O app foi refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose
 
 <img src="docs/manha.png" width="560" alt="A Brasinha acendendo: apagada, e com um a cinco passos da manhã">
 - **Me anima (pronto):** um botão no alto das abas pra quando falta gás. O bichinho acende na hora e mostra uma faísca por vez, tirada do que a própria pessoa registrou: o porquê dela, fotos e momentos de dias bons, o que ajudou, o quanto já andou e as vezes em que um dia ruim virou um dia bom. Frases curtas só completam, principalmente no começo. Embaixo, uma coisa pequena pra fazer na hora. Tudo é montado no aparelho.
+- **Caminho (pronto):** o ano como uma trilha, na aba Ano. Cada dia registrado é um passo, da cor da nota; num dia sem registro o bichinho acampa e espera, e nada volta pro zero. São 12 paisagens, da Clareira ao Topo, com uma fogueira a cada 25 passos que guarda os melhores momentos e fotos daquele trecho. As 12 cabem em 300 passos, então o ano tem 65 dias de folga. O mapa inteiro é pixel art desenhada por código (Kotlin puro, sem imagem pronta) e escurece de noite, menos em volta do fogo.
+
+<img src="docs/caminho.png" width="640" alt="A trilha do ano em quatro pedaços, da Clareira ao Topo, com a Brasinha no meio do caminho">
 
 <img src="docs/bichinhos-novos.png" width="480" alt="As quatro espécies e as expressões: normal, feliz, triste, dormindo e doente">
 

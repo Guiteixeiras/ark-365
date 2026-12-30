@@ -1,5 +1,6 @@
 package app.ark365.ano
 
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,14 +22,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,11 +51,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.ark365.ArkApplication
+import app.ark365.bichinho.BichinhoViewModel
+import app.ark365.caminho.TelaCaminho
 import app.ark365.dados.Repositorio
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.dados.modelo.Dia
@@ -86,12 +97,33 @@ class AnoViewModel(repositorio: Repositorio) : ViewModel() {
 private val MES = DateTimeFormatter.ofPattern("MMMM 'de' yyyy", Locale.forLanguageTag("pt-BR"))
 private val SEMANA = listOf("S", "T", "Q", "Q", "S", "S", "D")
 
-/** O ano em quadradinhos, do mês atual pra trás, com a busca e o "neste dia" em cima. */
+/** O mesmo ano de dois jeitos: a trilha e os quadradinhos. A aba abre no último que a pessoa usou. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TelaAno(ajustes: Ajustes, onAbrirDia: (LocalDate) -> Unit) {
+fun TelaAno(ajustes: Ajustes, bichinho: BichinhoViewModel, onAbrirDia: (LocalDate) -> Unit) {
     val app = LocalContext.current.applicationContext as ArkApplication
     val vm: AnoViewModel = viewModel { AnoViewModel(app.repositorio) }
     val dias by vm.dias.collectAsStateWithLifecycle()
+    val pref = remember { app.getSharedPreferences("ano", Context.MODE_PRIVATE) }
+    var trilha by rememberSaveable { mutableStateOf(pref.getBoolean("trilha", true)) }
+
+    Column(Modifier.fillMaxSize()) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+            listOf("Caminho" to true, "Quadradinhos" to false).forEachIndexed { i, (nome, valor) ->
+                SegmentedButton(
+                    selected = trilha == valor, onClick = { trilha = valor; pref.edit { putBoolean("trilha", valor) } },
+                    shape = SegmentedButtonDefaults.itemShape(i, 2),
+                ) { Text(nome) }
+            }
+        }
+        val todos = dias ?: return@Column
+        if (trilha) TelaCaminho(ajustes, todos, bichinho, onAbrirDia) else Quadradinhos(ajustes, todos, vm, onAbrirDia)
+    }
+}
+
+/** O ano em quadradinhos, do mês atual pra trás, com a busca e o "neste dia" em cima. */
+@Composable
+private fun Quadradinhos(ajustes: Ajustes, todos: Map<LocalDate, Dia>, vm: AnoViewModel, onAbrirDia: (LocalDate) -> Unit) {
     val achados by vm.achados.collectAsStateWithLifecycle()
     val busca = rememberTextFieldState()
     LaunchedEffect(busca) { snapshotFlow { busca.text.toString() }.collect { vm.termo.value = it } }
@@ -99,7 +131,6 @@ fun TelaAno(ajustes: Ajustes, onAbrirDia: (LocalDate) -> Unit) {
     val hoje = hojeAoVoltar()
     val meses = remember(ajustes.inicio, ajustes.fim, hoje) { Ano.meses(ajustes.inicio, minOf(ajustes.fim, maxOf(hoje, ajustes.inicio))).reversed() }
     val buscando = busca.text.isNotBlank()
-    val todos = dias ?: return
 
     LazyColumn(
         Modifier.fillMaxSize(),

@@ -188,7 +188,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
             composable<RotaDia> { e ->
                 TelaHoje(estado.ajustes, inicial = LocalDate.parse(e.toRoute<RotaDia>().data), onEscrever = { nav.navigate(RotaEscrever(it.toString())) })
             }
-            composable<RotaAno> { TelaAno(estado.ajustes, onAbrirDia = { nav.navigate(RotaDia(it.toString())) }) }
+            composable<RotaAno> { TelaAno(estado.ajustes, bichinho, onAbrirDia = { nav.navigate(RotaDia(it.toString())) }) }
             composable<RotaTreino> { TelaTreino(estado.ajustes) }
             composable<RotaProgresso> { TelaProgresso(estado.ajustes, onAbrirDia = { nav.navigate(RotaDia(it.toString())) }) }
             composable<RotaAnimo> { TelaAnimo(estado.ajustes, bichinho, onFechar = { nav.popBackStack(RotaAnimo, inclusive = true) }) }
