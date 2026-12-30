@@ -89,6 +89,21 @@ class RegrasTest {
     }
 
     @Test
+    fun aBrasinhaAcendeUmPoucoACadaPasso() {
+        val b = ESPECIES.getValue("brasinha")
+        fun chama(n: Int) = acender(b, n).grade.sumOf { l -> l.count { it in "FYW" } }
+        assertEquals(0, chama(0))
+        assertTrue((0 until PASSOS_ACESO - 1).all { chama(it) < chama(it + 1) })
+        assertEquals(b, acender(b, PASSOS_ACESO)) // com todos os passos é o desenho de sempre
+        for (e in ESPECIES.values) for (n in 0..PASSOS_ACESO) {
+            assertTrue(acender(e, n).grade.all { it.length == 24 })
+            // apagada ou acesa, a silhueta do corpo não abre buraco
+            assertEquals(LADO * LADO, desenhar(acender(e, n), Expressao.NORMAL).size)
+        }
+        assertEquals("oooooooo", acender(b, 0).grade[4].trim('.'))
+    }
+
+    @Test
     fun todosOsDesenhosTemOTamanhoCerto() {
         for (e in ESPECIES.values) {
             assertEquals(e.id, 24, e.grade.size)

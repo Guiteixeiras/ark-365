@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -46,6 +47,15 @@ import app.ark365.bichinho.CartaoAgua
 import app.ark365.bichinho.CartaoBichinho
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.jejum.CartaoJejum
+import app.ark365.manha.CartaoManha
+import app.ark365.manha.Manha
+import app.ark365.manha.ManhaFechada
+import app.ark365.manha.ManhaViewModel
+import app.ark365.manha.Passo
+import app.ark365.manha.SituacaoDaManha
+import app.ark365.manha.comCoposDeManha
+import app.ark365.manha.comPasso
+import app.ark365.manha.passos
 import app.ark365.progresso.CartaoRevisao
 import app.ark365.progresso.Documentos
 import app.ark365.progresso.Revisao
@@ -54,6 +64,7 @@ import app.ark365.dados.modelo.Dia
 import app.ark365.dados.modelo.NOTAS
 import app.ark365.ui.Cartao
 import app.ark365.ui.Pagina
+import app.ark365.ui.agoraAoVoltar
 import app.ark365.ui.comVirgula
 import app.ark365.ui.nomeDoDia
 import app.ark365.ui.porExtenso
@@ -63,7 +74,8 @@ import java.time.LocalDate
 /** O essencial do dia: nota, hábitos e sono. O resto fica em "Escrever o dia". */
 @Composable
 fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, bichinho: BichinhoViewModel? = null, onEscrever: (LocalDate) -> Unit) {
-    val hoje = remember { LocalDate.now() }
+    val agora = agoraAoVoltar()
+    val hoje = agora.toLocalDate()
     if (hoje < ajustes.inicio) {
         Pagina {
             Cartao {
@@ -80,11 +92,18 @@ fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, bichinho: BichinhoVie
     val carregado by vm.dia.collectAsStateWithLifecycle()
     val dia = carregado?.takeIf { it.data == data }?.dia
     var pulos by remember { mutableIntStateOf(0) } // o bichinho pula quando você cuida dele
+    if (inicial == null) LaunchedEffect(ultimo) { vm.acompanharHoje(ultimo) }
+
+    // a Manhã só existe na aba Hoje, no dia de hoje e até o meio-dia
+    val manha: ManhaViewModel = viewModel { ManhaViewModel(app) }
+    val situacao by manha.situacao.collectAsStateWithLifecycle()
+    LaunchedEffect(agora) { manha.conferir() }
+    val temManha = bichinho != null && data == hoje && Manha.OCULTO !in ajustes.ocultos && Manha.ehManha(agora.hour)
 
     Pagina {
         NavegadorDeDias(data, ajustes, podeVoltar = data > ajustes.inicio, podeAvancar = data < ultimo, onIr = vm::irPara)
         if (dia == null) return@Pagina
-        if (bichinho != null && data == ultimo) Bichinho(ajustes, bichinho, pulos)
+        if (bichinho != null && data == ultimo) Topo(ajustes, dia, bichinho, pulos, manha.takeIf { temManha }, situacao, hoje) { p, feito -> vm.alterar(data) { it.comPasso(p, feito) } }
         if (data == ultimo) RevisaoPendente(ajustes)
 
         Cartao {
@@ -105,7 +124,7 @@ fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, bichinho: BichinhoVie
         }
 
         CartaoAgua(dia.copos, ajustes.metaAgua) { n ->
-            vm.alterar(data) { it.comCopos(n) }
+            vm.alterar(data) { if (temManha) it.comCoposDeManha(n) else it.comCopos(n) }
             if (n > dia.copos) pulos++
         }
 
@@ -121,16 +140,28 @@ fun TelaHoje(ajustes: Ajustes, inicial: LocalDate? = null, bichinho: BichinhoVie
     }
 }
 
+/** O alto da aba Hoje: de manhã, os cinco passos; no resto do dia, o bichinho. */
 @Composable
-private fun Bichinho(ajustes: Ajustes, bichinho: BichinhoViewModel, pulos: Int) {
+private fun Topo(
+    ajustes: Ajustes, dia: Dia, bichinho: BichinhoViewModel, pulos: Int,
+    manha: ManhaViewModel?, situacao: SituacaoDaManha, hoje: LocalDate, onPasso: (Passo, Boolean) -> Unit,
+) {
     val vista by bichinho.vista.collectAsStateWithLifecycle()
     val imagem by bichinho.imagem.collectAsStateWithLifecycle()
     val v = vista ?: return
-    when {
+    val aberta = manha != null && situacao.fechadaEm != hoje
+    if (manha != null && aberta) {
+        val acesas by manha.acesas.collectAsStateWithLifecycle()
+        val repositorio = (LocalContext.current.applicationContext as ArkApplication).repositorio
+        CartaoManha(ajustes, dia, v, imagem, manha, situacao, acesas, onPasso, repositorio::salvarPorque, onFechar = { manha.fechar(hoje) })
+    }
+    // com a Manhã aberta, o bichinho já está nela
+    if (!aberta || v.pet == null) when {
         v.oculto -> Unit
         v.pet == null -> AdotarBichinho(ajustes, bichinho)
         else -> CartaoBichinho(v, imagem, pulos, bichinho)
     }
+    if (manha != null && !aberta) ManhaFechada(dia.passos.size, onAbrir = manha::abrir)
 }
 
 /** Domingo, segunda e terça: o convite pra revisão da semana aparece aqui também. */

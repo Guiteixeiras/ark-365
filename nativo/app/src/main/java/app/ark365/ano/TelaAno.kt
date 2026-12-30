@@ -53,6 +53,7 @@ import app.ark365.dados.modelo.Ajustes
 import app.ark365.dados.modelo.Dia
 import app.ark365.dados.modelo.NOTAS
 import app.ark365.ui.Cartao
+import app.ark365.ui.hojeAoVoltar
 import app.ark365.ui.nomeDoDia
 import app.ark365.ui.porExtenso
 import app.ark365.ui.tema.LocalCoresArk
@@ -95,8 +96,8 @@ fun TelaAno(ajustes: Ajustes, onAbrirDia: (LocalDate) -> Unit) {
     val busca = rememberTextFieldState()
     LaunchedEffect(busca) { snapshotFlow { busca.text.toString() }.collect { vm.termo.value = it } }
 
-    val hoje = remember { LocalDate.now() }
-    val meses = remember(ajustes.inicio) { Ano.meses(ajustes.inicio, minOf(ajustes.fim, maxOf(hoje, ajustes.inicio))).reversed() }
+    val hoje = hojeAoVoltar()
+    val meses = remember(ajustes.inicio, ajustes.fim, hoje) { Ano.meses(ajustes.inicio, minOf(ajustes.fim, maxOf(hoje, ajustes.inicio))).reversed() }
     val buscando = busca.text.isNotBlank()
     val todos = dias ?: return
 

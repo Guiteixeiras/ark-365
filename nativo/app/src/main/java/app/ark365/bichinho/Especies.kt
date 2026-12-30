@@ -23,6 +23,8 @@ data class Especie(
     val mascara: Boolean = false,
     /** Bigode e focinho (foca). */
     val bigode: Boolean = false,
+    /** Linhas de chama acima da cabeça (brasinha). Na Manhã, elas crescem a cada passo. */
+    val chama: Int = 0,
 )
 
 private fun cores(vararg pares: Pair<Char, String>): Map<Char, Int> =
@@ -126,7 +128,7 @@ val ESPECIES: Map<String, Especie> = linkedMapOf(
             "....oo............oo....",
         ),
         olhos = listOf(7 to 11, 15 to 11), boca = 11 to 14, bochechas = listOf(5 to 14, 17 to 14),
-        topo = 4, pescoco = 17,
+        topo = 4, pescoco = 17, chama = 4,
     ),
     "cavaleiro" to Especie(
         id = "cavaleiro", nome = "Cavaleirinho", descricao = "Um cavaleirinho de elmo e pluma, corajoso e meio atrapalhado.",

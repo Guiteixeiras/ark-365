@@ -30,6 +30,8 @@ data class Dia(
     @SerialName("pq") val pergunta: String = "",
     @SerialName("pa") val resposta: String = "",
     @SerialName("star") val marcante: Boolean = false,
+    /** Os passos feitos na Manhã ("luz", "agua"...). Só existe no app nativo; o antigo ignora. */
+    @SerialName("am") val manha: List<String> = emptyList(),
     // treino e comida ainda não têm tela: ficam guardados como vieram, pra não perder nada
     @SerialName("w") val treino: JsonObject? = null,
     @SerialName("c") val comida: JsonObject? = null,
@@ -39,7 +41,7 @@ data class Dia(
         get() = nota > 0 || boas.isNotEmpty() || ruins.isNotEmpty() || ajudou.isNotEmpty() || naoCurti.isNotEmpty() ||
             anotacao.isNotEmpty() || sentimentos.isNotEmpty() || fotos.isNotEmpty() || sono != null || peso != null ||
             melhorMomento.isNotEmpty() || resposta.isNotEmpty() || marcante || habitos.values.any { it } ||
-            treino != null || comida != null
+            treino != null || comida != null || manha.isNotEmpty()
 
     /** Copos de água. Ficam dentro da comida, como no app atual ("c": {"a": 3}), pra o backup ser o mesmo. */
     val copos: Int get() = (comida?.get("a") as? JsonPrimitive)?.intOrNull ?: 0

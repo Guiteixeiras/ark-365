@@ -108,6 +108,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
         val j = estado.ajustes.jejum
         Lembretes.marcarJejum(app, j?.fim ?: 0L, j?.horas ?: 0)
     }
+    val hoje = hojeAoVoltar()
     val nav = rememberNavController()
     val entrada by nav.currentBackStackEntryAsState()
     val destino = entrada?.destination
@@ -127,7 +128,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
                             nosAjustes -> "Ajustes"
                             noDia -> "Registro do dia"
                             escrevendo -> entrada?.toRoute<RotaEscrever>()?.let { nomeDoDia(LocalDate.parse(it.data)) } ?: ""
-                            abaAtual == Aba.Hoje || abaAtual == null -> tituloDoDia(estado, LocalDate.now())
+                            abaAtual == Aba.Hoje || abaAtual == null -> tituloDoDia(estado, hoje)
                             else -> abaAtual.nome
                         },
                     )

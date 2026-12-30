@@ -44,6 +44,15 @@ class DiaViewModel(private val repositorio: Repositorio, inicial: LocalDate) : V
         _data.value = d
     }
 
+    private var hojeConhecido = inicial
+
+    /** Quem estava no dia de hoje continua no dia de hoje quando a data vira. */
+    fun acompanharHoje(hoje: LocalDate) {
+        if (hoje == hojeConhecido) return
+        if (_data.value == hojeConhecido) _data.value = hoje
+        hojeConhecido = hoje
+    }
+
     /** Sempre com a data explícita: um texto salvo depois de trocar de dia vai pro dia certo. */
     fun alterar(d: LocalDate, mudar: (Dia) -> Dia) = repositorio.alterar(d, mudar)
 

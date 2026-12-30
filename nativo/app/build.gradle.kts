@@ -27,8 +27,8 @@ android {
         targetSdk = 36
         // acima de qualquer código do app antigo (minutos desde 2026, uns 525 mil por ano):
         // assim o Android aceita instalar por cima dele
-        versionCode = 10_000_010
-        versionName = "1.1.0"
+        versionCode = 10_000_020
+        versionName = "1.2.0"
     }
 
     signingConfigs {

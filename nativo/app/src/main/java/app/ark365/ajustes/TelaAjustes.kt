@@ -55,6 +55,7 @@ import app.ark365.backup.SalvarBackup
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.lembretes.ConfigLembretes
 import app.ark365.lembretes.Lembretes
+import app.ark365.manha.Manha
 import app.ark365.ui.CampoSalvo
 import app.ark365.ui.Cartao
 import app.ark365.ui.Pagina
@@ -76,6 +77,11 @@ fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
             Linha("Mostrar o bichinho", "Escondido, ele para de contar, e volta igual quando você mostrar de novo.") {
                 Switch(checked = "bichinho" !in ajustes.ocultos, onCheckedChange = { mostrar ->
                     repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - "bichinho" else ajustes.ocultos + "bichinho")
+                })
+            }
+            Linha("Manhã", "Cinco passos curtos pra acordar, na aba Hoje, das ${Manha.COMECA}h ao meio-dia.") {
+                Switch(checked = Manha.OCULTO !in ajustes.ocultos, onCheckedChange = { mostrar ->
+                    repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - Manha.OCULTO else ajustes.ocultos + Manha.OCULTO)
                 })
             }
             Linha("Jejum intermitente", "Cronômetro com aviso quando acaba.") {

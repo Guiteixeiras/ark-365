@@ -70,6 +70,16 @@ Cada etapa termina num APK pra testar no celular. As oito estão prontas; falta 
 7. **Progresso:** relatórios, metas, memórias, cartas e revisão da semana.
 8. **Acabamento:** trava, backup automático numa pasta, esconder o que não usa, exportar.
 
+## Depois da primeira versão: um app que ajuda na hora
+
+O app já registra bem o dia. A próxima parte é ele fazer alguma coisa pela pessoa no momento em que ela precisa. O fio é a chama do bichinho, que se acende todo dia, sem sequência pra perder.
+
+1. **Manhã (pronta):** cinco passos curtos no alto da aba Hoje, das 4h ao meio-dia. Os passos ficam no dia, no campo `am` do backup (o app antigo ignora).
+2. **Caminho:** o ano como uma trilha com 12 fogueiras, uma por mês. Num dia sem registro, o bichinho acampa e espera.
+3. **Tá difícil:** um botão pra hora ruim: um minuto de respiração, o porquê e um atalho pra falar com alguém.
+4. **Despertador** que para com luz ou agachamentos, usando os mesmos medidores da Manhã.
+5. **Pausa** antes de abrir uma rede social. Pede uma permissão forte do Android, então fica por último e desligada.
+
 ## Trocar pro app novo
 
 O app final se chama "Ark 365" (`app.ark365`), com a mesma chave do app antigo e um código de versão acima de qualquer um dele, então instala por cima. Pra trocar:

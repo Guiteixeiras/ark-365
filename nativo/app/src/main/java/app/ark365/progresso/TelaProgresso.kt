@@ -25,6 +25,7 @@ import app.ark365.ArkApplication
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.dados.modelo.dataValida
 import app.ark365.ui.Pagina
+import app.ark365.ui.hojeAoVoltar
 import app.ark365.ui.porExtenso
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -67,7 +68,7 @@ fun AvisosDoDia(ajustes: Ajustes) {
     val cartas by remember { repositorio.documento(Documentos.CARTAS).map { Documentos.ler(it, Carta.serializer()) } }.collectAsStateWithLifecycle(null)
     val dias by repositorio.todosOsDias.collectAsStateWithLifecycle(null)
     var dispensados by remember { mutableStateOf(emptySet<String>()) }
-    val hoje = remember { LocalDate.now() }
+    val hoje = hojeAoVoltar()
     val todas = cartas ?: return
     val todosDias = dias ?: return
 

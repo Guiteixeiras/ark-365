@@ -4,6 +4,7 @@ import app.ark365.dados.modelo.Dia
 import app.ark365.dados.modelo.Item
 import app.ark365.dados.modelo.SENTIMENTOS
 import app.ark365.dados.modelo.dataValida
+import app.ark365.manha.Passo
 import app.ark365.progresso.Marcos
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -79,6 +80,7 @@ object Importador {
             pergunta = texto(o["pq"]),
             resposta = texto(o["pa"]),
             marcante = verdade(o["star"]),
+            manha = Passo.limpar((o["am"] as? JsonArray)?.map { texto(it) }.orEmpty()),
             treino = (o["w"] as? JsonObject)?.takeIf { w ->
                 ((w["ex"] as? JsonArray)?.isNotEmpty() == true) || texto(w["note"]).isNotEmpty()
             },

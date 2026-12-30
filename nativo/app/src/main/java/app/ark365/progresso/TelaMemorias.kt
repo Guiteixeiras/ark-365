@@ -63,6 +63,7 @@ import app.ark365.dados.modelo.dataValida
 import app.ark365.diario.Miniatura
 import app.ark365.progresso.Analise.Companion.um
 import app.ark365.ui.Cartao
+import app.ark365.ui.hojeAoVoltar
 import app.ark365.ui.porExtenso
 import app.ark365.ui.tema.LocalCoresArk
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +75,7 @@ import java.time.ZoneOffset
 /** Memórias: revisão da semana, marcos, dias marcantes, cartas pro futuro e a galeria. */
 @Composable
 fun TelaMemorias(ajustes: Ajustes, dias: Map<LocalDate, Dia>, cartas: List<Carta>, revisoes: List<Revisao>, vm: ProgressoViewModel, onAbrirDia: (LocalDate) -> Unit) {
-    val hoje = remember { LocalDate.now() }
+    val hoje = hojeAoVoltar()
     var marcoAberto by rememberSaveable { mutableStateOf<Int?>(null) }
     val n = ajustes.diaNumero(hoje)
 
@@ -152,7 +153,7 @@ fun DialogoDoMarco(m: Int, ajustes: Ajustes, dias: Map<LocalDate, Dia>, onFechar
  */
 @Composable
 fun CartaoRevisao(ajustes: Ajustes, dias: Map<LocalDate, Dia>, revisoes: List<Revisao>, sempre: Boolean, onSalvar: (List<Revisao>) -> Unit) {
-    val hoje = remember { LocalDate.now() }
+    val hoje = hojeAoVoltar()
     val pendente = Revisoes.pendente(hoje, ajustes.inicio, revisoes)
     var aberta by rememberSaveable { mutableStateOf<String?>(null) }
     if (pendente == null && !sempre) return
@@ -232,7 +233,7 @@ private enum class Quando { SURPRESA, FIM, DATA }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CartaoCartas(ajustes: Ajustes, cartas: List<Carta>, vm: ProgressoViewModel) {
-    val hoje = remember { LocalDate.now() }
+    val hoje = hojeAoVoltar()
     var escrevendo by rememberSaveable { mutableStateOf(false) }
     var quando by rememberSaveable { mutableStateOf(Quando.SURPRESA) }
     var data by rememberSaveable { mutableStateOf<String?>(null) }

@@ -48,6 +48,7 @@ import app.ark365.dados.modelo.Ajustes
 import app.ark365.treino.RegrasTreino.Companion.numero
 import app.ark365.ui.CampoSalvo
 import app.ark365.ui.Cartao
+import app.ark365.ui.hojeAoVoltar
 import app.ark365.ui.Pagina
 import app.ark365.ui.nomeDoDia
 import app.ark365.ui.porExtenso
@@ -58,7 +59,7 @@ import java.time.LocalDate
 @Composable
 fun TelaTreino(ajustes: Ajustes) {
     val app = LocalContext.current.applicationContext as ArkApplication
-    val hoje = remember { LocalDate.now() }
+    val hoje = hojeAoVoltar()
     val ultimo = minOf(hoje, ajustes.fim)
     val vm: TreinoViewModel = viewModel { TreinoViewModel(app.repositorio, maxOf(ultimo, ajustes.inicio)) }
     val estado by vm.estado.collectAsStateWithLifecycle()
@@ -66,6 +67,8 @@ fun TelaTreino(ajustes: Ajustes) {
     val concluido by vm.concluido.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
     val e = estado ?: return
+    // virou o dia: vai pra hoje, a não ser que tenha um treino rodando
+    LaunchedEffect(ultimo) { vm.acompanharHoje(maxOf(ultimo, ajustes.inicio), podeIr = e.treino?.emAndamento != true) }
 
     // tela acesa durante o treino e o descanso
     val view = LocalView.current

@@ -59,6 +59,15 @@ class TreinoViewModel(private val repositorio: Repositorio, hoje: LocalDate) : V
 
     fun irPara(d: LocalDate) { _data.value = d }
 
+    private var hojeConhecido = hoje
+
+    /** Quem estava no dia de hoje continua no dia de hoje quando a data vira. */
+    fun acompanharHoje(hoje: LocalDate, podeIr: Boolean) {
+        if (hoje == hojeConhecido) return
+        if (podeIr && _data.value == hojeConhecido) _data.value = hoje
+        hojeConhecido = hoje
+    }
+
     /** Muda o treino do dia (se houver). Sempre com a data, pra não cair no dia errado. */
     fun mudar(d: LocalDate, f: (Treino) -> Treino) = repositorio.alterar(d) { dia -> dia.treinoDoDia?.let { dia.comTreino(f(it)) } ?: dia }
 

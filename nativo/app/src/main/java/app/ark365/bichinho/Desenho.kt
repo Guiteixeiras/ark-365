@@ -89,6 +89,38 @@ fun desenhar(especie: Especie, expressao: Expressao, doente: Boolean = false, ac
     return quadro
 }
 
+/** Quantos passos deixam o bichinho todo aceso. */
+const val PASSOS_ACESO = 5
+
+/**
+ * O bichinho da Manhã: com 0 passos está apagado, cor de cinza e sem chama; cada passo devolve cor,
+ * e a chama da brasinha cresce uma linha. Com todos, é o desenho de sempre.
+ */
+fun acender(especie: Especie, passos: Int): Especie {
+    val n = passos.coerceIn(0, PASSOS_ACESO)
+    if (n == PASSOS_ACESO) return especie
+    val grade = if (especie.chama == 0) especie.grade else especie.grade.mapIndexed { y, linha ->
+        when {
+            y < especie.chama - n -> ".".repeat(linha.length)
+            n == 0 && y == especie.chama -> linha.map { if (it in "FYW") 'o' else it }.joinToString("") // fecha o alto da cabeça
+            else -> linha
+        }
+    }
+    return especie.copy(grade = grade, cores = especie.cores.mapValues { (_, cor) -> desbotar(cor, brilho(n)) })
+}
+
+/** De 0,25 (apagado) a 1 (com a cor toda, a partir de três passos). */
+fun brilho(passos: Int): Float = 0.25f + 0.75f * minOf(1f, passos.coerceAtLeast(0) / 3f)
+
+private fun desbotar(argb: Int, brilho: Float): Int {
+    val r = argb shr 16 and 255
+    val g = argb shr 8 and 255
+    val b = argb and 255
+    val cinza = 0.3f * r + 0.59f * g + 0.11f * b
+    fun canal(v: Int) = (cinza + (v - cinza) * brilho).toInt().coerceIn(0, 255)
+    return (argb and 0xFF000000.toInt()) or (canal(r) shl 16) or (canal(g) shl 8) or canal(b)
+}
+
 /** Desenha só o acessório, num quadro vazio do mesmo tamanho (usado por cima da imagem própria). */
 fun desenharAcessorio(quadro: IntArray, a: Acessorio, especie: Especie) {
     val y0 = when (a.ancora) {

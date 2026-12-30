@@ -48,6 +48,8 @@ fun ImagemBichinho(
     escala: Float = 1f,
     imagem: ImageBitmap? = null,
     pulos: Int = 0,
+    /** Quanta cor a imagem da pessoa tem (na Manhã, ela começa apagada). O desenho usa [acender]. */
+    cor: Float = 1f,
 ) {
     val doente = expressao == Expressao.DOENTE
     val quadro = remember(especie, expressao, acessorio, imagem != null) {
@@ -70,9 +72,10 @@ fun ImagemBichinho(
         t < 0.7f -> -0.12f * sin(PI * t / 0.7).toFloat()
         else -> 0.03f * sin(PI * (t - 0.7) / 0.3).toFloat()
     }
-    val filtro = remember(doente, expressao) {
+    val filtro = remember(doente, expressao, cor, imagem != null) {
         when {
             imagem == null -> null
+            cor < 1f -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(cor) })
             doente -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.25f) })
             expressao == Expressao.DORMINDO -> ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(0.7f, 0f, 0f, 0f, 0f, 0f, 0.7f, 0f, 0f, 0f, 0f, 0f, 0.8f, 0f, 0f, 0f, 0f, 0f, 1f, 0f)))
             else -> null

@@ -85,6 +85,9 @@ O app foi refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose
 - **Etapa 7 (pronta):** aba Progresso com relatórios (nota por dia, motivos, sentimentos, sono, peso, dia da semana, hábitos, o que se repetiu, água e jejum), até seis recomendações calculadas no aparelho, metas com passos, prazo e hábito ligado, marcos com resumo, dias marcantes, galeria, cartas pro futuro e revisão da semana. Nos Ajustes: Dia 1, porquê e hábitos.
 - **Etapa 8 (pronta):** trava com digital ou PIN (tela escondida nos recentes e em prints), salvar backup com fotos (zip, ou .ark com senha), backup automático semanal numa pasta escolhida guardando os 4 mais novos, e esconder o bichinho, o jejum ou a aba Treino.
 - **Troca (pronta):** o app final usa o pacote `app.ark365` e um código de versão acima de qualquer um da versão antiga, então instala por cima dela. Na primeira abertura, ele acha a cópia sem fotos que a versão antiga guardava sozinha (`files/copias`) e oferece trazer os dados dela; as fotos vêm do backup. O widget do bichinho mantém o nome de classe antigo pra continuar na tela.
+- **Manhã (pronta):** das 4h ao meio-dia, a aba Hoje abre com cinco passos curtos: luz, água, dez agachamentos, vinte minutos longe do celular e o porquê da pessoa. O bichinho começa apagado e acende a cada passo; um só já vale a manhã, e a conta nunca volta pro zero. O sensor de luz confirma a luz do dia e o acelerômetro conta os agachamentos com o celular no peito, sem pedir permissão nenhuma. O contador é Kotlin puro, testado com movimentos simulados (cinco ritmos, sensor descalibrado, celular torto, caminhada). Todo passo também pode ser marcado à mão.
+
+<img src="docs/manha.png" width="560" alt="A Brasinha acendendo: apagada, e com um a cinco passos da manhã">
 
 <img src="docs/bichinhos-novos.png" width="480" alt="As quatro espécies e as expressões: normal, feliz, triste, dormindo e doente">
 
