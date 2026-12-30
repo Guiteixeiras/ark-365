@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -17,6 +18,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -44,6 +46,8 @@ import app.ark365.bichinho.BichinhoViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import app.ark365.diario.TelaEscrever
+import app.ark365.animo.Animo
+import app.ark365.animo.TelaAnimo
 import app.ark365.hoje.TelaHoje
 import app.ark365.inicio.TelaBoasVindas
 import app.ark365.lembretes.Lembretes
@@ -60,6 +64,9 @@ import kotlin.reflect.KClass
 @Serializable object RotaTreino
 @Serializable object RotaProgresso
 @Serializable object RotaAjustes
+
+/** O "Me anima", em tela cheia. */
+@Serializable object RotaAnimo
 
 /** A tela cheia de escrever um dia ("2026-12-01"). */
 @Serializable data class RotaEscrever(val data: String)
@@ -116,12 +123,13 @@ private fun Principal(estado: EstadoApp.Pronto) {
     val nosAjustes = destino?.hasRoute(RotaAjustes::class) == true
     val escrevendo = destino?.hasRoute(RotaEscrever::class) == true
     val noDia = destino?.hasRoute(RotaDia::class) == true
+    val noAnimo = destino?.hasRoute(RotaAnimo::class) == true
     val dentro = nosAjustes || escrevendo || noDia // telas que abrem por cima, com seta de voltar
     val cores = LocalCoresArk.current
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (!noAnimo) TopAppBar(
                 title = {
                     Text(
                         when {
@@ -139,6 +147,10 @@ private fun Principal(estado: EstadoApp.Pronto) {
                     }
                 },
                 actions = {
+                    if (!dentro && Animo.OCULTO !in estado.ajustes.ocultos) TextButton(
+                        onClick = { nav.navigate(RotaAnimo) { launchSingleTop = true } },
+                        colors = ButtonDefaults.textButtonColors(contentColor = cores.naFaixa),
+                    ) { Text("Me anima") }
                     if (!dentro) IconButton(onClick = { nav.navigate(RotaAjustes) { launchSingleTop = true } }) {
                         Icon(painterResource(R.drawable.ic_ajustes), contentDescription = "Ajustes")
                     }
@@ -150,7 +162,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
             )
         },
         bottomBar = {
-            if (!escrevendo && !noDia) NavigationBar {
+            if (!escrevendo && !noDia && !noAnimo) NavigationBar {
                 Aba.entries.filter { it != Aba.Treino || "treino" !in estado.ajustes.ocultos }.forEach { aba ->
                     NavigationBarItem(
                         selected = aba == abaAtual,
@@ -168,7 +180,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
             }
         },
     ) { margem ->
-        NavHost(nav, startDestination = RotaHoje, modifier = Modifier.padding(margem)) {
+        NavHost(nav, startDestination = RotaHoje, modifier = if (noAnimo) Modifier else Modifier.padding(margem)) {
             composable<RotaHoje> {
                 TelaHoje(estado.ajustes, bichinho = bichinho, onEscrever = { nav.navigate(RotaEscrever(it.toString())) })
             }
@@ -179,6 +191,7 @@ private fun Principal(estado: EstadoApp.Pronto) {
             composable<RotaAno> { TelaAno(estado.ajustes, onAbrirDia = { nav.navigate(RotaDia(it.toString())) }) }
             composable<RotaTreino> { TelaTreino(estado.ajustes) }
             composable<RotaProgresso> { TelaProgresso(estado.ajustes, onAbrirDia = { nav.navigate(RotaDia(it.toString())) }) }
+            composable<RotaAnimo> { TelaAnimo(estado.ajustes, bichinho, onFechar = { nav.popBackStack(RotaAnimo, inclusive = true) }) }
             composable<RotaAjustes> { TelaAjustes(estado.ajustes, estado.diasRegistrados) }
         }
     }

@@ -53,6 +53,7 @@ import app.ark365.backup.CartaoBackupAutomatico
 import app.ark365.backup.ImportarBackup
 import app.ark365.backup.SalvarBackup
 import app.ark365.dados.modelo.Ajustes
+import app.ark365.animo.Animo
 import app.ark365.lembretes.ConfigLembretes
 import app.ark365.lembretes.Lembretes
 import app.ark365.manha.Manha
@@ -82,6 +83,11 @@ fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
             Linha("Manhã", "Cinco passos curtos pra acordar, na aba Hoje, das ${Manha.COMECA}h ao meio-dia.") {
                 Switch(checked = Manha.OCULTO !in ajustes.ocultos, onCheckedChange = { mostrar ->
                     repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - Manha.OCULTO else ajustes.ocultos + Manha.OCULTO)
+                })
+            }
+            Linha("Botão Me anima", "No alto das abas: um gás feito das suas coisas boas e uma coisa pequena pra fazer na hora.") {
+                Switch(checked = Animo.OCULTO !in ajustes.ocultos, onCheckedChange = { mostrar ->
+                    repositorio.salvarOcultos(if (mostrar) ajustes.ocultos - Animo.OCULTO else ajustes.ocultos + Animo.OCULTO)
                 })
             }
             Linha("Jejum intermitente", "Cronômetro com aviso quando acaba.") {

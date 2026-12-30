@@ -88,6 +88,7 @@ O app foi refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose
 - **Manhã (pronta):** das 4h ao meio-dia, a aba Hoje abre com cinco passos curtos: luz, água, dez agachamentos, vinte minutos longe do celular e o porquê da pessoa. O bichinho começa apagado e acende a cada passo; um só já vale a manhã, e a conta nunca volta pro zero. O sensor de luz confirma a luz do dia e o acelerômetro conta os agachamentos com o celular no peito, sem pedir permissão nenhuma. O contador é Kotlin puro, testado com movimentos simulados (cinco ritmos, sensor descalibrado, celular torto, caminhada). Todo passo também pode ser marcado à mão.
 
 <img src="docs/manha.png" width="560" alt="A Brasinha acendendo: apagada, e com um a cinco passos da manhã">
+- **Me anima (pronto):** um botão no alto das abas pra quando falta gás. O bichinho acende na hora e mostra uma faísca por vez, tirada do que a própria pessoa registrou: o porquê dela, fotos e momentos de dias bons, o que ajudou, o quanto já andou e as vezes em que um dia ruim virou um dia bom. Frases curtas só completam, principalmente no começo. Embaixo, uma coisa pequena pra fazer na hora. Tudo é montado no aparelho.
 
 <img src="docs/bichinhos-novos.png" width="480" alt="As quatro espécies e as expressões: normal, feliz, triste, dormindo e doente">
 
