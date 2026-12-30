@@ -16,6 +16,14 @@ class RegrasTest {
     private val bom = Dia(nota = 4, sono = 8.0, habitos = mapOf("Academia" to true)).comCopos(8)
 
     @Test
+    fun oPuloSaiDoChaoEVolta() {
+        assertEquals(0f, salto(0f))
+        assertEquals(0f, salto(1f)) // parado, ele não sai do lugar
+        assertTrue(salto(0.35f) < -0.11f) // no meio, está no alto
+        assertTrue(salto(0.85f) > 0f) // e quica antes de parar
+    }
+
+    @Test
     fun cuidadoDeUmDia() {
         val c = Regras.cuidado(bom, metaAgua = 8)
         assertEquals(100, c.agua)

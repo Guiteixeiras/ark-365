@@ -18,9 +18,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -60,10 +62,13 @@ class Repositorio(banco: ArkBanco, private val pastaFotos: File, private val pas
     /** O dia numa data. Dia sem registro vem vazio. */
     fun dia(data: LocalDate): Flow<Dia> = dao.observarDia(data.toString()).map { it?.let { e -> Dia.deJson(e.conteudo) } ?: Dia() }
 
-    /** Todos os dias registrados (no máximo 365, então cabe tudo na memória). */
+    /**
+     * Todos os dias registrados (no máximo 365, então cabe tudo na memória). Várias telas olham isto ao
+     * mesmo tempo: o ano é lido uma vez só pra todas. Sem ninguém olhando, nada fica guardado.
+     */
     val todosOsDias: Flow<Map<LocalDate, Dia>> = dao.observarTodos().map { lista ->
         lista.mapNotNull { e -> dataValida(e.data)?.let { it to Dia.deJson(e.conteudo) } }.toMap()
-    }.flowOn(Dispatchers.Default)
+    }.flowOn(Dispatchers.Default).shareIn(escopo, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), replay = 1)
 
     /** Muda um dia. Se ele ficar vazio, sai do banco. */
     suspend fun alterarDia(data: LocalDate, mudar: (Dia) -> Dia) = trava.withLock {
@@ -97,8 +102,7 @@ class Repositorio(banco: ArkBanco, private val pastaFotos: File, private val pas
 
     suspend fun limparFotosSoltas() = trava.withLock {
         withContext(Dispatchers.IO) {
-            val usadas = dao.conteudos().flatMap { runCatching { Dia.deJson(it).fotos }.getOrDefault(emptyList()) }.toSet()
-            fotos.limparSoltas(usadas)
+            Fotos.emUso(dao.conteudos())?.let(fotos::limparSoltas)
         }
     }
 

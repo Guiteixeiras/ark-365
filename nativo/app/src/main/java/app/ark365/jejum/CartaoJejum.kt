@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ark365.ArkApplication
 import app.ark365.dados.modelo.Ajustes
+import app.ark365.ui.ACada
 import app.ark365.ui.Cartao
 import app.ark365.ui.nomeDoDia
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -82,7 +81,7 @@ fun CartaoJejum(ajustes: Ajustes, onComemorar: () -> Unit) {
         }
     } else {
         var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(ativo) { while (true) { agora = System.currentTimeMillis(); delay(1000) } }
+        ACada(1000, ativo) { agora = System.currentTimeMillis() }
         val passou = agora - ativo.inicio
         val meta = ativo.horas * Jejuns.HORA
         val completo = passou >= meta

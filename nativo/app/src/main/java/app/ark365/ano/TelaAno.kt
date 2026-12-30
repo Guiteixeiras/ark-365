@@ -146,7 +146,7 @@ private fun Quadradinhos(ajustes: Ajustes, todos: Map<LocalDate, Dia>, vm: AnoVi
         }
         if (buscando) {
             if (achados.isEmpty()) item { Text("Nada encontrado com essa busca.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            items(achados, key = { it.data.toString() }) { a -> CartaoAchado(a, todos[a.data]?.nota ?: 0, ajustes) { onAbrirDia(a.data) } }
+            items(achados, key = { it.data.toString() }, contentType = { "achado" }) { a -> CartaoAchado(a, todos[a.data]?.nota ?: 0, ajustes) { onAbrirDia(a.data) } }
             return@LazyColumn
         }
 
@@ -158,7 +158,7 @@ private fun Quadradinhos(ajustes: Ajustes, todos: Map<LocalDate, Dia>, vm: AnoVi
             }
         }
         item { Legenda(ajustes.habitos.firstOrNull()) }
-        items(meses, key = { it.toString() }) { mes -> Mes(mes, todos, ajustes, hoje, onAbrirDia) }
+        items(meses, key = { it.toString() }, contentType = { "mes" }) { mes -> Mes(mes, todos, ajustes, hoje, onAbrirDia) }
     }
 }
 
@@ -172,7 +172,7 @@ private fun Mes(mes: YearMonth, dias: Map<LocalDate, Dia>, ajustes: Ajustes, hoj
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             SEMANA.forEach { Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        Ano.casas(mes).chunked(7).forEach { semana ->
+        remember(mes) { Ano.casas(mes).chunked(7) }.forEach { semana ->
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 semana.forEach { data ->
                     val dentro = data != null && data >= ajustes.inicio && data <= ajustes.fim

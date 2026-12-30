@@ -99,6 +99,8 @@ data class Ajustes(
 
 private fun texto(v: kotlinx.serialization.json.JsonElement?) = (v as? JsonPrimitive)?.contentOrNull.orEmpty()
 
+private val DATA = Regex("""\d{4}-\d{2}-\d{2}""")
+
 /** "2026-12-01" vira data; qualquer outra coisa vira null. */
 fun dataValida(texto: String?): LocalDate? =
-    if (texto != null && Regex("""\d{4}-\d{2}-\d{2}""").matches(texto)) runCatching { LocalDate.parse(texto) }.getOrNull() else null
+    if (texto != null && DATA.matches(texto)) runCatching { LocalDate.parse(texto) }.getOrNull() else null

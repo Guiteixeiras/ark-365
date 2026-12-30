@@ -46,13 +46,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.ark365.ArkApplication
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.treino.RegrasTreino.Companion.numero
+import app.ark365.ui.ACada
 import app.ark365.ui.CampoSalvo
 import app.ark365.ui.Cartao
 import app.ark365.ui.hojeAoVoltar
 import app.ark365.ui.Pagina
 import app.ark365.ui.nomeDoDia
 import app.ark365.ui.porExtenso
-import kotlinx.coroutines.delay
 import java.time.LocalDate
 
 /** A aba Treino: o treino do dia em cima; a semana, os recordes, o volume e as rotinas embaixo. */
@@ -100,7 +100,7 @@ fun TelaTreino(ajustes: Ajustes) {
             Cartao {
                 Text("Volume por semana", style = MaterialTheme.typography.titleLarge)
                 Text("Carga × repetições (sem aquecimento), últimas 8 semanas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                GraficoVolume(e.regras.volumes(hoje))
+                GraficoVolume(remember(e.regras, hoje) { e.regras.volumes(hoje) })
             }
             Rotinas(e, vm)
             if (descanso != null) Box(Modifier.height(120.dp)) // espaço pra barra do descanso não cobrir nada
@@ -156,17 +156,15 @@ private fun Comecar(e: EstadoTreino, hoje: LocalDate, vm: TreinoViewModel, habit
 @Composable
 private fun EditorDoTreino(e: EstadoTreino, t: Treino, ajustes: Ajustes, vm: TreinoViewModel, onRecorde: (String) -> Unit) {
     val contexto = LocalContext.current
-    val resumo = e.regras.resumo(t, e.data)
+    val resumo = remember(e, t) { e.regras.resumo(t, e.data) } // olha o histórico todo: só refaz quando algo muda
     val nomes = remember(e.rotinas, e.regras) { e.regras.nomesConhecidos(e.rotinas) }
-    var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    if (t.emAndamento) LaunchedEffect(t.inicio) { while (true) { agora = System.currentTimeMillis(); delay(1000) } }
     var confirmarApagar by rememberSaveable { mutableStateOf(false) }
 
     Cartao {
         CampoSalvo(t.nome, { n -> vm.mudar(e.data) { it.copy(nome = n) } }, rotulo = "Nome do treino")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             when {
-                t.emAndamento -> Text("Em andamento ${relogio((agora - t.inicio) / 1000)}", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleSmall)
+                t.emAndamento -> Cronometro(t.inicio)
                 t.inicio > 0 && t.fim > 0 -> Text("Duração ${duracao(t.fim - t.inicio)}", style = MaterialTheme.typography.titleSmall)
             }
             Text("${resumo.seriesFeitas} séries feitas", style = MaterialTheme.typography.titleSmall)
@@ -205,6 +203,14 @@ private fun EditorDoTreino(e: EstadoTreino, t: Treino, ajustes: Ajustes, vm: Tre
         confirmButton = { Button(onClick = { vm.apagar(e.data); confirmarApagar = false }) { Text("Apagar") } },
         dismissButton = { TextButton(onClick = { confirmarApagar = false }) { Text("Cancelar") } },
     )
+}
+
+/** Separado do resto da tela, que não precisa se refazer a cada segundo. */
+@Composable
+private fun Cronometro(inicio: Long) {
+    var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    ACada(1000, inicio) { agora = System.currentTimeMillis() }
+    Text("Em andamento ${relogio((agora - inicio) / 1000)}", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleSmall)
 }
 
 @Composable

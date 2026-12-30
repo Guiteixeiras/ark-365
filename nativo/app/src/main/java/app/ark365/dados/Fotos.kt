@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.util.LruCache
+import app.ark365.dados.modelo.Dia
 import java.io.File
 import kotlin.math.max
 import kotlin.math.min
@@ -74,6 +75,18 @@ class Fotos(private val pasta: File) {
     }
 
     companion object {
+        /**
+         * As fotos que algum dia usa, a partir do JSON de cada dia. Devolve null se algum dia não deu
+         * pra ler: sem saber quais fotos são dele, o certo é não apagar nenhuma.
+         */
+        fun emUso(dias: List<String>): Set<String>? =
+            dias.flatMap { d -> runCatching { Dia.deJson(d).fotos }.getOrElse { return null } }.toSet()
+
+        /** Apaga sobras com mais de uma hora: uma foto original da câmera, um backup que parou no meio. */
+        fun limparTemporarios(pastas: List<File>, agora: Long = System.currentTimeMillis()) {
+            for (pasta in pastas) pasta.walkBottomUp().filter { it.isFile && it.lastModified() < agora - 60 * 60 * 1000 }.forEach { it.delete() }
+        }
+
         const val MAX_LADO = 1600
         const val MAX_POR_DIA = 9
 

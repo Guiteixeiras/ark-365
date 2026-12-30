@@ -98,6 +98,7 @@ O app foi refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose
 
 - Os dois apps leem os backups um do outro: os testes do app novo abrem arquivos gerados pelo código do app atual, e `ferramentas/confere-backup-novo.mjs` abre com o código do app atual o backup que o app novo salva.
 - O backup com senha foi reescrito em Kotlin (AES-256-GCM em pedaços, PBKDF2 feito à mão pra tratar acentos igual ao navegador). Os testes abrem arquivos gerados pelo **próprio código do app atual** (`ferramentas/fixture-backup.mjs`), então os dois lados ficam presos ao mesmo formato.
+- Revisado com as [skills oficiais de Android do Google](https://github.com/android/skills) (permissões, comunicação entre telas, desempenho do Compose e R8). O que se mexe o tempo todo na tela, como o bichinho respirando, só move uma camada já desenhada, e os relógios param quando o app sai da frente. A limpeza de fotos soltas não apaga nada se algum dia não puder ser lido, e um backup que para no meio é apagado em vez de tomar o lugar de um bom.
 
 ```
 cd nativo

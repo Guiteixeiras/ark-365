@@ -1,6 +1,7 @@
 package app.ark365
 
 import android.app.Application
+import app.ark365.dados.Fotos
 import app.ark365.dados.Repositorio
 import app.ark365.dados.banco.ArkBanco
 import app.ark365.despertador.Despertador
@@ -14,7 +15,10 @@ class ArkApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        repositorio.escopo.launch { repositorio.limparFotosSoltas() }
+        repositorio.escopo.launch {
+            repositorio.limparFotosSoltas()
+            Fotos.limparTemporarios(listOf("camera", "backup", "importar").map { File(cacheDir, it) })
+        }
         Lembretes.agendar(this)
         Despertador.agendar(this)
     }

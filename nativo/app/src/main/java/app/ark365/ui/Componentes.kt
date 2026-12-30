@@ -22,6 +22,7 @@ import java.util.Locale
 
 private val PT = Locale.forLanguageTag("pt-BR")
 private val DATA_LONGA = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", PT)
+private val DIA_DA_SEMANA = DateTimeFormatter.ofPattern("EEEE", PT)
 
 fun LocalDate.porExtenso(): String = format(DATA_LONGA)
 
@@ -29,7 +30,7 @@ fun LocalDate.porExtenso(): String = format(DATA_LONGA)
 fun nomeDoDia(data: LocalDate, hoje: LocalDate = LocalDate.now()): String = when (data) {
     hoje -> "Hoje"
     hoje.minusDays(1) -> "Ontem"
-    else -> data.format(DateTimeFormatter.ofPattern("EEEE", PT)).replaceFirstChar { it.uppercase() }
+    else -> data.format(DIA_DA_SEMANA).replaceFirstChar { it.uppercase() }
 }
 
 /** Uma tela que rola, com o espaçamento padrão do app. */

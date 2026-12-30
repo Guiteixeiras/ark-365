@@ -8,8 +8,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,19 +18,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.PI
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -57,21 +58,15 @@ fun ImagemBichinho(
         else IntArray(LADO * LADO).also { q -> ACESSORIOS.firstOrNull { it.id == acessorio }?.let { desenharAcessorio(q, it, especie) } }
     }
     val tempo = rememberInfiniteTransition(label = "bichinho")
-    val respira by tempo.animateFloat(1f, 0.97f, infiniteRepeatable(tween(if (doente) 2750 else 1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "respira")
-    val flutua by tempo.animateFloat(0f, if (especie.id == "espirito") -0.05f else 0f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "flutua")
+    val respira = tempo.animateFloat(1f, 0.97f, infiniteRepeatable(tween(if (doente) 2750 else 1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "respira")
+    val flutua = tempo.animateFloat(0f, if (especie.id == "espirito") -0.05f else 0f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "flutua")
     val pulo = remember { Animatable(1f) }
     LaunchedEffect(pulos) {
         if (pulos == 0) return@LaunchedEffect
         pulo.snapTo(0f)
         pulo.animateTo(1f, tween(650))
     }
-    // sobe, desce e quica um pouquinho
-    val t = pulo.value
-    val salto = when {
-        t <= 0f || t >= 1f -> 0f
-        t < 0.7f -> -0.12f * sin(PI * t / 0.7).toFloat()
-        else -> 0.03f * sin(PI * (t - 0.7) / 0.3).toFloat()
-    }
+    val pontos = remember(quadro) { Bitmap.createBitmap(quadro, LADO, LADO, Bitmap.Config.ARGB_8888) }
     val filtro = remember(doente, expressao, cor, imagem != null) {
         when {
             imagem == null -> null
@@ -83,31 +78,46 @@ fun ImagemBichinho(
     }
 
     Box(modifier.semantics { contentDescription = descricao }, contentAlignment = Alignment.TopEnd) {
-        Canvas(Modifier.matchParentSize()) {
-            val lado = minOf(size.width, size.height)
-            val px = lado / LADO * escala
-            val origem = Offset((size.width - px * LADO) / 2, size.height - px * LADO * 0.96f)
-            translate(0f, (flutua + salto) * lado) {
-                scale(2f - respira, respira, pivot = Offset(size.width / 2, origem.y + px * 26)) {
-                    if (imagem != null) {
-                        // a imagem ocupa o lugar do corpo (o quadro sem as folgas)
-                        drawImage(
-                            imagem, srcOffset = IntOffset.Zero, srcSize = IntSize(imagem.width, imagem.height),
-                            dstOffset = IntOffset((origem.x + px * 2).toInt(), (origem.y + px * 4).toInt()), dstSize = IntSize((px * 24).toInt(), (px * 24).toInt()),
-                            colorFilter = filtro,
-                        )
-                    }
-                    for (i in quadro.indices) {
-                        val argb = quadro[i]
-                        if (argb == 0) continue
-                        // um pouco maior que o pixel pra não aparecer risco entre eles
-                        drawRect(Color(argb), Offset(origem.x + (i % LADO) * px, origem.y + (i / LADO) * px), Size(px + 0.6f, px + 0.6f))
-                    }
+        Spacer(
+            // respirar e pular só movem esta camada já pronta: nada é redesenhado a cada quadro da tela
+            Modifier.matchParentSize().graphicsLayer {
+                val lado = minOf(size.width, size.height)
+                if (lado <= 0f) return@graphicsLayer
+                val px = lado / LADO * escala
+                translationY = (flutua.value + salto(pulo.value)) * lado
+                scaleX = 2f - respira.value
+                scaleY = respira.value
+                // estica e encolhe a partir do pé
+                transformOrigin = TransformOrigin(0.5f, (size.height - px * LADO * 0.96f + px * 26) / size.height)
+            }.drawWithCache {
+                val lado = minOf(size.width, size.height)
+                val px = lado / LADO * escala
+                val x = (size.width - px * LADO) / 2
+                val y = size.height - px * LADO * 0.96f
+                // cada ponto cresce um número inteiro de vezes, sem borrar; o ajuste fino fica pro desenho
+                val zoom = ceil(px).toInt().coerceIn(1, 32)
+                val grande = Bitmap.createScaledBitmap(pontos, LADO * zoom, LADO * zoom, false).asImageBitmap()
+                onDrawBehind {
+                    // a imagem ocupa o lugar do corpo (o quadro sem as folgas)
+                    if (imagem != null) drawImage(
+                        imagem, srcOffset = IntOffset.Zero, srcSize = IntSize(imagem.width, imagem.height),
+                        dstOffset = IntOffset((x + px * 2).toInt(), (y + px * 4).toInt()), dstSize = IntSize((px * 24).toInt(), (px * 24).toInt()),
+                        colorFilter = filtro,
+                    )
+                    val tamanho = (px * LADO).roundToInt()
+                    drawImage(grande, dstOffset = IntOffset(x.roundToInt(), y.roundToInt()), dstSize = IntSize(tamanho, tamanho))
                 }
-            }
-        }
+            },
+        )
         if (expressao == Expressao.DORMINDO) Text("z z", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+/** A altura do pulo no momento [t] (0 a 1): sobe, desce e quica um pouquinho. Negativo é pra cima. */
+internal fun salto(t: Float): Float = when {
+    t <= 0f || t >= 1f -> 0f
+    t < 0.7f -> -0.12f * sin(PI * t / 0.7).toFloat()
+    else -> 0.03f * sin(PI * (t - 0.7) / 0.3).toFloat()
 }
 
 /** O mesmo desenho num bitmap, pro widget da tela inicial. */

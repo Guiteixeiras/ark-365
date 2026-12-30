@@ -4,10 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -35,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -69,6 +65,7 @@ import app.ark365.dados.modelo.Ajustes
 import app.ark365.dados.modelo.Dia
 import app.ark365.diario.Miniatura
 import app.ark365.manha.vibrar
+import app.ark365.ui.ACada
 import app.ark365.ui.agoraAoVoltar
 import app.ark365.ui.porExtenso
 import app.ark365.ui.tema.LocalCoresArk
@@ -145,9 +142,11 @@ private fun Desenho(p: Posicao, dias: Map<LocalDate, Dia>, noite: Boolean) {
 @Composable
 private fun Chamas(acesas: Int) {
     if (acesas == 0) return
-    val tempo by rememberInfiniteTransition(label = "chamas").animateFloat(0f, 2f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "quadro")
-    val quadro by remember { derivedStateOf { tempo.toInt().coerceIn(0, 1) } } // só redesenha quando troca de quadro
-    Canvas(Modifier.fillMaxSize()) {
+    // são só dois desenhos: um relógio basta, sem animação rodando a cada quadro da tela
+    var quadro by remember { mutableIntStateOf(0) }
+    ACada(450) { quadro = 1 - quadro }
+    // numa camada só dela, pra trocar a chama sem redesenhar a trilha
+    Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
         val px = size.width / Trilha.LARGURA
         for (k in 1..acesas) Trilha.CHAMAS[(quadro + k) % 2].forEachIndexed { j, linha ->
             linha.forEachIndexed { i, ch ->

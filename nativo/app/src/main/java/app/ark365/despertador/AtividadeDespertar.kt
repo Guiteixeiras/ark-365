@@ -43,7 +43,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -77,6 +76,7 @@ import app.ark365.manha.Passo
 import app.ark365.manha.comPasso
 import app.ark365.manha.temSensor
 import app.ark365.manha.vibrar
+import app.ark365.ui.ACada
 import app.ark365.ui.tema.ArkTema
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -157,7 +157,9 @@ private fun TelaDespertar(onFechar: () -> Unit, onAbrirApp: () -> Unit, manterAc
         }
     }
 
-    val hora by produceState(LocalTime.now()) { while (true) { value = LocalTime.now(); delay(1_000) } }
+    // só com os minutos: a tela se refaz uma vez por minuto, não por segundo
+    var hora by remember { mutableStateOf(LocalTime.now().truncatedTo(ChronoUnit.MINUTES)) }
+    ACada(1_000) { hora = LocalTime.now().truncatedTo(ChronoUnit.MINUTES) }
     val temAcelerometro = remember { temSensor(contexto, Sensor.TYPE_ACCELEROMETER) }
     val temLuz = remember { temSensor(contexto, Sensor.TYPE_LIGHT) }
 
@@ -165,7 +167,7 @@ private fun TelaDespertar(onFechar: () -> Unit, onAbrirApp: () -> Unit, manterAc
         Modifier.fillMaxSize().background(FUNDO).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(hora.truncatedTo(ChronoUnit.MINUTES).toString(), style = MaterialTheme.typography.displayLarge)
+        Text(hora.toString(), style = MaterialTheme.typography.displayLarge)
         Dorminhoco(bichinho, levantou)
         if (levantou) {
             Text("Bom dia!", style = MaterialTheme.typography.headlineMedium)

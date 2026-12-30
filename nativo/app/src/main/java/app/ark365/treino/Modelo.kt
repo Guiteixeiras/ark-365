@@ -87,8 +87,10 @@ val BIBLIOTECA = listOf(
     "Esteira" to "Cardio", "Bicicleta" to "Cardio", "Elíptico" to "Cardio", "Escada" to "Cardio", "Corrida" to "Cardio", "Pular corda" to "Cardio",
 )
 
+private val PONTO_FINAL = Regex("[.!?,;]+$")
+
 /** Nome comparável: minúsculo, sem espaço nas pontas e sem pontuação no fim (igual ao app atual). */
-fun normalizar(nome: String): String = nome.lowercase().trim().replace(Regex("[.!?,;]+$"), "")
+fun normalizar(nome: String): String = nome.lowercase().trim().replace(PONTO_FINAL, "")
 
 /** O treino guardado no dia (ou null). Um treino estragado não derruba a tela: vira null. */
 val Dia.treinoDoDia: Treino?

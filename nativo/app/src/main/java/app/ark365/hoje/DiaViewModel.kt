@@ -58,11 +58,15 @@ class DiaViewModel(private val repositorio: Repositorio, inicial: LocalDate) : V
 
     fun adicionarFotos(d: LocalDate, resolver: ContentResolver, origens: List<Uri>, apagarDepois: File? = null) {
         if (origens.isEmpty()) return
-        viewModelScope.launch {
+        // termina mesmo se a pessoa voltar antes: senão a foto que ela acabou de tirar se perde
+        repositorio.escopo.launch {
             _guardandoFotos.value = true
-            val entraram = repositorio.adicionarFotos(d, resolver, origens)
-            apagarDepois?.delete()
-            _guardandoFotos.value = false
+            val entraram = try {
+                repositorio.adicionarFotos(d, resolver, origens)
+            } finally {
+                apagarDepois?.delete()
+                _guardandoFotos.value = false
+            }
             _aviso.value = when {
                 entraram == origens.size -> null
                 entraram == 0 && origens.size == 1 -> "Não consegui abrir essa imagem, ou o dia já tem ${Fotos.MAX_POR_DIA} fotos."

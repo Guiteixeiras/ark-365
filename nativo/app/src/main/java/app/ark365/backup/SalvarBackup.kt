@@ -29,12 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import app.ark365.ArkApplication
 import app.ark365.dados.Repositorio
 import app.ark365.dados.modelo.dataValida
 import app.ark365.ui.porExtenso
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -52,10 +55,13 @@ fun SalvarBackup() {
         mensagem = if (s != null) "Trancando com a senha…" else "Juntando os dias e as fotos…"
         // a gravação continua mesmo se a tela fechar
         app.repositorio.escopo.launch {
+            var comecou = false
             val texto = try {
-                val n = app.contentResolver.openOutputStream(uri, "wt")!!.use { app.repositorio.exportar(it, s) }
+                val n = app.contentResolver.openOutputStream(uri, "wt")!!.use { comecou = true; app.repositorio.exportar(it, s) }
                 "Backup salvo: $n ${if (n == 1) "dia" else "dias"}. " + if (s != null) "Só abre com essa senha." else "Está sem senha: guarda num lugar seguro, ele tem tudo que você escreveu."
             } catch (e: Exception) {
+                // o que sobrou não abre: melhor sumir do que parecer um backup (se nem começou, o arquivo pode ser um antigo, bom)
+                if (comecou) runCatching { DocumentsContract.deleteDocument(app.contentResolver, uri) }
                 "Não consegui salvar o backup. Tenta de novo."
             }
             withContext(Dispatchers.Main) { mensagem = texto; trabalhando = false }
@@ -86,6 +92,8 @@ fun SalvarBackup() {
 object BackupAutomatico {
     private val NOME = Regex("""ark365-auto-\d{4}-\d{2}-\d{2}( \(\d+\))?\.ark""")
     private const val GUARDA = 4
+    private const val PELA_METADE = "pelaMetade"
+    private val trava = Mutex()
 
     private fun pref(c: Context) = c.getSharedPreferences("backup", Context.MODE_PRIVATE)
 
@@ -114,15 +122,29 @@ object BackupAutomatico {
     /** Já passou uma semana desde o último? */
     fun devido(c: Context, hoje: LocalDate): Boolean = estado(c).let { e -> e.ligado && (e.ultimo == null || e.ultimo <= hoje.minusDays(7)) }
 
+    /** Apaga o backup que parou no meio (acabou o espaço, fecharam o app): ele não abre e tomaria a vaga de um bom. */
+    private fun apagarPelaMetade(c: Context) {
+        val uri = pref(c).getString(PELA_METADE, null) ?: return
+        runCatching { DocumentsContract.deleteDocument(c.contentResolver, Uri.parse(uri)) }
+        pref(c).edit { remove(PELA_METADE) }
+    }
+
     suspend fun fazer(c: Context, repositorio: Repositorio, hoje: LocalDate = LocalDate.now()): Boolean = withContext(Dispatchers.IO) {
+        trava.withLock { salvarNaPasta(c, repositorio, hoje) }
+    }
+
+    private suspend fun salvarNaPasta(c: Context, repositorio: Repositorio, hoje: LocalDate): Boolean {
         val e = estado(c)
-        val arvore = e.pasta ?: return@withContext false
-        val senha = pref(c).getString("senha", null)?.takeIf { it.isNotEmpty() } ?: return@withContext false
-        runCatching {
+        val arvore = e.pasta ?: return false
+        val senha = pref(c).getString("senha", null)?.takeIf { it.isNotEmpty() } ?: return false
+        apagarPelaMetade(c)
+        return runCatching {
             val raiz = DocumentsContract.getTreeDocumentId(arvore)
             val pai = DocumentsContract.buildDocumentUriUsingTree(arvore, raiz)
             val novo = DocumentsContract.createDocument(c.contentResolver, pai, "application/octet-stream", "ark365-auto-$hoje.ark") ?: return@runCatching false
+            pref(c).edit(commit = true) { putString(PELA_METADE, novo.toString()) }
             c.contentResolver.openOutputStream(novo, "wt")!!.use { repositorio.exportar(it, senha) }
+            pref(c).edit { remove(PELA_METADE) }
             // guarda só os mais novos
             val filhos = DocumentsContract.buildChildDocumentsUriUsingTree(arvore, raiz)
             val autos = mutableListOf<Pair<String, String>>()
@@ -137,7 +159,7 @@ object BackupAutomatico {
             }
             pref(c).edit().putString("ultimo", hoje.toString()).apply()
             true
-        }.getOrDefault(false)
+        }.getOrElse { apagarPelaMetade(c); false }
     }
 
     private fun nomeDaPasta(c: Context, arvore: Uri): String? = runCatching {
