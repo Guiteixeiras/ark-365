@@ -54,6 +54,7 @@ import app.ark365.backup.ImportarBackup
 import app.ark365.backup.SalvarBackup
 import app.ark365.dados.modelo.Ajustes
 import app.ark365.animo.Animo
+import app.ark365.despertador.CartaoDespertador
 import app.ark365.lembretes.ConfigLembretes
 import app.ark365.lembretes.Lembretes
 import app.ark365.manha.Manha
@@ -106,6 +107,8 @@ fun TelaAjustes(ajustes: Ajustes, diasRegistrados: Int) {
                 FilledTonalIconButton(onClick = { repositorio.salvarMetaAgua(ajustes.metaAgua + 1) }, enabled = ajustes.metaAgua < 30) { Text("+") }
             }
         }
+
+        CartaoDespertador()
 
         CartaoLembretes()
 
@@ -212,7 +215,7 @@ private fun CartaoPrivacidade() {
 }
 
 @Composable
-private fun Linha(titulo: String, sub: String? = null, controle: @Composable () -> Unit) {
+internal fun Linha(titulo: String, sub: String? = null, controle: @Composable () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(titulo, style = MaterialTheme.typography.bodyLarge)

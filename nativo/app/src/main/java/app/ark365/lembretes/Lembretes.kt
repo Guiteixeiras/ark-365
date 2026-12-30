@@ -14,6 +14,7 @@ import app.ark365.ArkApplication
 import app.ark365.MainActivity
 import app.ark365.R
 import app.ark365.bichinho.Regras
+import app.ark365.despertador.Despertador
 import app.ark365.jejum.Jejuns
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -154,6 +155,7 @@ class AlarmeReceiver : BroadcastReceiver() {
             try {
                 if (qual != null) runCatching { Lembretes.avisar(c, qual) }
                 Lembretes.agendar(c)
+                if (qual == null) Despertador.agendar(c) // o celular ligou, a hora mudou ou o app foi atualizado
             } finally {
                 fim.finish()
             }

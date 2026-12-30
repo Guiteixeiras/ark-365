@@ -13,6 +13,11 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- vibrar quando o descanso do treino acaba -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- o despertador: tocar com o app fechado, sem o celular dormir no meio, e abrir por cima da tela bloqueada -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- a trava: digital ou PIN do celular pra abrir o app -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
@@ -47,6 +52,20 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <receiver android:name=".despertador.DespertadorReceiver" android:exported="false" />
+        <service
+            android:name=".despertador.ServicoDespertador"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted" />
+        <activity
+            android:name=".despertador.AtividadeDespertar"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:turnScreenOn="true" />
 
         <!-- mesmo nome do widget do app antigo: o widget que já está na tela continua funcionando depois da troca -->
         <receiver android:name=".Widget" android:exported="false" android:label="Bichinho">

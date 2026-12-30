@@ -92,6 +92,7 @@ O app foi refeito do zero em [nativo/](nativo/PLANO.md): Kotlin, Jetpack Compose
 - **Caminho (pronto):** o ano como uma trilha, na aba Ano. Cada dia registrado é um passo, da cor da nota; num dia sem registro o bichinho acampa e espera, e nada volta pro zero. São 12 paisagens, da Clareira ao Topo, com uma fogueira a cada 25 passos que guarda os melhores momentos e fotos daquele trecho. As 12 cabem em 300 passos, então o ano tem 65 dias de folga. O mapa inteiro é pixel art desenhada por código (Kotlin puro, sem imagem pronta) e escurece de noite, menos em volta do fogo.
 
 <img src="docs/caminho.png" width="640" alt="A trilha do ano em quatro pedaços, da Clareira ao Topo, com a Brasinha no meio do caminho">
+- **Despertador (pronto, falta testar no celular):** para com luz do dia ou dez agachamentos, os mesmos medidores da Manhã, e o que tirou a pessoa da cama já acende o primeiro passo do dia. O som começa baixo e sobe em 40 segundos, abaixa enquanto ela se mexe e tem duas sonecas de cinco minutos. Sempre dá pra parar segurando o dedo por cinco segundos, sem depender de sensor. A tela aparece por cima do bloqueio e não mostra nada do diário.
 
 <img src="docs/bichinhos-novos.png" width="480" alt="As quatro espécies e as expressões: normal, feliz, triste, dormindo e doente">
 

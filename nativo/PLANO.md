@@ -77,7 +77,7 @@ O app já registra bem o dia. A próxima parte é ele fazer alguma coisa pela pe
 1. **Manhã (pronta):** cinco passos curtos no alto da aba Hoje, das 4h ao meio-dia. Os passos ficam no dia, no campo `am` do backup (o app antigo ignora).
 2. **Caminho (pronto):** o ano como uma trilha com 12 fogueiras, uma a cada 25 dias registrados. Num dia sem registro, o bichinho acampa e espera. Fica na aba Ano, ao lado dos quadradinhos, e é calculado dos dias: não guarda nada novo no backup.
 3. **Me anima (pronto):** um botão no alto das abas que dá um gás com as coisas boas da própria pessoa e sugere uma coisa pequena pra fazer na hora. Não guarda nada.
-4. **Despertador** que para com luz ou agachamentos, usando os mesmos medidores da Manhã.
+4. **Despertador (pronto, falta testar no celular):** para com luz ou agachamentos, usando os mesmos medidores da Manhã. Fica nos Ajustes, desligado até a pessoa ligar, e a configuração fica só no celular. Ainda não toca se o celular reiniciar de madrugada e ninguém desbloquear a tela.
 5. **Pausa** antes de abrir uma rede social. Pede uma permissão forte do Android, então fica por último e desligada.
 
 ## Trocar pro app novo

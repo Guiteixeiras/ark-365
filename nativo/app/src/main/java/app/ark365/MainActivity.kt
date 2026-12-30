@@ -2,6 +2,7 @@ package app.ark365
 
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.Intent
 import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import android.hardware.biometrics.BiometricPrompt
@@ -33,10 +34,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import app.ark365.despertador.AtividadeDespertar
+import app.ark365.despertador.Toque
 import app.ark365.ui.ArkApp
 import app.ark365.ui.TecladoSemAprendizado
 import app.ark365.ui.tema.ArkTema
 import app.ark365.ui.tema.LocalCoresArk
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var trancado by mutableStateOf(false)
@@ -49,6 +56,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         trancado = Trava.ligada(this) && Trava.podeTrancar(this)
         aplicarSegredo()
+        // com o app na frente (ou aberto pelo ícone com o despertador tocando), a tela de levantar vem sozinha
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                Toque.tocando.collect { if (it) startActivity(Intent(this@MainActivity, AtividadeDespertar::class.java)) }
+            }
+        }
         setContent {
             ArkTema {
                 // trancado, o app nem é montado: nada dele aparece por trás, nem as janelas de aviso
@@ -79,7 +92,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         visivel = true
-        if (trancado) pedirDigital()
+        if (trancado && !Toque.tocando.value) pedirDigital()
     }
 
     override fun onPause() {
